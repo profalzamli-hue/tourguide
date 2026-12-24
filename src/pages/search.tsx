@@ -1,5 +1,6 @@
 import type { ChangeEvent } from 'react';
 import { ExperienceCard, ProviderCard, Skeleton, useExperiences, useProviders, type Args } from '../components/cards';
+import { Clip } from '../components/clip';
 import { day, num, people, today } from '../i18n';
 import { go, href, Link, useApp } from '../router';
 import { useDestinations } from './home';
@@ -41,6 +42,7 @@ export function Search() {
       </div>
       {filtered && <ul className="mt-5 flex flex-wrap gap-2">{([['dest', places?.find((d) => d.slug === get('dest'))?.name], ['date', args.date && day(args.date, locale)], ['party', args.party && people(Number(args.party), locale)], ['lang', t.languages[get('lang')]], ['category', t.categories[get('category')]], ['q', get('q')]] as [string, string | undefined][]).filter(([k, v]) => get(k) && v).map(([k, v]) => <li key={k}><button className="choice" onClick={() => set(k, '')} aria-label={`${s.removeFilter}: ${v}`}><bdi>{v}</bdi><span aria-hidden className="text-xl leading-none">×</span></button></li>)}</ul>}
       {type === 'experiences' ? <Experiences args={args} filtered={filtered} /> : <Providers kind={type === 'guides' ? 'guide' : 'company'} args={args} filtered={filtered} />}
+      {type === 'experiences' && ['hiking', 'cycling'].includes(get('category')) && <Clip name="village" className="mt-8" />}
     </div>
   );
 }

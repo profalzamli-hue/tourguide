@@ -12,4 +12,5 @@
 | `/work`، `/work/bookings`، `/work/calendar`، `/work/experiences`، `/work/experiences/:id` أو `new`، `/work/profile`، `/work/team` | مكتب المرشد أو الشركة |
 | `/admin`، `/admin/:id`، `/admin/providers/:id`، `/admin/content/:id`، `/admin/renewals/:id` | الإدارة، للامتثال والإدارة |
 | `/aseer`، `/studio`، `/jobs`، `/credits` | صفحة عسير، والاستديو، والتوظيف، ومصادر الصور |
+| `/invest`، `/invest/request` | خدمة المستثمرين وطلبها |
 | `/trust` | مركز الأمان والخصوصية ومسح البيانات |

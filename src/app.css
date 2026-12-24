@@ -47,7 +47,7 @@
   .btn-line:hover { background: #fff; }
   .btn-lime { background: var(--color-lime); color: var(--color-stone); }
   .btn-lime:hover { background: #dee85a; }
-  .link { color: var(--color-forest); font-weight: 600; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1.5px; text-decoration-color: rgb(54 83 15 / .4); }
+  .link { color: #0b3a35; font-weight: 600; text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 1.5px; text-decoration-color: rgb(54 83 15 / .4); }
   .link:hover { text-decoration-color: currentColor; }
   label:has(> .input), div:has(> .input) { min-width: 0; }
   .input { width: 100%; min-width: 0; min-height: 3rem; border: 1px solid #868c78; border-radius: .95rem; background: rgb(255 255 255 / .92); padding: .6rem .9rem; }

@@ -259,6 +259,15 @@ create or replace function job_queue(p_lang text) returns setof jsonb language s
   from job_applications j join profiles p on p.id = j.user_id join openings o on o.id = j.opening_id join destinations d on d.slug = j.base_destination where j.status = 'submitted' order by j.created_at limit 100
 ) t $$;
 
+create or replace function my_invest() returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select status, note, created_at from invest_requests where user_id = auth.uid() order by created_at desc limit 1
+) t $$;
+
+create or replace function invest_queue(p_lang text) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select r.id, p.full_name, r.field, r.stage, tr(p_lang, d.name_ar, d.name_en) place, r.about, r.created_at
+  from invest_requests r join profiles p on p.id = r.user_id join destinations d on d.slug = r.place where r.status = 'submitted' order by r.created_at limit 100
+) t $$;
+
 -- Direct edits a person may make to their own rows; column grants and policies still apply.
 create or replace function set_language(p_lang text) returns void language sql set search_path = public as $$ update profiles set locale = p_lang where id = auth.uid() $$;
 create or replace function save_profile(p_name text, p_lang text) returns void language sql set search_path = public as $$ update profiles set full_name = p_name, locale = p_lang where id = auth.uid() $$;
@@ -287,6 +296,8 @@ revoke execute on function demo_list(text),
   opening_list(text),
   my_job(text),
   job_queue(text),
+  my_invest(),
+  invest_queue(text),
   other_times(uuid),
   trip_messages(uuid),
   notice_list(text),
@@ -348,6 +359,8 @@ grant execute on function demo_list(text), me(),
   opening_list(text),
   my_job(text),
   job_queue(text),
+  my_invest(),
+  invest_queue(text),
   other_times(uuid),
   trip_messages(uuid),
   notice_list(text),

@@ -1,4 +1,5 @@
 import { ExperienceCard, Skeleton, useExperiences } from '../components/cards';
+import { Clip } from '../components/clip';
 import { AdText, focus, FocusAd } from '../components/focus';
 import { Photo, PhotoCredit, photos } from '../components/photo';
 import { Scene } from '../components/scene';
@@ -31,9 +32,10 @@ export function Aseer() {
       <section className="pt-8 sm:pt-12"><h2 className="mb-1 px-2 text-3xl font-light sm:text-4xl">{a.trails}</h2><p className="mb-5 max-w-2xl px-2">{a.trailsText}</p>
         {trails ? <div className="grid gap-3 sm:gap-4 md:grid-cols-2">{trails.map((e) => <ExperienceCard key={e.id} e={e} />)}</div> : <Skeleton n={2} />}
         <ul className="panel mt-3 grid gap-6 p-6 sm:mt-4 sm:grid-cols-3 sm:p-9">{a.levels.map(([h, text], i) => <li key={h}><span aria-hidden className="mb-3 flex gap-1.5">{[0, 1, 2].map((k) => <span key={k} className={`h-2 flex-1 rounded-full ${k <= i ? 'bg-forest' : 'bg-stone/15'}`} />)}</span><h3 className="text-xl">{h}</h3><p>{text}</p></li>)}</ul>
-        <p className="mt-3 px-2 text-sm">{a.levelsNote}</p>
+        <p className="mt-3 mb-4 px-2 text-sm">{a.levelsNote}</p><Clip name="village" />
       </section>
 
+      <Clip name="market" className="mt-6" />
       <section className="pt-8 sm:pt-12"><h2 className="mb-5 px-2 text-3xl font-light sm:text-4xl">{a.more}</h2><div className="grid gap-3 sm:gap-4 md:grid-cols-3">
         <FocusAd of={focus.photographer}><AdText {...a.photoAd}><Link to="search" className="btn btn-lime justify-self-start">{a.withTrip}</Link></AdText></FocusAd>
         <FocusAd of={focus.gift}><AdText {...a.giftAd}><Link to="search" className="btn btn-lime justify-self-start">{a.withTrip}</Link></AdText></FocusAd>

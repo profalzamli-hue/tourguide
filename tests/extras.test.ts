@@ -30,6 +30,14 @@ describe.each(engines)('%s', (_, open) => {
     expect(await total(await book(u, [], null))).toBe(36000); await expect(db.as(reem, "select save_extra($1, 'gift', 5000, true)", [id(101)])).rejects.toThrow('not_authorized');
     expect((await db.as(null, 'select v from extra_list($1) v', [id(301)])).map((r) => r.v.kind)).toEqual(['gift']);
   });
+  test('investor requests: one at a time, seen by the person and the admin only, and answered in words', async () => {
+    const u = await who(), send = (w: string | null, field = 'stay', about = 'نُزل ريفي صغير قرب قرية تراثية') => db.as(w, "select send_invest($1, 'idea', 'abha', $2)", [field, about]);
+    await expect(send(null)).rejects.toThrow(); await expect(send(u, 'gold')).rejects.toThrow(); await expect(send(u, 'stay', 'قصير')).rejects.toThrow(); await send(u); await expect(send(u)).rejects.toThrow('already_open');
+    for (const w of [salem, compliance]) expect(await db.as(w, 'select * from invest_requests', [])).toEqual([]); const [r] = (await db.as(admin, "select v from invest_queue('ar') v")).map((x) => x.v); expect(r).toMatchObject({ field: 'stay', place: 'أبها' });
+    await expect(db.as(compliance, "select answer_invest($1, 'جواب')", [r.id])).rejects.toThrow('not_authorized'); await expect(db.as(u, "select answer_invest($1, 'جواب')", [r.id])).rejects.toThrow('not_authorized'); await expect(db.as(admin, "select answer_invest($1, ' ')", [r.id])).rejects.toThrow('reason_required');
+    await db.as(admin, "select answer_invest($1, 'ابدأ بالدليل الرسمي')", [r.id]); await expect(db.as(admin, "select answer_invest($1, 'مرة أخرى')", [r.id])).rejects.toThrow('not_found'); expect((await db.as(u, 'select v from my_invest() v'))[0].v).toMatchObject({ status: 'answered', note: 'ابدأ بالدليل الرسمي' }); await send(u);
+    await expect(db.as(u, "update invest_requests set note = 'x'", [])).rejects.toThrow();
+  });
   test('job applications: one at a time, seen by the person and the admin only, and answered with a reason', async () => {
     const u = await who(), send = (w: string, o = 'support') => db.as(w, "select send_job($1, 'abha', '{ar}', 'خبرة ثلاث سنوات في خدمة الزوار')", [o]);
     await send(u); await expect(send(u)).rejects.toThrow('already_open'); await expect(send(u, 'none')).rejects.toThrow('job_closed'); await expect(db.as(null, "select send_job('support', 'abha', '{ar}', 'خبرة ثلاث سنوات في خدمة الزوار')")).rejects.toThrow();
