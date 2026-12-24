@@ -4,6 +4,8 @@
 @theme {
   --color-forest: #36530f;
   --color-deep: #17210f;
+  --color-brand: #073f3b; /* the logo */
+  --color-gold: #80592a;
   --color-lime: #cfd944; /* from Sabr's logo */
   --color-mist: #7c9a4c;
   --color-sand: #dfe0cd;
@@ -88,6 +90,25 @@
   .pin[aria-current] .pin-name { min-height: 0; margin-bottom: .3rem; padding: .3rem .8rem; border-radius: 999px; background: var(--color-ivory); color: var(--color-stone); max-width: none; }
   .pin[aria-current]::after { background: var(--color-lime); box-shadow: 0 0 0 6px rgb(207 217 68 / .28); }
   .pin[aria-current] { z-index: 1; }
+  /* Curtains: one photo open, its neighbours drawn to slats. A photo keeps the open width, so opening it uncovers more and never stretches. */
+  .stage { container-type: inline-size; height: 35rem; overflow-x: clip; }
+  .curtains { --slat: 2.5rem; --gap: .5rem; --v: var(--v3); --open: calc(100cqw - (var(--v) - 1) * (var(--slat) + var(--gap))); display: flex; height: 100%; margin-inline-end: calc(var(--gap) * -1); }
+  .curtain { position: relative; flex: none; width: 0; margin-inline-end: 0; overflow: hidden; visibility: hidden; border-radius: 1.5rem; background: var(--color-deep); color: var(--color-ivory); transition: width .9s cubic-bezier(.65, 0, .2, 1), margin .9s cubic-bezier(.65, 0, .2, 1), visibility .9s; }
+  .curtain[data-near] { width: var(--slat); margin-inline-end: var(--gap); visibility: visible; }
+  .curtain > img { position: absolute; inset-block: 0; left: 50%; width: var(--open); max-width: none; height: 100%; translate: -50% 0; object-fit: cover; filter: saturate(.55) brightness(.72); transition: filter .9s; }
+  .curtain:hover > img { filter: none; }
+  .curtain[data-open] > img { filter: none; }
+  .curtain-text { position: absolute; bottom: 0; inset-inline-start: 0; width: var(--open); opacity: 0; transition: opacity .25s; }
+  .curtain[data-open] .curtain-text { opacity: 1; transition: opacity .6s .5s; }
+  .curtain-name { position: absolute; inset-inline: .75rem; bottom: 1.25rem; display: none; font-weight: 500; line-height: 1.4; text-shadow: 0 1px 8px rgb(0 0 0 / .8); }
+  @media (min-width: 64rem) {
+    .stage { height: 34rem; }
+    .curtains { --slat: 7.5rem; --gap: 1rem; --v: var(--v5); }
+    .curtain { border-radius: 2rem; }
+    .curtain[data-wide] { width: var(--slat); margin-inline-end: var(--gap); visibility: visible; }
+    .curtain:not([data-open]) .curtain-name { display: block; }
+  }
+  .curtain[data-near][data-open] { width: var(--open); }
   .show-in { animation: show-in .7s ease-out; }
   .path-line { animation: draw 1.8s ease-out; }
   @keyframes draw { from { clip-path: inset(-20px 100% -20px 0); } to { clip-path: inset(-20px 0 -20px 0); } }

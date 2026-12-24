@@ -1,36 +1,71 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { word } from '../components/logo';
 import { PhotoCredit, photos, type PhotoGroup } from '../components/photo';
+import { num } from '../i18n';
 import { Link, useApp } from '../router';
 
 const all = Object.keys(photos), groups: PhotoGroup[] = ['mountains', 'villages', 'homes'];
-const leads: Record<PhotoGroup, string> = { mountains: 'hiking', villages: 'heritage', homes: 'craft' };
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Asir in pictures: a wall, a full-screen show, and a card the visitor makes and keeps. Nothing here is sent anywhere. */
+/** Asir in pictures: curtains that open on a photo and its story, a full-screen show, and a card the visitor makes and keeps. Nothing here is sent anywhere. */
 export function Studio() {
   const { t } = useApp(), s = t.studio;
   const [group, setGroup] = useState<PhotoGroup | ''>(''), [open, setOpen] = useState<{ name: string; play: boolean }>(), [chosen, setChosen] = useState('village');
   const card = useRef<HTMLElement>(null), list = all.filter((n) => !group || photos[n].group === group);
   const make = (name: string) => { setChosen(name); setOpen(undefined); requestAnimationFrame(() => { card.current?.scrollIntoView(); card.current?.querySelector('h2')?.focus({ preventScroll: true }); }); };
   return (
-    <div className="mx-auto grid max-w-6xl gap-3 px-3 pt-4 pb-3 sm:gap-4">
-      <section className="rounded-[1.75rem] bg-deep p-4 text-ivory sm:p-8">
-        <div className="grid gap-5 px-2 pt-4 pb-7 sm:pt-8 sm:pb-10"><h1 className="text-5xl text-ivory! sm:text-7xl">{s.title}</h1><p className="max-w-xl text-xl">{s.lead}</p>
-          <button className="btn btn-lime w-fit" onClick={() => setOpen({ name: list[0], play: true })}>{s.play}</button></div>
-        <div role="group" aria-label={s.filter} className="mb-5 flex flex-wrap gap-2 px-2">{(['', ...groups] as const).map((g) => <button key={g} aria-pressed={group === g} onClick={() => setGroup(g)} className="min-h-11 rounded-full border border-ivory/40 px-4 hover:border-ivory aria-pressed:border-lime aria-pressed:bg-lime aria-pressed:font-semibold aria-pressed:text-stone">{g ? s.groups[g] : s.all}</button>)}</div>
-        <ul className="columns-2 gap-3 sm:gap-4 lg:columns-3">{list.map((n) => <Tile key={n} name={n} onOpen={() => setOpen({ name: n, play: false })} />)}</ul>
-      </section>
-      <section ref={card} className="panel p-5 sm:p-10"><Card name={chosen} onChoose={setChosen} /></section>
-      <section className="panel-sky flex flex-wrap items-center justify-between gap-6 p-6 sm:p-10"><div className="max-w-xl"><h2 className="text-2xl">{s.photographer}</h2><p className="mt-1">{s.photographerText}</p></div><Link to="search" className="btn">{t.aseer.choose}</Link></section>
-      <p className="px-2 text-sm">{s.rights} <Link to="credits" className="link">{t.aseer.credits}</Link></p>
+    <div className="grid gap-3 px-3 pt-6 pb-3 sm:gap-4 sm:pt-8">
+      <header className="mx-auto grid max-w-3xl justify-items-center gap-3 px-2 pb-3 text-center sm:pb-6"><h1 className="text-5xl font-light sm:text-6xl">{s.title}</h1><p className="text-xl">{s.lead}</p>
+        <div role="group" aria-label={s.filter} className="mt-3 flex flex-wrap justify-center gap-2">{(['', ...groups] as const).map((g) => <button key={g} aria-pressed={group === g} onClick={() => setGroup(g)} className="min-h-11 rounded-full border border-stone/45 bg-ivory/80 px-3.5 hover:bg-white aria-pressed:border-deep sm:px-4 aria-pressed:bg-deep aria-pressed:font-semibold aria-pressed:text-ivory">{g ? s.groups[g] : s.all}</button>)}</div></header>
+      <Curtains key={group} list={list} busy={!!open} onShow={(name, play) => setOpen({ name, play })} onMake={make} />
+      <div className="mx-auto mt-6 grid w-full max-w-6xl gap-3 sm:mt-10 sm:gap-4">
+        <section ref={card} className="panel p-5 sm:p-10"><Card name={chosen} onChoose={setChosen} /></section>
+        <section className="panel-sky flex flex-wrap items-center justify-between gap-6 p-6 sm:p-10"><div className="max-w-xl"><h2 className="text-2xl">{s.photographer}</h2><p className="mt-1">{s.photographerText}</p></div><Link to="search" className="btn">{t.aseer.choose}</Link></section>
+        <p className="px-2 text-sm">{s.rights} <Link to="credits" className="link">{t.aseer.credits}</Link></p>
+      </div>
       {open && <Show list={list} start={open.name} playing={open.play} onClose={() => setOpen(undefined)} onMake={make} />}
     </div>
   );
 }
 
-function Tile({ name, onOpen }: { name: string; onOpen: () => void }) {
-  const { locale: l } = useApp(), p = photos[name];
-  return <li className="mb-3 break-inside-avoid sm:mb-4"><button onClick={onOpen} className="group block w-full text-start"><img src={`photos/${name}.webp`} alt="" width={p.size[0]} height={p.size[1]} loading="lazy" className="h-auto w-full rounded-2xl" /><span className="block px-1 pt-2 pb-1 leading-snug group-hover:underline group-hover:underline-offset-4">{p[l]}</span></button></li>;
+/** Three photos are in view on a phone and five on a wide screen; the rest wait with no width. It moves by itself until the visitor takes over. */
+function Curtains({ list, busy, onShow, onMake }: { list: string[]; busy: boolean; onShow: (name: string, play: boolean) => void; onMake: (name: string) => void }) {
+  const { t, locale: l } = useApp(), s = t.studio, n = list.length;
+  const [at, setAt] = useState(0), [play, setPlay] = useState(() => !calm()), [held, setHeld] = useState(false), from = useRef<number>(undefined);
+  const turn = (to: number) => { setPlay(false); setAt((to + n) % n); };
+  const first = (v: number) => Math.min(Math.max(at - (v >> 1), 0), Math.max(n - v, 0)), v3 = Math.min(3, n), v5 = Math.min(5, n);
+  useEffect(() => { if (!play || held || busy) return; const timer = setTimeout(() => setAt((at + 1) % n), 8000); return () => clearTimeout(timer); }, [at, play, held, busy, n]);
+  return (
+    <section aria-label={s.stage} className="mx-auto w-full max-w-[96rem]">
+      <div className="stage" onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}
+        onTouchStart={(e) => { from.current = e.touches[0].clientX; }} onTouchEnd={(e) => { const by = e.changedTouches[0].clientX - (from.current ?? 0); setHeld(false); if (Math.abs(by) > 45) turn(at + ((by < 0) === (l === 'en') ? 1 : -1)); }}>
+        <ul className="curtains" style={{ '--v3': v3, '--v5': v5 } as CSSProperties}>{list.map((name, i) => {
+          const p = photos[name], on = i === at, near = i >= first(v3) && i < first(v3) + v3, wide = i >= first(v5) && i < first(v5) + v5;
+          return (
+            <li key={name} className="curtain" data-open={on || undefined} data-near={near || undefined} data-wide={wide || undefined}>
+              <img src={`photos/${name}.webp`} alt="" loading={i < 6 ? 'eager' : 'lazy'} />
+              <button className="absolute inset-0 rounded-[inherit] outline-offset-[-6px]" aria-label={on ? `${s.full}: ${p[l]}` : p[l]} aria-expanded={on} onClick={() => (on ? onShow(name, false) : turn(i))} />
+              <span aria-hidden className="curtain-name pointer-events-none">{p[l]}</span>
+              <div inert={!on} className="curtain-text pointer-events-none grid gap-3 bg-linear-to-t from-[#0b1007] via-[#0b1007]/80 to-transparent p-5 pt-28 sm:p-10 sm:pt-36" aria-live={on && !play ? 'polite' : undefined}>
+                <h2 className="max-w-2xl text-2xl leading-snug text-ivory! sm:text-4xl">{p.head[l]}</h2><p className="max-w-xl leading-relaxed sm:text-lg">{p.note[l]}</p>
+                <div className="pointer-events-auto flex flex-wrap items-center gap-x-5 gap-y-1"><Link to="search" params={{ category: p.trip }} className="btn btn-lime">{s.trips}</Link><button className="min-h-11 underline underline-offset-4" onClick={() => onMake(name)}>{s.makeOf}</button></div>
+                <PhotoCredit name={name} short className="pointer-events-auto text-ivory/90" />
+              </div>
+            </li>);
+        })}</ul>
+      </div>
+      <div className="mt-4 flex items-center justify-center gap-3">
+        <button className={round} aria-label={s.prev} onClick={() => turn(at - 1)}><Arrow className="ltr:rotate-180" /></button>
+        <button className={round} aria-label={play ? s.pause : s.resume} onClick={() => setPlay(!play)}><PlayIcon on={play} /></button>
+        <button className={round} aria-label={s.next} onClick={() => turn(at + 1)}><Arrow className="rtl:rotate-180" /></button>
+        <span className="min-w-20 text-center">{num(at + 1)} {s.of} {num(n)}</span>
+        <button className="link min-h-11" onClick={() => onShow(list[at], true)}>{s.full}</button>
+      </div>
+    </section>
+  );
 }
+const round = 'grid size-12 place-items-center rounded-full border border-current/50 hover:border-current hover:bg-white/20';
+const PlayIcon = ({ on }: { on: boolean }) => <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden><path d={on ? 'M7 5h3.500v14H7ZM13.500 5H17v14h-3.500Z' : 'M8 5l11 7-11 7Z'} /></svg>;
 
 function Show({ list, start, playing, onClose, onMake }: { list: string[]; start: string; playing: boolean; onClose: () => void; onMake: (name: string) => void }) {
   const { t, locale: l } = useApp(), s = t.studio, box = useRef<HTMLDialogElement>(null);
@@ -38,20 +73,19 @@ function Show({ list, start, playing, onClose, onMake }: { list: string[]; start
   const name = list[at], p = photos[name], step = (by: number) => setAt((i) => (i + by + list.length) % list.length);
   useEffect(() => { const d = box.current!; d.showModal(); document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = ''; d.close(); }; }, []);
   useEffect(() => { new Image().src = `photos/${list[(at + 1) % list.length]}.webp`; if (!play) return; const timer = setTimeout(() => step(1), 5000); return () => clearTimeout(timer); }, [at, play]);
-  const round = 'grid size-12 place-items-center rounded-full border border-ivory/50 hover:border-ivory hover:bg-white/10';
   return (
     <dialog ref={box} aria-label={s.title} onCancel={(e) => { e.preventDefault(); onClose(); }} className="m-0 h-dvh max-h-none w-screen max-w-none bg-[#0b1007] text-ivory"
       onKeyDown={(e) => { const by = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (by) { setPlay(false); step(l === 'ar' ? -by : by); } }}>
       <div className="grid h-full grid-rows-[1fr_auto]">
         <img key={name} src={`photos/${name}.webp`} alt={p[l]} className="show-in size-full min-h-0 object-contain" />
         <div className="grid gap-3 p-4 pb-6 sm:grid-cols-[1fr_auto] sm:items-end sm:px-8">
-          <div aria-live={play ? 'off' : 'polite'}><p className="font-display text-xl">{p[l]}</p><PhotoCredit name={name} short className="text-ivory/85" /></div>
+          <div aria-live={play ? 'off' : 'polite'}><p className="font-display text-xl">{p[l]}</p><p className="max-w-2xl">{p.note[l]}</p><PhotoCredit name={name} short className="text-ivory/85" /></div>
           <div className="flex flex-wrap items-center gap-2">
             <button className={round} aria-label={s.prev} onClick={() => { setPlay(false); step(-1); }}><Arrow className="ltr:rotate-180" /></button>
-            <button className={round} aria-label={play ? s.pause : s.resume} onClick={() => setPlay(!play)}><svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden><path d={play ? 'M7 5h3.500v14H7ZM13.500 5H17v14h-3.500Z' : 'M8 5l11 7-11 7Z'} /></svg></button>
+            <button className={round} aria-label={play ? s.pause : s.resume} onClick={() => setPlay(!play)}><PlayIcon on={play} /></button>
             <button className={round} aria-label={s.next} onClick={() => { setPlay(false); step(1); }}><Arrow className="rtl:rotate-180" /></button>
             <button className="btn btn-lime" onClick={() => onMake(name)}>{s.makeOf}</button>
-            <Link to="search" params={{ category: leads[p.group] }} className="grid min-h-11 content-center px-2 underline underline-offset-4">{s.trips[p.group]}</Link>
+            <Link to="search" params={{ category: p.trip }} className="grid min-h-11 content-center px-2 underline underline-offset-4">{s.trips}</Link>
             <button className="min-h-11 px-2 underline underline-offset-4" onClick={onClose}>{s.close}</button>
           </div>
         </div>
@@ -80,8 +114,8 @@ function Card({ name, onChoose }: { name: string; onChoose: (n: string) => void 
       g.direction = l === 'ar' ? 'rtl' : 'ltr'; g.textAlign = 'start'; g.fillStyle = '#fbfcf6'; g.font = "500 78px 'Alexandria Variable'";
       const lines = wrap(g, words.trim(), SIZE - 160); lines.forEach((line, i) => g.fillText(line, edge, SIZE - 190 - (lines.length - 1 - i) * 112));
       g.fillStyle = '#cfd944'; g.fillRect(80, SIZE - 134, SIZE - 160, 3);
-      g.font = "400 30px 'IBM Plex Sans Arabic'"; g.fillStyle = '#fbfcf6'; g.fillText(s.mark, edge, SIZE - 78);
-      if (!own) { g.textAlign = 'end'; g.font = "400 24px 'IBM Plex Sans Arabic'"; g.fillText(s.by, far, SIZE - 78); }
+      g.save(); g.translate(l === 'ar' ? far : far - 236, SIZE - 112); g.scale(0.16, 0.16); g.fillStyle = '#fbfcf6'; g.fill(new Path2D(word.body), 'evenodd'); g.fillStyle = '#d9b077'; g.fill(new Path2D(word.arrow)); g.restore();
+      if (!own) { g.fillStyle = '#fbfcf6'; g.font = "400 25px 'IBM Plex Sans Arabic'"; g.fillText(photos[name].page ? s.by : s.madeShort, edge, SIZE - 78); }
     })();
     return () => { live = false; };
   }, [name, own, words, l]);

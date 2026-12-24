@@ -6,7 +6,8 @@ import { Bell, Notices } from './pages/trip';
 import { changed, run, shared, useDown, useMe, type Me } from './db';
 import { dict, type Locale } from './i18n';
 import { href, Link, rememberLocale, RouteCtx, useApp, useRoute } from './router';
-import { Mark, Narrow } from './components/ui';
+import { Wordmark } from './components/logo';
+import { Narrow } from './components/ui';
 import { Home } from './pages/home';
 import { Search } from './pages/search';
 import { Experience, Provider } from './pages/detail';
@@ -100,7 +101,7 @@ function Shell() {
       <p className="px-5 pt-2 pb-1 text-center text-sm">{shared ? t.demoShared : t.demo}</p>
       {down && <p role="status" className="bg-danger px-5 py-2 text-center font-medium text-ivory">{t.down}</p>}
       <div className="sticky top-2 z-20 px-3"><header className="bar mx-auto flex w-full max-w-6xl items-center justify-between gap-3 ps-5 pe-3 py-1.5">
-        <Link to="" className="flex min-h-11 items-center gap-2.5 text-forest"><Mark className="h-6 w-8 shrink-0 text-forest" /><span className="font-display text-lg font-medium whitespace-nowrap text-stone">{t.brand}</span><span className="text-sm whitespace-nowrap text-stone/75">{t.by}</span></Link>
+        <Link to="" className="flex min-h-11 items-center gap-3 text-brand"><span className="sr-only">{t.brand}</span><Wordmark className="h-8 w-[8.3rem] shrink-0 translate-y-0.5" /><span className="text-sm font-medium whitespace-nowrap text-gold">{t.by}</span></Link>
         <div className="flex items-center gap-2 md:gap-6">
           <nav aria-label={t.nav.label} className="hidden gap-1 md:flex">
             {items.map(([p, label]) => <Link key={p} to={p} aria-current={on(p) ? 'page' : undefined} className="grid min-h-11 content-center rounded-full px-4 hover:bg-white aria-[current]:bg-deep aria-[current]:font-semibold aria-[current]:text-ivory">{label}</Link>)}
@@ -126,6 +127,7 @@ function Footer() {
   const { t } = useApp();
   return (
     <footer className="px-3 pb-24 md:pb-3"><div className="panel-dark mx-auto max-w-6xl">
+      <div className="px-6 pt-9"><Wordmark className="h-auto w-56 sm:w-72" arrow="#d9b077" /><p className="mt-3 font-display text-lg">{t.slogan}</p></div>
       <div className="grid items-center gap-6 px-6 py-8 sm:grid-cols-[auto_1fr_auto] sm:gap-10">
         <a href="https://sabrconsult.com" target="_blank" rel="noreferrer" aria-label={t.footer.site}><img src="sabr-logo.svg" alt="Sabr | سبر" width="322" height="145" className="h-auto w-36" /></a>
         <div className="grid max-w-md gap-1"><p>{t.footer.product}</p><p className="flex flex-wrap gap-x-5">{([['studio', t.studio.title], ['trust', t.footer.trust], ['jobs', t.jobs.nav], ['credits', t.aseer.credits]] as const).map(([to, label]) => <Link key={to} to={to} className="inline-grid min-h-11 content-center underline underline-offset-4">{label}</Link>)}</p></div>

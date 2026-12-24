@@ -1,7 +1,4 @@
 import type { ReactNode } from 'react';
-export function Mark({ className = 'size-7' }: { className?: string }) {
-  return <svg viewBox="0 0 32 24" className={className} fill="none" stroke="currentColor" strokeWidth="3" strokeLinejoin="miter" aria-hidden><path d="M2 22 11 4l9 18M12 22l9-18 9 18" /></svg>;
-}
 export function Facts({ rows }: { rows: [string, ReactNode][] }) {
   return (
     <dl className="divide-y divide-stone/12">

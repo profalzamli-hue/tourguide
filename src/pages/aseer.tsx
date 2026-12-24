@@ -48,7 +48,12 @@ export function Aseer() {
     </div>
   );
 }
+const facts: [string, string][] = [
+  ['المواطن: حصون قرية رُجال وزخرفتها', 'https://www.almowaten.net/?p=2153126'], ['سبق: رجال ألمع في القائمة التمهيدية لليونسكو', 'https://sabq.org/article/Hci4Z8u'], ['سعوديبيديا: القَط العسيري', 'https://saudipedia.com/القط-العسيري'],
+  ['عكاظ: حصون النماص', 'https://www.okaz.com.sa/local/na/2259720'], ['الوطن: بلدة ظهران الجنوب القديمة', 'https://www.alwatan.com.sa/article/1111455'], ['سبق: غرامة إطعام قرود البابون', 'https://sabq.org/article/9RYOHSE'],
+];
 export function Credits() {
-  const a = useApp().t.aseer;
-  return <Narrow><h1 className="text-4xl">{a.credits}</h1><p className="mt-2 mb-7">{a.creditsText}</p><ul className="grid gap-6">{Object.keys(photos).map((n) => <li key={n}><Photo name={n} className="aspect-[16/9] rounded-3xl" /><PhotoCredit name={n} className="mt-2" /></li>)}</ul></Narrow>;
+  const { aseer: a, studio: s } = useApp().t;
+  return <Narrow><h1 className="text-4xl">{a.credits}</h1><p className="mt-2 mb-7">{a.creditsText}</p><ul className="grid gap-6">{Object.keys(photos).map((n) => <li key={n}><Photo name={n} className="aspect-[16/9] rounded-3xl" /><PhotoCredit name={n} className="mt-2" /></li>)}</ul>
+    <h2 className="mt-10 mb-2 text-2xl">{s.facts}</h2><ul className="grid">{facts.map(([name, url]) => <li key={url}><a className="link inline-grid min-h-11 content-center" href={url} target="_blank" rel="noreferrer">{name}</a></li>)}</ul></Narrow>;
 }
