@@ -9,6 +9,7 @@ export function Trust() {
   return (
     <Narrow>
       <h1 className="text-4xl">{s.title}</h1><p className="mt-2 text-lg">{s.intro}</p>
+      <section className="mt-7"><h2 className="mb-3 text-2xl">{s.faqTitle}</h2><div className="panel divide-y divide-stone/12 px-5">{s.faq.map(([q, answer]) => <details key={q} className="group py-1"><summary className="flex min-h-12 cursor-pointer items-center justify-between gap-4 font-medium">{q}<span aria-hidden className="text-2xl leading-none font-light transition-transform group-open:rotate-45">+</span></summary><p className="pb-3">{answer}</p></details>)}</div></section>
       {([[s.works, s.worksList, ''], [s.later, s.laterList, 'note-warm']] as const).map(([h, items, c]) => <section key={h} className={`mt-9 note ${c}`}><h2 className="mb-2 text-2xl">{h}</h2><ul className="grid gap-2">{items.map((i) => <li key={i}>{i}</li>)}</ul></section>)}
       <p className="mt-10 bg-danger/8 px-5 py-4 font-medium text-danger">{s.emergency}</p>
       <section className="mt-10"><h2 className="mb-2 text-2xl">{s.privacy}</h2><p className="mb-4">{shared ? s.privacyShared : s.privacyText}</p>

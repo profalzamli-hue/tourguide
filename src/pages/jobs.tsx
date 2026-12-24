@@ -1,6 +1,7 @@
 import { AdText, focus, FocusAd } from '../components/focus';
 import { ActionForm, Area, Choices, Select, Submit } from '../components/form';
 import { PhotoCredit } from '../components/photo';
+import green from '../green.webp';
 import { Narrow } from '../components/ui';
 import { run, useRead, type Me } from '../db';
 import { day, list } from '../i18n';
@@ -21,6 +22,9 @@ export function Jobs() {
           <div className="grid gap-5 px-3 py-6 sm:px-6"><ul className="list-disc ps-5 marker:text-copper">{j[k].points.map((p) => <li key={p}>{p}</li>)}</ul>
             {rows && (open(k) ? <Link to={k === 'guide' ? 'account' : 'jobs/support'} className="btn btn-lime justify-self-start">{j[k].cta}</Link> : <p className="note note-warm">{j.closed}</p>)}</div>
         </section>)}
+        <section className="panel p-2.5 sm:p-3 md:col-span-2 md:grid md:grid-cols-2 md:items-center">
+          <div className="relative grid min-h-72 overflow-hidden rounded-[1.75rem] text-ivory"><img src={green} alt="" className="absolute inset-0 size-full object-cover" /><div aria-hidden className="absolute inset-0 bg-deep/60" /><div className="relative grid content-center gap-2 p-7"><p className="text-xl">{j.seekInvest}</p><h2 className="text-3xl font-light text-lime! sm:text-4xl">{j.invest.name}</h2><p className="text-lg">{j.invest.line}</p></div></div>
+          <div className="grid gap-5 px-3 py-6 sm:px-8"><ul className="list-disc ps-5 marker:text-copper">{j.invest.points.map((p) => <li key={p}>{p}</li>)}</ul><Link to="invest" className="btn btn-lime justify-self-start">{j.invest.cta}</Link></div></section>
       </div>
       <p className="note note-warm mt-4">{j.demo}</p>
       <div className="mt-4 grid gap-1 px-2"><PhotoCredit name="ridge" /><PhotoCredit name="village" /></div>

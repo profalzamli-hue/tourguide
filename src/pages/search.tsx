@@ -5,11 +5,11 @@ import { day, num, people, today } from '../i18n';
 import { go, href, Link, useApp } from '../router';
 import { useDestinations } from './home';
 
-const types = ['experiences', 'guides', 'companies'] as const;
+const types = ['experiences', 'guides'] as const;
 export function Search() {
   const { t, locale, params } = useApp();
   const s = t.search;
-  const type = types.find((x) => x === params.get('type')) ?? 'experiences';
+  const type = params.get('type') === 'companies' || params.get('type') === 'guides' ? 'guides' as const : 'experiences' as const;
   // The address holds every choice, so results can be shared and the back button restores them.
   const get = (k: string) => params.get(k) ?? '';
   const args: Args = { text: get('q'), dest: get('dest'), category: get('category'), lang: get('lang'), date: /^\d{4}-\d\d-\d\d$/.test(get('date')) ? get('date') : '', party: /^[1-9]\d?$/.test(get('party')) ? get('party') : '', sort: get('sort') };
@@ -41,7 +41,7 @@ export function Search() {
         </details>
       </div>
       {filtered && <ul className="mt-5 flex flex-wrap gap-2">{([['dest', places?.find((d) => d.slug === get('dest'))?.name], ['date', args.date && day(args.date, locale)], ['party', args.party && people(Number(args.party), locale)], ['lang', t.languages[get('lang')]], ['category', t.categories[get('category')]], ['q', get('q')]] as [string, string | undefined][]).filter(([k, v]) => get(k) && v).map(([k, v]) => <li key={k}><button className="choice" onClick={() => set(k, '')} aria-label={`${s.removeFilter}: ${v}`}><bdi>{v}</bdi><span aria-hidden className="text-xl leading-none">×</span></button></li>)}</ul>}
-      {type === 'experiences' ? <Experiences args={args} filtered={filtered} /> : <Providers kind={type === 'guides' ? 'guide' : 'company'} args={args} filtered={filtered} />}
+      {type === 'experiences' ? <Experiences args={args} filtered={filtered} /> : <Providers args={args} filtered={filtered} />}
       {type === 'experiences' && ['hiking', 'cycling'].includes(get('category')) && <Clip name="village" className="mt-8" />}
     </div>
   );
@@ -67,7 +67,8 @@ function Experiences({ args, filtered }: P) {
   return rows ? <><Count n={rows.length} filtered={filtered} /><div className="grid-cards">{rows.map((e) => <ExperienceCard key={e.id} e={e} />)}</div>
     {empty && !!alt?.length && <section className="mt-10"><h2 className="mb-5 text-2xl">{otherDates?.length ? t.search.altDate : t.search.altDest}</h2><div className="grid-cards">{alt.map((e) => <ExperienceCard key={e.id} e={e} />)}</div></section>}</> : <div className="mt-8"><Skeleton /></div>;
 }
-function Providers({ kind, args, filtered }: P & { kind: 'guide' | 'company' }) {
-  const rows = useProviders(kind, args);
-  return rows ? <><Count n={rows.length} filtered={filtered} /><div className="grid gap-3 md:grid-cols-2">{rows.map((p) => <div key={p.id} className="panel px-5"><ProviderCard p={p} /></div>)}</div></> : <div className="mt-8"><Skeleton tall={false} /></div>;
+function Providers({ args, filtered }: P) {
+  const { t } = useApp(), guides = useProviders('guide', args), companies = useProviders('company', args);
+  if (!guides || !companies) return <div className="mt-8"><Skeleton tall={false} /></div>;
+  return <><Count n={guides.length + companies.length} filtered={filtered} />{([[t.search.guides, guides], [t.search.companies, companies]] as const).map(([h, rows]) => !!rows.length && <section key={h} className="mb-8"><h2 className="mb-3 px-2 text-2xl">{h}</h2><div className="grid gap-3 md:grid-cols-2">{rows.map((p) => <div key={p.id} className="panel px-5"><ProviderCard p={p} /></div>)}</div></section>)}</>;
 }

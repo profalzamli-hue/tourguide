@@ -28,3 +28,13 @@ export function Clip({ name, className = '' }: { name: keyof typeof clips; class
     </section>
   );
 }
+/** All the videos in one place: one large, the others a tap away. */
+export function Clips() {
+  const { t } = useApp(), [at, setAt] = useState<keyof typeof clips>('world');
+  return (
+    <section className="grid gap-3 sm:gap-4 lg:grid-cols-[1.9fr_1fr]" aria-label={t.home.watch}>
+      <Clip key={at} name={at} className="lg:min-h-[27rem]" />
+      <div className="panel p-4 sm:p-5"><h2 className="px-1 text-2xl font-light">{t.home.watch}</h2><p className="mb-3 px-1">{t.home.watchText}</p><ul className="grid gap-1" aria-label={t.clips.pick}>{(Object.keys(clips) as (keyof typeof clips)[]).map((k) => <li key={k}><button aria-pressed={k === at} onClick={() => setAt(k)} className="flex min-h-12 w-full items-center gap-3 rounded-2xl px-3 text-start hover:bg-white aria-pressed:bg-deep aria-pressed:text-ivory"><span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-lime text-stone"><svg viewBox="0 0 24 24" className="size-3.5" fill="currentColor"><path d="M7 4l13 8-13 8Z" /></svg></span>{t.clips[k].title}</button></li>)}</ul></div>
+    </section>
+  );
+}

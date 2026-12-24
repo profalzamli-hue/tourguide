@@ -13,4 +13,6 @@
 | `/admin`، `/admin/:id`، `/admin/providers/:id`، `/admin/content/:id`، `/admin/renewals/:id` | الإدارة، للامتثال والإدارة |
 | `/aseer`، `/studio`، `/jobs`، `/credits` | صفحة عسير، والاستديو، والتوظيف، ومصادر الصور |
 | `/invest`، `/invest/request` | خدمة المستثمرين وطلبها |
+| `/choose` | ثلاثة أسئلة تقود إلى تجارب مناسبة |
+| `/plan` | إدارة المشروع، خلف رمز |
 | `/trust` | مركز الأمان والخصوصية ومسح البيانات |

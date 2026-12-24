@@ -110,9 +110,40 @@
   }
   .curtain[data-near][data-open] { width: var(--open); }
   .show-in { animation: show-in .7s ease-out; }
+  /* The code entry: clear glass over the page. */
+  .glass { border-radius: 2rem; color: var(--color-ivory); background: linear-gradient(150deg, rgb(20 45 40 / .62), rgb(10 28 25 / .5)); border: 1px solid rgb(255 255 255 / .35); box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), 0 30px 80px rgb(0 0 0 / .4); backdrop-filter: blur(22px) saturate(1.5); }
+  .glass::backdrop { background: rgb(7 25 22 / .35); }
+  .pane { border: 1px solid rgb(255 255 255 / .45); background: rgb(255 255 255 / .12); transition: border-color .2s, box-shadow .2s; }
+  .pane-on { border-color: var(--color-lime); box-shadow: 0 0 0 3px rgb(207 217 68 / .3); }
+  .shake { animation: shake .4s; }
+  /* The plan's drawings start when they come into view (.seen). */
+  .rise, .camp, .chain > li { opacity: 0; }
+  .seen .rise { animation: rise .6s calc(var(--i) * 80ms) ease-out both; }
+  .seen .camp { animation: pop .45s calc(.25s + var(--i) * 170ms) cubic-bezier(.3, 1.6, .5, 1) both; }
+  .seen .chain > li { animation: rise .4s calc(var(--i) * 150ms) both; }
+  .trail { clip-path: inset(-5% 0 -5% 100%); }
+  .seen .trail { animation: trail 1.6s .2s ease-in-out forwards; }
+  .bar-in { clip-path: inset(0 0 0 100%); }
+  .seen .bar-in { animation: bar-in .7s calc(var(--i) * 120ms) ease-out forwards; }
+  .pulse { animation: pulse 2s infinite; }
+  .appear { animation: show-in .45s ease-out; }
+  .slice { transition: width .35s; }
+  .wire { position: relative; height: 3.5rem; width: 2px; margin-inline: auto; background: rgb(251 252 246 / .3); }
+  .wire > i { position: absolute; left: -5px; width: 12px; height: 12px; border-radius: 50%; background: var(--color-lime); animation: drop 1.8s linear infinite; }
+  .wire > i:nth-child(2) { animation-delay: -.6s; } .wire > i:nth-child(3) { animation-delay: -1.2s; }
+  .wire-both > i:nth-child(2) { animation-direction: reverse; background: #d9b077; }
+  @media (min-width: 48rem) { .wire { width: 100%; height: 2px; } .wire > i { left: auto; top: -5px; animation-name: slide; } }
   .path-line { animation: draw 1.8s ease-out; }
   @keyframes draw { from { clip-path: inset(-20px 100% -20px 0); } to { clip-path: inset(-20px 0 -20px 0); } }
   @media (min-width: 40rem) { .pin { --chart: 23rem; } .pin-name { max-width: none; font-size: 1rem; } }
-  @media (prefers-reduced-motion: reduce) { .path-line, .show-in { animation: none; } * { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .path-line, .show-in, .appear, .pulse, .shake { animation: none; } .rise, .camp, .chain > li { opacity: 1; animation: none !important; } .trail { clip-path: none; animation: none !important; } .bar-in { clip-path: none; animation: none !important; } .wire > i { animation: none; } .wire > i:nth-child(1) { inset-inline-start: 45%; top: 45%; } .wire > i:nth-child(n+2) { display: none; } * { transition: none !important; } }
 }
 @keyframes show-in { from { opacity: 0; } }
+@keyframes shake { 25% { translate: -7px; } 50% { translate: 7px; } 75% { translate: -4px; } }
+@keyframes rise { from { opacity: 0; translate: 0 14px; } to { opacity: 1; } }
+@keyframes pop { from { opacity: 0; scale: .4; } to { opacity: 1; } }
+@keyframes trail { to { clip-path: inset(-5% 0 -5% 0); } }
+@keyframes bar-in { to { clip-path: inset(0); } }
+@keyframes pulse { from { scale: .9; opacity: 1; } to { scale: 1.35; opacity: 0; } }
+@keyframes drop { from { top: -6px; } to { top: calc(100% - 6px); } }
+@keyframes slide { from { right: -6px; } to { right: calc(100% - 6px); } }

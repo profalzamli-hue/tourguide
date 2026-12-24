@@ -3,7 +3,7 @@ import { useRead, type Me } from '../db';
 import { num, today } from '../i18n';
 import { go, href, Link, useApp } from '../router';
 import { ExperienceCard, ProviderCard, Skeleton, useExperiences, useProviders } from '../components/cards';
-import { Clip } from '../components/clip';
+import { Clips } from '../components/clip';
 import { Photo } from '../components/photo';
 import { MountainProfile, type Destination } from '../components/profile';
 
@@ -41,13 +41,12 @@ export function Home({ me, place }: { me: Me | null | undefined; place?: string 
             <label className="grid gap-1 font-medium">{t.search.party_}<select name="party" className="input" defaultValue="2">{Array.from({ length: 14 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select></label>
             <button className="btn btn-lime col-span-2">{h.go}</button>
           </form>
+          <p className="mt-3 px-2">{t.choose.ctaText} <Link to="choose" className="link inline-grid min-h-11 content-center">{t.choose.cta}</Link></p>
         </div>
         <div className="panel-dark overflow-hidden">
           {destinations ? <><div className="px-6 pt-6 sm:px-8 sm:pt-7"><h2 id="place" className="text-4xl font-light sm:text-5xl">{at?.name}</h2><p className="mt-1 text-sm text-ivory/80">{h.schematic}</p></div><MountainProfile destinations={destinations} selected={at?.slug ?? ''} t={t} /></> : <Boot />}
         </div>
       </section>
-
-      <Clip name="world" />
 
       {at && (
         <section className="grid gap-3 sm:gap-4 md:grid-cols-3" aria-labelledby="place">
@@ -65,17 +64,14 @@ export function Home({ me, place }: { me: Me | null | undefined; place?: string 
       <Link to="aseer" className="group relative grid min-h-72 overflow-hidden rounded-[1.75rem] text-ivory sm:min-h-80"><Photo name="slopes" plain className="absolute inset-0 h-full" /><span aria-hidden className="absolute inset-0 bg-linear-to-t from-[#10180a]/95 via-[#10180a]/50 to-[#10180a]/10" /><span className="relative grid content-end gap-2 p-6 sm:p-10"><span className="font-display text-3xl font-light sm:text-5xl">{t.aseer.trails}</span><span className="max-w-xl text-lg">{t.aseer.trailsText}</span><span className="btn btn-lime mt-2 w-fit">{t.aseer.open}</span></span></Link>
       <Link to="studio" className="group panel grid items-center gap-5 p-4 sm:grid-cols-[1fr_1.3fr] sm:p-5"><span className="grid gap-1 px-2 sm:px-5"><span className="font-display text-3xl font-light group-hover:underline group-hover:underline-offset-8 sm:text-4xl">{t.studio.title}</span><span>{t.studio.lead}</span></span><span aria-hidden className="grid grid-cols-3 gap-2">{['dhahran', 'pillar', 'road'].map((n) => <Photo key={n} name={n} plain className="h-36 rounded-2xl sm:h-48" />)}</span></Link>
 
-      <Clip name="winter" />
+      <Clips />
 
       <section className="pt-10 sm:pt-14">
         <Head title={h.soon} to="search" label={h.all} />
         {soon ? <div className="grid-cards">{soon.map((e) => <ExperienceCard key={e.id} e={e} />)}</div> : <Skeleton n={3} />}
       </section>
 
-      <section className="grid gap-3 pt-10 sm:gap-4 sm:pt-14 md:grid-cols-2">
-        <div className="panel p-5 sm:p-7"><Head title={h.guides} to="search" params={{ type: 'guides' }} label={h.allGuides} />{guides ? guides.slice(0, 3).map((p) => <ProviderCard key={p.id} p={p} />) : <Skeleton tall={false} />}</div>
-        <div className="panel p-5 sm:p-7"><Head title={h.companies} to="search" params={{ type: 'companies' }} label={h.allCompanies} />{companies ? companies.slice(0, 3).map((p) => <ProviderCard key={p.id} p={p} />) : <Skeleton n={2} tall={false} />}</div>
-      </section>
+      <section className="panel mt-8 p-5 sm:p-7"><Head title={h.providers} to="search" params={{ type: 'guides' }} label={h.allProviders} />{guides && companies ? <div className="grid gap-x-10 md:grid-cols-2">{[...guides.slice(0, 2), ...companies.slice(0, 2)].map((p) => <ProviderCard key={p.id} p={p} />)}</div> : <Skeleton n={2} tall={false} />}</section>
 
       <section className="panel grid gap-8 p-6 sm:p-10 md:grid-cols-[1fr_1.5fr] md:gap-14">
         <h2 className="text-3xl font-light sm:text-4xl">{h.trustTitle}</h2>
@@ -85,8 +81,6 @@ export function Home({ me, place }: { me: Me | null | undefined; place?: string 
           ))}
         </ol>
       </section>
-
-      <Link to="invest" className="group panel flex flex-wrap items-center justify-between gap-5 p-6 sm:p-10"><span className="grid max-w-xl gap-1"><span className="font-display text-2xl group-hover:underline group-hover:underline-offset-8 sm:text-3xl">{t.invest.title}</span><span>{t.invest.lead}</span></span><span className="btn btn-lime">{t.invest.nav}</span></Link>
 
       {me !== undefined && (!me || me.roles.every((r) => r === 'tourist')) && (
         <section className="panel-sky flex flex-wrap items-center justify-between gap-6 p-6 sm:p-10"><div><h2 className="text-2xl">{h.joinTitle}</h2><p className="mt-1">{h.joinText}</p></div><Link to="jobs" className="btn">{h.joinCta}</Link></section>
