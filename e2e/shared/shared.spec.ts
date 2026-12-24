@@ -26,6 +26,11 @@ test('two people on two devices want more seats than remain: one gets them, and 
   await expect(won.getByRole('timer')).toHaveText(/^(10:00|9:5\d)$/); await won.getByRole('checkbox').check(); await won.getByRole('button', { name: 'ادفع تجريبيًا' }).click(); await expect(won.getByRole('heading', { name: 'رحلتك مؤكدة' })).toBeVisible();
   const url = won.url(); await lost.goto(url); await expect(lost.getByText('هذه الصفحة غير موجودة')).toBeVisible();
   await role(g, /سالم/); await expect(g).toHaveURL(/account/); await g.goto('./#/ar/work/bookings'); await expect(g.getByText(won === a ? 'زائر أول' : 'زائرة ثانية')).toBeVisible(); await shot(g, 's-guide');
+  // The two sides talk and start the trip, each on their own device.
+  await won.goto(url); const code = (await won.locator('section', { has: won.getByRole('heading', { name: 'رمز بدء الرحلة' }) }).locator('p').first().textContent())!;
+  await won.getByText('للتجربة: حاكِ يوم الرحلة').click(); await won.getByRole('button', { name: 'قرّب الموعد' }).click(); await won.getByLabel('رسالتك').fill('وصلنا'); await won.getByRole('button', { name: 'أرسل الرسالة' }).click(); await expect(won.getByLabel('رسالتك')).toHaveValue('');
+  await g.goto('./#/ar/notices'); await g.getByRole('link', { name: /وصلتك رسالة/ }).first().click(); await expect(g.getByText('وصلنا')).toBeVisible(); await g.getByLabel('رمز السائح').fill(code); await g.getByRole('button', { name: 'ابدأ الرحلة' }).click(); await expect(g.getByRole('button', { name: 'أنهِ الرحلة' })).toBeVisible();
+  await won.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await expect(won.getByText('رحلتك جارية الآن')).toBeVisible();
 });
 
 test('the same account opens on another device, wrong passwords and codes are refused, and leaving ends the session', async ({ browser }) => {

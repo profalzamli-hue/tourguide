@@ -1,4 +1,5 @@
 import { Component, useEffect, useRef, type ReactNode } from 'react';
+import { Bell, Notices } from './pages/trip';
 import { changed, run, shared, useDown, useMe, type Me } from './db';
 import { dict, type Locale } from './i18n';
 import { href, Link, rememberLocale, RouteCtx, useApp, useRoute } from './router';
@@ -29,7 +30,7 @@ export function App() {
     if (first.current) { first.current = false; return; }
     scrollTo(0, 0); document.getElementById('main')?.focus({ preventScroll: true });
   }, [path]);
-  const titles: Record<string, string> = { search: t.search.title, login: t.auth.title, account: t.account.title, apply: t.account.applyTitle, admin: t.admin.title, trips: t.book.trips, checkout: t.book.checkout, trust: t.trust.title, work: t.work.nav };
+  const titles: Record<string, string> = { search: t.search.title, login: t.auth.title, account: t.account.title, apply: t.account.applyTitle, admin: t.admin.title, trips: t.book.trips, checkout: t.book.checkout, trust: t.trust.title, notices: t.trip.notices, work: t.work.nav };
   useEffect(() => { document.title = titles[parts[0]] ? `${titles[parts[0]]} | ${t.brand}` : `${t.brand} | ${t.tagline}`; }, [path, locale]);
   return <RouteCtx value={route}><Guard key={path} t={t}><Shell /></Guard></RouteCtx>;
 }
@@ -54,12 +55,13 @@ function Page({ me }: { me: Me | null | undefined }) {
   if ((a === 'guides' || a === 'companies') && b) return <Provider slug={b} />;
   if (a === 'trust') return <Trust />;
   if (a === 'login') return <Login />;
-  if (a === 'account' || a === 'apply' || a === 'admin' || a === 'work' || a === 'trips' || a === 'checkout') {
+  if (a === 'account' || a === 'apply' || a === 'admin' || a === 'work' || a === 'trips' || a === 'checkout' || a === 'notices') {
     if (me === undefined) return <Narrow><p role="status">{t.loading}</p></Narrow>;
     if (me === null) return <Login />;
     if (a === 'trips') return b ? <Trip id={b} /> : <Trips />;
     if (a === 'checkout') return b ? <Checkout id={b} /> : <NotFound />;
     if (a === 'account') return <Account me={me} />;
+    if (a === 'notices') return <Notices />;
     if (a === 'apply') return <Apply me={me} />;
     if (a === 'work') return isProvider(me) ? <Work /> : <NotFound />;
     if (isStaff(me)) return b === 'content' && c ? <ContentReview id={c} me={me} /> : b === 'renewals' && c ? <RenewalReview id={c} me={me} /> : b === 'providers' && c ? <ProviderReview id={c} me={me} /> : b ? <Review id={b} me={me} /> : <Admin me={me} />;
@@ -91,10 +93,11 @@ function Shell() {
       {down && <p role="status" className="bg-danger px-5 py-2 text-center font-medium text-ivory">{t.down}</p>}
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-2.5">
         <Link to="" className="flex min-h-11 items-center gap-2.5 text-forest"><Mark className="h-6 w-8 shrink-0 text-copper" /><span className="font-display text-xl font-semibold whitespace-nowrap">{t.brand}</span><span className="text-sm whitespace-nowrap text-stone/75">{t.by}</span></Link>
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-2 md:gap-6">
           <nav aria-label={t.nav.label} className="hidden gap-6 md:flex">
             {items.map(([p, label]) => <Link key={p} to={p} aria-current={on(p) ? 'page' : undefined} className="grid min-h-11 content-center border-b-2 border-transparent hover:border-sand aria-[current]:border-copper aria-[current]:font-semibold">{label}</Link>)}
           </nav>
+          {me && <Bell />}
           <a href={href(other, path, params)} lang={other} onClick={switchTo} className="grid min-h-11 content-center px-1 hover:underline">{t.otherLang}</a>
         </div>
       </header>

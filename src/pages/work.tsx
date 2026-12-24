@@ -6,6 +6,7 @@ import { changed, run, useRead } from '../db';
 import { day, num, time, today, weekday } from '../i18n';
 import { Link, useApp } from '../router';
 import { Editor } from './editor';
+import { OfficeBooking } from './trip';
 import { OfficeBookings } from './trips';
 
 export type Office = Record<string, any> & { id: string; slug: string; kind: 'guide' | 'company'; name: string; live: boolean; editor: boolean; owner: boolean; languages: string[] };
@@ -39,7 +40,7 @@ export function Work() {
       </nav>
       {!p.editor && <p className="mb-8 border-s-4 border-copper ps-4">{w.viewOnly}</p>}
       {tab === 'overview' && <Overview p={p} />}
-      {tab === 'bookings' && <OfficeBookings p={p} />}
+      {tab === 'bookings' && (parts[2] ? <OfficeBooking p={p} id={parts[2]} /> : <OfficeBookings p={p} />)}
       {tab === 'calendar' && <Calendar p={p} />}
       {tab === 'experiences' && (parts[2] ? <Editor key={parts[2]} p={p} id={parts[2]} /> : <Experiences p={p} />)}
       {tab === 'profile' && <Profile p={p} />}

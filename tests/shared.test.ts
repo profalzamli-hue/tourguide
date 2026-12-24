@@ -37,7 +37,7 @@ test.runIf(on)('nothing is open to the browser roles beyond what the migrations 
       "tr",
     ]
   `);
-  const danger = (await db.query("select proname from pg_proc where pronamespace = 'public'::regnamespace and proname in ('receive_payment_event', 'open_account', 'check_trial_code', 'close_account', 'may_try', 'demo_signup', 'roll_slots', 'expire_holds', 'rebuild_slots', 'log_event', 'log_booking', 'apply_content') and (has_function_privilege('anon', oid, 'execute') or has_function_privilege('authenticated', oid, 'execute'))")).rows;
+  const danger = (await db.query("select proname from pg_proc where pronamespace = 'public'::regnamespace and proname in ('receive_payment_event', 'open_account', 'check_trial_code', 'close_account', 'may_try', 'demo_signup', 'roll_slots', 'expire_holds', 'rebuild_slots', 'log_event', 'log_booking', 'apply_content', 'setting', 'runs', 'booking_i_run', 'notify_person', 'notify_office', 'tend_trips', 'on_booking_event') and (has_function_privilege('anon', oid, 'execute') or has_function_privilege('authenticated', oid, 'execute'))")).rows;
   expect(danger).toEqual([]);
   expect((await db.query("select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and (not relrowsecurity or has_table_privilege('anon', oid, 'insert') or has_table_privilege('anon', oid, 'update') or has_table_privilege('anon', oid, 'delete') or has_table_privilege('authenticated', oid, 'delete') or has_table_privilege('authenticated', oid, 'truncate'))")).rows).toEqual([]);
 });
@@ -52,8 +52,10 @@ test.runIf(on)('closing an account removes the name, and waits for coming bookin
   const slot = (await c.query("select s.id from slots s join experiences e on e.id = s.experience_id where e.slug = 'old-abha-morning' and seats_left(s.id) > 0 order by starts_at limit 1")).rows[0].id;
   const b = (await c.query('select start_booking($1, 1, gen_random_uuid()) id', [slot])).rows[0].id;
   await expect(c.query('select close_account($1)', [id])).rejects.toThrow('has_bookings');
+  const p = (await c.query('select begin_payment($1, true) id', [b])).rows[0].id; await c.query('select demo_payment($1, true)', [p]); await c.query("select send_message($1, 'نص خاص')", [b]);
   await c.query('select cancel_booking($1, null)', [b]); await c.query('select close_account($1)', [id]);
   expect((await c.query('select guest_name from bookings where id = $1', [b])).rows[0].guest_name).toBe('—');
+  expect((await c.query('select body from messages where booking_id = $1', [b])).rows).toEqual([{ body: '—' }]);
   await expect(c.query('select start_booking($1, 1, gen_random_uuid())', [slot])).rejects.toThrow('not_authorized');
   await expect(c.query("select close_account('00000000-0000-4000-8000-000000000001')")).rejects.toThrow('not_authorized'); // demo people stay
   c.release();

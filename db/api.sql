@@ -67,7 +67,8 @@ create or replace function my_trips(p_lang text) returns setof jsonb language sq
 ) t $$;
 
 create or replace function my_trip(p_booking uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
-  select b.*, case when b.status = 'pending_payment' and b.hold_expires_at <= now() then 'expired' else b.status::text end status, now() server_now, coalesce((select slug from experiences e where e.id = b.experience_id), '') slug from bookings b where b.id = p_booking and b.user_id = auth.uid()
+  select b.*, case when b.status = 'pending_payment' and b.hold_expires_at <= now() then 'expired' else b.status::text end status, now() server_now, (select code from trip_codes c where c.booking_id = b.id) start_code, can_message(b) can_message,
+    b.status = 'confirmed' and b.changes < (select value::text::int from settings where key = 'max_changes') and b.starts_at >= now() + make_interval(hours => (select value::text::int from settings where key = 'change_notice_hours')) can_move, coalesce((select slug from experiences e where e.id = b.experience_id), '') slug from bookings b where b.id = p_booking and b.user_id = auth.uid()
 ) t $$;
 
 create or replace function booking_history(p_booking uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
@@ -80,6 +81,25 @@ create or replace function booking_payments(p_booking uuid) returns setof jsonb 
 
 create or replace function booking_refunds(p_booking uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
   select id, status::text, reason, amount_halalas from refunds where booking_id = p_booking order by created_at
+) t $$;
+
+create or replace function other_times(p_booking uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select s.id, s.starts_at, seats_left(s.id) n from bookings b join slots s on s.experience_id = b.experience_id and s.id is distinct from b.slot_id
+  where b.id = p_booking and b.user_id = auth.uid() and s.starts_at > now() and s.capacity >= b.party
+    and seats_left(s.id) >= case b.snapshot -> 'experience' ->> 'price_unit' when 'group' then s.capacity else b.party end order by s.starts_at limit 12
+) t $$;
+
+create or replace function trip_messages(p_booking uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select id, sender, body, at, sender_id = auth.uid() mine from (select * from messages where booking_id = p_booking order by id desc limit 200) m order by id
+) t $$;
+
+create or replace function notice_list(p_lang text) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select n.id, n.kind, n.booking_id, n.at, n.read_at is null fresh, b.user_id = auth.uid() mine, b.starts_at, b.snapshot -> 'experience' ->> ('title_' || p_lang) title
+  from notices n join bookings b on b.id = n.booking_id where n.user_id = auth.uid() order by n.at desc, n.id desc limit 50
+) t $$;
+
+create or replace function fresh_notices() returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select count(*)::int n from notices where user_id = auth.uid() and read_at is null
 ) t $$;
 
 -- The guide or company office
@@ -144,6 +164,14 @@ create or replace function office_bookings(p_lang text, p_provider uuid) returns
   from bookings b where (b.provider_id = p_provider or b.lead_id = p_provider) and b.user_id <> auth.uid() order by b.status <> 'confirmed', b.starts_at limit 100
 ) t $$;
 
+create or replace function office_booking(p_lang text, p_provider uuid, p_booking uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select b.id, b.reference, b.status::text, b.starts_at, b.ends_at, b.party, b.guest_name, b.provider_id, b.cancelled_by, b.cancel_reason, b.started_at, b.finished_at, can_message(b) can_message,
+    b.snapshot -> 'experience' ->> ('title_' || p_lang) title, b.snapshot -> 'experience' ->> ('meeting_' || p_lang) meeting,
+    b.status = 'confirmed' and now() between b.starts_at - make_interval(mins => (select value::text::int from settings where key = 'start_early_minutes')) and b.ends_at can_start,
+    b.status = 'confirmed' and now() >= b.starts_at + make_interval(mins => (select value::text::int from settings where key = 'no_show_minutes')) can_mark
+  from bookings b where b.id = p_booking and (b.provider_id = p_provider or b.lead_id = p_provider) and b.user_id <> auth.uid()
+) t $$;
+
 create or replace function open_invites(p_provider uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
   select code, can_edit, expires_at from organization_invites where provider_id = p_provider and expires_at > now() order by expires_at desc
 ) t $$;
@@ -197,8 +225,8 @@ create or replace function renewal_page(p_lang text, p_renewal uuid) returns set
 ) t $$;
 
 create or replace function booking_problems(p_lang text) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
-  select b.id, b.reference, b.snapshot -> 'experience' ->> ('title_' || p_lang) title, not (is_live(b.provider_id) and (b.lead_id is null or is_live(b.lead_id))) licence from bookings b
-  where (b.status = 'confirmed' and b.starts_at > now() and not (is_live(b.provider_id) and (b.lead_id is null or is_live(b.lead_id)))) or exists (select 1 from payments p where p.booking_id = b.id and p.status = 'reconciliation_required') order by b.starts_at
+  select b.id, b.reference, b.snapshot -> 'experience' ->> ('title_' || p_lang) title, case when b.status = 'confirmed' and b.ends_at < now() then 'not_started' when exists (select 1 from payments p where p.booking_id = b.id and p.status = 'reconciliation_required') then 'money' else 'licence' end why from bookings b
+  where (b.status = 'confirmed' and b.starts_at > now() and not (is_live(b.provider_id) and (b.lead_id is null or is_live(b.lead_id)))) or (b.status = 'confirmed' and b.ends_at < now()) or exists (select 1 from payments p where p.booking_id = b.id and p.status = 'reconciliation_required') order by b.starts_at
 ) t $$;
 
 create or replace function gate_list(p_lang text) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
@@ -227,6 +255,11 @@ revoke execute on function demo_list(text),
   my_application(),
   my_trips(text),
   my_trip(uuid),
+  other_times(uuid),
+  trip_messages(uuid),
+  notice_list(text),
+  fresh_notices(),
+  office_booking(text, uuid, uuid),
   booking_history(uuid),
   booking_payments(uuid),
   booking_refunds(uuid),
@@ -277,6 +310,11 @@ grant execute on function demo_list(text), me(),
   my_application(),
   my_trips(text),
   my_trip(uuid),
+  other_times(uuid),
+  trip_messages(uuid),
+  notice_list(text),
+  fresh_notices(),
+  office_booking(text, uuid, uuid),
   booking_history(uuid),
   booking_payments(uuid),
   booking_refunds(uuid),

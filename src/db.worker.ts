@@ -18,8 +18,8 @@ async function open(dataDir?: string) {
     await db.transaction(async (tx) => { await tx.exec(files[path]); await tx.query('insert into migrations.applied values ($1)', [name]); });
   }
   if (!done.has(print(api))) await db.transaction(async (tx) => { await tx.exec(api); await tx.query('insert into migrations.applied values ($1)', [print(api)]); });
-  await db.exec('select public.roll_slots(); select public.expire_holds()');
-  setInterval(() => { db.exec('select public.expire_holds()').catch(() => {}); }, 30_000); // a server would run this as a scheduled job
+  await db.exec('select public.roll_slots(); select public.expire_holds(); select public.tend_trips()');
+  setInterval(() => { db.exec('select public.expire_holds(); select public.tend_trips()').catch(() => {}); }, 30_000); // a server would run this as a scheduled job
   return db;
 }
 

@@ -5,12 +5,13 @@ import { Facts, Narrow } from '../components/ui';
 import { run, useRead } from '../db';
 import { day, money, num, people, time, weekday } from '../i18n';
 import { go, href, Link, useApp } from '../router';
+import { BeforeTrip, Messages } from './trip';
 import { Button, ul, useAct, type Office } from './work';
 
 export type Tier = { hours: number; percent: number };
 const uuid = /^[0-9a-f-]{36}$/;
 type Party = { name_ar: string; name_en: string; license_number: string };
-type Booked = { id: string; reference: string; status: string; starts_at: Date; ends_at: Date; party: number; total_halalas: number; hold_expires_at: Date; server_now: Date; terms_accepted_at: Date | null; cancelled_by: string | null; cancel_reason: string | null; slug: string;
+type Booked = { id: string; reference: string; status: string; starts_at: Date; ends_at: Date; party: number; total_halalas: number; hold_expires_at: Date; server_now: Date; terms_accepted_at: Date | null; cancelled_by: string | null; cancel_reason: string | null; slug: string; start_code: string | null; can_message: boolean; can_move: boolean; changes: number; refund_cap: number;
   snapshot: { experience: Record<string, any>; version: number; policy: { tiers: Tier[]; approved: boolean }; seller: Party & { kind: string; checked_at: string }; lead: Party | null } };
 
 export function Policy({ tiers, approved }: { tiers: Tier[]; approved: boolean }) {
@@ -94,10 +95,13 @@ export function Trip({ id }: { id: string }) {
       <p className="text-stone/75">{b.ref} <bdi className="font-medium">{k.reference}</bdi></p>
       <h1 className="text-4xl">{k.status === 'confirmed' ? b.confirmedTitle : e[`title_${l}`]}</h1>
       <p className={`mt-4 border-s-4 px-4 py-3 ${k.status === 'confirmed' ? 'border-mist bg-mist/15' : 'border-copper bg-sand/60'}`}><span className="font-semibold">{b.status[k.status]}</span>{k.cancelled_by && <span className="block">{b.by[k.cancelled_by]}{k.cancel_reason !== '-' && <>. {t.account.reason}: <bdi>{k.cancel_reason}</bdi></>}</span>}</p>
+      {k.status === 'confirmed' && <BeforeTrip id={id} code={k.start_code} canMove={k.can_move} changes={k.changes} />}
+      {k.status === 'in_progress' && <p className="mt-4">{t.trip.running}</p>}
+      <Messages id={id} open={k.can_message} />
       <h2 className="mt-9 text-2xl">{b.passport}</h2><p className="mt-1 mb-4 text-stone/80">{b.passportText}</p>
       <Facts rows={[[t.work.experience, e[`title_${l}`]], [b.when, `${weekday(k.starts_at, l)} ${time(k.starts_at, l)}`], [b.party, people(k.party, l)], [x.meeting, e[`meeting_${l}`]], [b.seller, s.seller[`name_${l}`]], [b.licence, s.seller.license_number], [b.checked, day(new Date(s.seller.checked_at), l)],
         ...(s.lead ? [[b.lead, s.lead[`name_${l}`]] as [string, string]] : []), [b.version, num(s.version)], [x.includes, e[`includes_${l}`].join(l === 'ar' ? '، ' : ', ') || '—'], [x.excludes, e[`excludes_${l}`].join(l === 'ar' ? '، ' : ', ') || '—'], [x.safety, e[`safety_${l}`]], [b.total, money(k.total_halalas, l)]]} />
-      <h3 className="mt-6 mb-1 text-xl">{b.policy}</h3><Policy {...s.policy} />
+      <h3 className="mt-6 mb-1 text-xl">{b.policy}</h3><Policy {...s.policy} />{k.refund_cap < 100 && <p className="mt-2 font-medium">{t.trip.cap.replace('{p}', String(k.refund_cap))}</p>}
       {(!!pays?.length || !!backs?.length) && <section className="mt-9"><h2 className="mb-3 text-2xl">{b.money}</h2><ul className={ul}>
         {pays?.map((p) => <li key={p.id} className="flex justify-between gap-4 py-2.5"><span>{b.payStatus[p.status]}</span><bdi className="font-medium">{money(p.amount_halalas, l)}</bdi></li>)}
         {backs?.map((r) => <li key={r.id} className="py-2.5"><span className="flex justify-between gap-4"><span>{b.refund}: {b.refundStatus[r.status]}</span><bdi className="font-medium">{money(r.amount_halalas, l)}</bdi></span><span className="text-sm text-stone/75">{b.refundWhy[r.reason]}</span>{r.status === 'pending' && <div className="no-print mt-2"><Button run={() => run('demo_refund', { refund: r.id })}>{b.settle}</Button></div>}</li>)}
@@ -119,6 +123,7 @@ export function OfficeBookings({ p }: { p: Office }) {
     <div className="max-w-3xl"><p className="mb-6">{b.officeText}</p>
       {rows && (rows.length ? <ul className={ul}>{rows.map((r) => (
         <li key={r.id} className="py-4"><div className="grid grid-cols-[1fr_auto] gap-4"><span><span className="block font-semibold">{r.title}</span><span className="block">{weekday(r.starts_at, l)} {time(r.starts_at, l)}</span><span className="text-sm text-stone/75"><bdi>{r.guest_name}</bdi> <span className="ms-3">{people(r.party, l)}</span> <bdi className="ms-3">{r.reference}</bdi></span></span><span className={r.status === 'confirmed' ? 'font-medium text-forest' : 'text-stone/75'}>{b.status[r.status]}</span></div>
+          <Link to={`work/bookings/${r.id}`} className="link inline-grid min-h-11 content-center">{t.trip.open}<span className="sr-only"> {r.reference}</span></Link>
           {r.cancelled_by && <p className="mt-1 text-sm">{b.by[r.cancelled_by]}{r.cancel_reason !== '-' && <>. {t.account.reason}: <bdi>{r.cancel_reason}</bdi></>}</p>}
           {r.status === 'confirmed' && p.editor && r.provider_id === p.id && r.starts_at > new Date() && <details className="mt-1"><summary className="link min-h-11 cursor-pointer content-center">{b.providerCancel}</summary><p className="my-3">{b.providerCancelText}</p><ActionForm action={act((f) => run('cancel_booking', { booking: r.id, why: f.why }))} errors={t.errors}><Field name="why" label={b.cancelWhy} hint={b.whyShown} /><Submit quiet>{b.cancelGo}</Submit></ActionForm></details>}
         </li>))}</ul> : <p>{b.noBookings}</p>)}
