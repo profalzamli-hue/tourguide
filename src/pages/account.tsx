@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
 import { ActionForm, Area, Choices, failure, Field, read, Select, Submit, type State } from '../components/form';
-import { Facts, Narrow } from '../components/ui';
+import { Narrow } from '../components/ui';
 import { changed, query, session, useQuery, type Me } from '../db';
 import { day, today, type Locale } from '../i18n';
 import { go, href, Link, useApp } from '../router';
+import { isProvider } from '../app';
 import { useDestinations } from './home';
 
 export function Login() {
@@ -36,8 +37,10 @@ export function Account({ me }: { me: Me }) {
   const roles = me.roles.filter((r) => r !== 'tourist');
   const staff = roles.some((r) => r === 'admin' || r === 'compliance_officer');
   const app = useQuery("select status, decision_reason, created_at from provider_applications where user_id = $1 order by created_at desc limit 1", [me.id])?.[0];
-  const p = useQuery(`select p.*, p.name_${l} name, d.name_${l} base, p.license_expires_on::text expires, is_live(p.id) live, o.registration_number cr from providers p join destinations d on d.slug = p.base_destination left join organizations o on o.provider_id = p.id where p.owner_id = $1`, [me.id])?.[0];
-  const offers = useQuery<{ slug: string; title: string; status: string }>(p ? `select slug, title_${l} title, status::text from experiences where provider_id = $1 order by status, slug` : null, [p?.id]);
+  const join = async (_: State, form: FormData): Promise<State> => {
+    const f = read(form);
+    try { await query('select join_company($1)', [f.code]); changed(); go(href(l, 'work')); return {}; } catch (e) { return failure(e, f, t.errors); }
+  };
   const save = async (_: State, form: FormData): Promise<State> => {
     const v = read(form), name = String(v.name);
     if (name.length < 2 || name.length > 80) return { error: 'check', fields: { name: 'name' }, values: v };
@@ -47,7 +50,6 @@ export function Account({ me }: { me: Me }) {
       return { ok: true, values: v };
     } catch (e) { return failure(e, v, t.errors); }
   };
-  const v = t.provider;
   return (
     <Narrow>
       <p className="text-stone/75">{t.roles[roles[0] ?? 'tourist']}</p>
@@ -61,17 +63,11 @@ export function Account({ me }: { me: Me }) {
           <div className="flex flex-wrap gap-3"><Link to="apply" params={{ kind: 'guide' }} className="btn">{a.applyGuide}</Link><Link to="apply" params={{ kind: 'company' }} className="btn btn-line">{a.applyCompany}</Link></div>
         </section>
       )}
-      {p && (
+      {isProvider(me) && <section className="mb-12"><Link to="work" className="btn">{t.work.openWork}</Link></section>}
+      {!roles.length && app?.status !== 'submitted' && (
         <section className="mb-12">
-          <h2 className="mb-3 text-2xl">{p.kind === 'guide' ? a.guideTitle : a.companyTitle}</h2>
-          <div className={`mb-5 border-s-4 px-4 py-3 ${p.live ? 'border-mist bg-mist/15' : 'border-danger bg-danger/8'}`}>
-            <p>{p.live ? a.live : p.license_status === 'suspended' ? a.suspended : a.expired}</p>
-            {p.live ? <Link to={`${p.kind === 'guide' ? 'guides' : 'companies'}/${p.slug}`} className="link">{a.view}</Link> : p.license_status === 'suspended' && <p>{a.reason}: <bdi>{p.status_reason}</bdi></p>}
-          </div>
-          <Facts rows={[[v.licence, p.license_number], [v.category, p.license_category], [v.expires, day(p.expires, l)], [v.checked, day(p.last_verified_at, l)], [v.base, p.base], ...(p.cr ? [[a.cr, p.cr] as [string, string]] : [])]} />
-          <h3 className="mt-7 mb-2 text-xl">{v.offers}</h3>
-          {offers?.length ? <ul className="divide-y divide-sand border-y border-sand">{offers.map((o) => <li key={o.slug} className="flex justify-between gap-4 py-2.5">{p.live && o.status === 'published' ? <Link to={`experiences/${o.slug}`} className="link">{o.title}</Link> : <span>{o.title}</span>}<span className="text-stone/75">{t.expStatus[o.status]}</span></li>)}</ul> : <p>{v.noOffers}</p>}
-          <p className="mt-4 text-stone/75">{a.next}</p>
+          <h2 className="text-2xl">{t.work.joinTitle}</h2><p className="mt-1 mb-4">{t.work.joinText}</p>
+          <ActionForm action={join} errors={t.errors}><Field name="code" label={t.work.code} ltr /><Submit quiet>{t.work.joinGo}</Submit></ActionForm>
         </section>
       )}
       <section>

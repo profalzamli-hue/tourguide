@@ -15,20 +15,24 @@ export function Admin({ me }: { me: Me }) {
   const queue = useQuery("select id, kind, display_name, created_at from provider_applications where status = 'submitted' order by created_at limit 100");
   const providers = useQuery(`select p.id, p.kind, p.name_${l} name, p.license_expires_on::text expires, ${state} state from providers p order by p.license_expires_on`);
   const audit = useQuery('select l.id, l.at, l.action, p.full_name as name from audit_log l left join profiles p on p.id = l.actor order by l.id desc limit 30');
+  const content = useQuery(`select v.id, v.content ->> 'title_${l}' title, v.version, p.name_${l} name from experience_versions v join experiences e on e.id = v.experience_id join providers p on p.id = e.provider_id where v.status = 'in_review' order by v.updated_at`);
+  const renewals = useQuery(`select r.id, r.new_expires_on::text new_date, p.name_${l} name from license_renewals r join providers p on p.id = r.provider_id where r.status = 'submitted' order by r.created_at`);
   const gates = useQuery(`select key, title_${l} title, approved_reference from launch_gates order by sort`);
   const row = (key: string, to: string, name: string, sub: string, end: ReactNode) => <li key={key}><Link to={to} className="grid min-h-16 grid-cols-[1fr_auto] items-center gap-4 px-2 py-2 hover:bg-sand/50"><span><span className="block font-semibold"><bdi>{name}</bdi></span><span className="text-sm text-stone/75">{sub}</span></span>{end}</Link></li>;
   const ul = 'divide-y divide-sand border-y border-sand';
   const sep = l === 'ar' ? '، ' : ', ';
   return (
     <div className="mx-auto grid max-w-6xl gap-12 px-5 py-10 lg:grid-cols-[1.4fr_1fr] lg:gap-16">
-      <div className="lg:col-span-2"><h1 className="text-4xl">{a.title}</h1>{!decides(me) && <p className="mt-2">{a.readOnly}</p>}</div>
+      <div className="lg:col-span-2"><h1 className="text-4xl">{a.title}</h1>{!decides(me) && <p className="mt-2">{a.decidesContent}</p>}</div>
       <div className="grid content-start gap-12">
         <section><h2 className="mb-4 text-2xl">{a.queue}</h2>{queue && (queue.length ? <ul className={ul}>{queue.map((q) => row(q.id, `admin/${q.id}`, q.display_name, t.provider[q.kind as 'guide'] + sep + day(q.created_at, l), <span className="link">{a.review}</span>))}</ul> : <p>{a.empty}</p>)}</section>
+        {!decides(me) && <section><h2 className="mb-4 text-2xl">{a.content}</h2>{content && (content.length ? <ul className={ul}>{content.map((c) => row(c.id, `admin/content/${c.id}`, c.title, `${c.name}${sep}${a.version} ${c.version}`, <span className="link">{a.review}</span>))}</ul> : <p>{a.noContent}</p>)}</section>}
+        <section><h2 className="mb-4 text-2xl">{a.renewals}</h2>{renewals && (renewals.length ? <ul className={ul}>{renewals.map((r) => row(r.id, `admin/renewals/${r.id}`, r.name, `${t.work.newDate}: ${day(r.new_date, l)}`, <span className="link">{a.review}</span>))}</ul> : <p>{a.noRenewals}</p>)}</section>
         <section><h2 className="mb-4 text-2xl">{a.providers}</h2><ul className={ul}>{providers?.map((p) => row(p.id, `admin/providers/${p.id}`, p.name, `${t.provider[p.kind as 'guide']}${sep}${t.provider.expires} ${day(p.expires, l)}`, <span className={p.state === 'verified' ? 'text-forest' : 'font-medium text-danger'}>{a.licence[p.state]}</span>))}</ul></section>
       </div>
       <div className="grid content-start gap-12">
         <section><h2 className="mb-2 text-2xl">{a.gates}</h2><p className="mb-4 text-stone/80">{a.gatesText}</p><ul className={ul}>{gates?.map((g) => <li key={g.key} className="grid grid-cols-[1fr_auto] gap-4 py-2.5"><span>{g.title}</span><span className={g.approved_reference ? 'text-forest' : 'text-danger'}>{g.approved_reference ? a.done : a.open}</span></li>)}</ul></section>
-        <section><h2 className="mb-4 text-2xl">{a.audit}</h2>{audit && (audit.length ? <ol className={ul}>{audit.map((e) => <li key={e.id} className="py-2.5"><span className="block font-medium">{a.actions[e.action] ?? e.action}</span><span className="text-sm text-stone/75"><bdi>{e.name}</bdi>{sep}<bdi>{day(e.at, l)} {time(e.at, l)}</bdi></span></li>)}</ol> : <p>{a.noAudit}</p>)}</section>
+        <section><h2 className="mb-4 text-2xl">{a.audit}</h2>{audit && (audit.length ? <ol className={ul}>{audit.map((e) => <li key={e.id} className="py-2.5"><span className="block font-medium">{a.actions[e.action] ?? e.action}</span><span className="text-sm text-stone/75">{e.name && <><bdi>{e.name}</bdi>{sep}</>}<bdi>{day(e.at, l)} {time(e.at, l)}</bdi></span></li>)}</ol> : <p>{a.noAudit}</p>)}</section>
       </div>
     </div>
   );

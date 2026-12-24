@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { PGlite } from '@electric-sql/pglite';
+import { btree_gist } from '@electric-sql/pglite/contrib/btree_gist';
 import pg from 'pg';
 
 export type Row = Record<string, any>;
@@ -9,7 +10,7 @@ const claims = (uid: string | null) => (uid ? JSON.stringify({ sub: uid }) : '')
 
 /** The engine that runs in the visitor's browser. */
 export async function lite(): Promise<Db> {
-  const db = await PGlite.create();
+  const db = await PGlite.create({ extensions: { btree_gist } });
   for (const f of files) await db.exec(f);
   return {
     as: (uid, sql, params) => db.transaction(async (t) => {

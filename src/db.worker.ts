@@ -1,10 +1,11 @@
 import { PGlite } from '@electric-sql/pglite';
+import { btree_gist } from '@electric-sql/pglite/contrib/btree_gist';
 import { worker } from '@electric-sql/pglite/worker';
 
 const files = import.meta.glob('../db/migrations/*.sql', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
 async function open(dataDir?: string) {
-  const db = await PGlite.create({ dataDir, relaxedDurability: true });
+  const db = await PGlite.create({ dataDir, relaxedDurability: true, extensions: { btree_gist } });
   await db.exec('create schema if not exists migrations; create table if not exists migrations.applied (name text primary key)');
   const done = new Set((await db.query<{ name: string }>('select name from migrations.applied')).rows.map((r) => r.name));
   for (const path of Object.keys(files).sort()) {
@@ -12,7 +13,7 @@ async function open(dataDir?: string) {
     if (done.has(name)) continue;
     await db.transaction(async (tx) => { await tx.exec(files[path]); await tx.query('insert into migrations.applied values ($1)', [name]); });
   }
-  await db.exec('select public.refresh_demo_slots()');
+  await db.exec('select public.roll_slots()');
   return db;
 }
 

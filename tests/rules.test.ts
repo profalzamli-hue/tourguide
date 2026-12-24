@@ -31,7 +31,7 @@ describe.each(engines)('%s', (_, open) => {
     expect((await db.as(a, 'select id from profiles')).map((r) => r.id)).toEqual([a]);
   });
   test('visitors cannot read private tables', async () => {
-    for (const t of ['profiles', 'user_roles', 'provider_applications', 'organizations', 'organization_members', 'audit_log', 'launch_gates', 'demo_schedule'])
+    for (const t of ['profiles', 'user_roles', 'provider_applications', 'organizations', 'organization_members', 'audit_log', 'launch_gates', 'experience_versions', 'availability_rules', 'license_renewals', 'organization_invites'])
       await expect(db.as(null, `select * from ${t}`)).rejects.toThrow(/permission denied/);
   });
   test('T03 expired, suspended and draft offers never reach visitors', async () => {

@@ -13,8 +13,8 @@ export function Experience({ slug }: { slug: string }) {
   const { t, locale: l } = useApp();
   const x = t.exp;
   const rows = useQuery(`select e.*, e.title_${l} title, e.summary_${l} summary, e.includes_${l} includes, e.excludes_${l} excludes, e.meeting_${l} meeting, e.safety_${l} safety, e.cancel_${l} cancel,
-      d.name_${l} place, d.slug place_slug, p.name_${l} provider, p.slug provider_slug, p.kind provider_kind, p.is_demo provider_demo
-    from experiences e join destinations d on d.slug = e.destination join providers p on p.id = e.provider_id where e.slug = $1`, [slug]);
+      d.name_${l} place, d.slug place_slug, p.name_${l} provider, p.slug provider_slug, p.kind provider_kind, p.is_demo provider_demo, g.name_${l} lead, g.slug lead_slug
+    from experiences e left join providers g on g.id = e.lead_id join destinations d on d.slug = e.destination join providers p on p.id = e.provider_id where e.slug = $1`, [slug]);
   if (!rows) return <Wait />;
   const e = rows[0];
   if (!e) return <NotFound />;
@@ -34,6 +34,7 @@ export function Experience({ slug }: { slug: string }) {
           <section className="mt-9 border-t border-sand pt-5">
             <h2 className="mb-3 text-xl">{x.by}</h2>
             <Link to={`${e.provider_kind === 'guide' ? 'guides' : 'companies'}/${e.provider_slug}`} className="flex items-center gap-4"><Avatar name={e.provider} kind={e.provider_kind} /><span className="grid"><span className="link text-lg"><bdi>{e.provider}</bdi></span>{e.provider_demo && <span className="text-sm text-stone/75">{t.provider.verifiedDemo}</span>}</span></Link>
+            {e.lead && <p className="mt-4">{t.work.leads} <Link to={`guides/${e.lead_slug}`} className="link"><bdi>{e.lead}</bdi></Link></p>}
             <p className="mt-5 text-stone/75">{x.noReviews}</p>
           </section>
         </div>

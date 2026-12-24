@@ -9,8 +9,12 @@ import { Experience, Provider } from './pages/detail';
 import { Account, Apply, Login } from './pages/account';
 import { Admin, ProviderReview, Review } from './pages/admin';
 import { Trust } from './pages/trust';
+import { Work } from './pages/work';
+import { ContentReview, RenewalReview } from './pages/review';
 
 const isStaff = (me: Me | null | undefined) => !!me?.roles.some((r) => r === 'admin' || r === 'compliance_officer' || r === 'super_admin');
+
+export const isProvider = (me: Me | null | undefined) => !!me?.roles.some((r) => r === 'guide' || r === 'company_owner' || r === 'company_staff');
 
 export function App() {
   const route = useRoute();
@@ -24,7 +28,7 @@ export function App() {
     if (first.current) { first.current = false; return; }
     scrollTo(0, 0); document.getElementById('main')?.focus({ preventScroll: true });
   }, [path]);
-  const titles: Record<string, string> = { search: t.search.title, login: t.auth.title, account: t.account.title, apply: t.account.applyTitle, admin: t.admin.title, trust: t.trust.title };
+  const titles: Record<string, string> = { search: t.search.title, login: t.auth.title, account: t.account.title, apply: t.account.applyTitle, admin: t.admin.title, trust: t.trust.title, work: t.work.nav };
   useEffect(() => { document.title = titles[parts[0]] ? `${titles[parts[0]]} | ${t.brand}` : `${t.brand} | ${t.tagline}`; }, [path, locale]);
   return <RouteCtx value={route}><Guard key={path} t={t}><Shell /></Guard></RouteCtx>;
 }
@@ -49,12 +53,13 @@ function Page({ me }: { me: Me | null | undefined }) {
   if ((a === 'guides' || a === 'companies') && b) return <Provider slug={b} />;
   if (a === 'trust') return <Trust />;
   if (a === 'login') return <Login />;
-  if (a === 'account' || a === 'apply' || a === 'admin') {
+  if (a === 'account' || a === 'apply' || a === 'admin' || a === 'work') {
     if (me === undefined) return <Narrow><p role="status">{t.loading}</p></Narrow>;
     if (me === null) return <Login />;
     if (a === 'account') return <Account me={me} />;
     if (a === 'apply') return <Apply me={me} />;
-    if (isStaff(me)) return b === 'providers' && c ? <ProviderReview id={c} me={me} /> : b ? <Review id={b} me={me} /> : <Admin me={me} />;
+    if (a === 'work') return isProvider(me) ? <Work /> : <NotFound />;
+    if (isStaff(me)) return b === 'content' && c ? <ContentReview id={c} me={me} /> : b === 'renewals' && c ? <RenewalReview id={c} me={me} /> : b === 'providers' && c ? <ProviderReview id={c} me={me} /> : b ? <Review id={b} me={me} /> : <Admin me={me} />;
   }
   return <NotFound />;
 }
@@ -70,7 +75,7 @@ function Shell() {
   const items: [string, string, string][] = [
     ['', t.nav.explore, 'M2 19 9 6l4 7 2.5-4L22 19Z'],
     ['search', t.nav.search, 'M10.5 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13ZM15.500 15.500 21 21'],
-    isStaff(me) ? ['admin', t.nav.admin, 'M4 5h16M4 12h16M4 19h10'] : ['trust', t.nav.trust, 'M12 3 4.500 6v6c0 4.500 3 7.500 7.500 9 4.500-1.500 7.500-4.500 7.500-9V6ZM8.500 12l2.500 2.500 4.500-5'],
+    isProvider(me) ? ['work', t.work.nav, 'M4 6h16v14H4ZM4 10.5h16M8.500 3.500v4M15.500 3.500v4'] : isStaff(me) ? ['admin', t.nav.admin, 'M4 5h16M4 12h16M4 19h10'] : ['trust', t.nav.trust, 'M12 3 4.500 6v6c0 4.500 3 7.500 7.500 9 4.500-1.500 7.500-4.500 7.500-9V6ZM8.500 12l2.500 2.500 4.500-5'],
     ['account', t.nav.account, 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-8 8c1-4 4.500-5.500 8-5.500S19 16 20 20'],
   ];
   const on = (p: string) => (p ? parts[0] === p || (p === 'account' && (parts[0] === 'login' || parts[0] === 'apply')) : !parts[0] || parts[0] === 'destinations');

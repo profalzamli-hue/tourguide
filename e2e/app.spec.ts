@@ -81,11 +81,11 @@ test('T04 a new user applies, compliance approves, visitors see the guide, then 
 });
 
 test('accounts see only their own workspace; admin can view but not decide', async ({ page }) => {
-  await enter(page, /شركة الحجر/); await expect(page.getByText('مسودة: قرية تراثية')).toBeVisible(); await expect(page.getByText('0000000202')).toBeVisible();
+  await enter(page, /مالك شركة الحجر/); await page.goto('./#/ar/work'); await expect(page.getByText('0000000202')).toBeVisible(); await page.goto('./#/ar/work/experiences'); await expect(page.getByText('مسودة: قرية تراثية')).toBeVisible();
   await page.goto('./#/ar/admin'); await expect(page.getByText('هذه الصفحة غير موجودة')).toBeVisible(); await leave(page);
-  await enter(page, /رخصته منتهية/); await expect(page.getByText('انتهت الرخصة')).toBeVisible(); await leave(page);
-  await enter(page, /مدير المنصة/); await page.goto('./#/ar/admin'); await expect(page.getByText('القرار في الرخص لمسؤول الامتثال وحده')).toBeVisible();
-  await page.getByRole('link', { name: /لمى/ }).click(); await expect(page.getByRole('button', { name: 'سجّل القرار' })).toHaveCount(0);
+  await enter(page, /رخصته منتهية/); await page.goto('./#/ar/work'); await expect(page.getByText('انتهت الرخصة')).toBeVisible(); await leave(page);
+  await enter(page, /مدير المنصة/); await page.goto('./#/ar/admin'); await expect(page.getByText('أما القرار في الرخص فلمسؤول الامتثال وحده')).toBeVisible();
+  await page.goto('./#/ar/admin'); await page.getByRole('link', { name: /لمى/ }).click(); await expect(page.getByRole('button', { name: 'سجّل القرار' })).toHaveCount(0);
 });
 
 test('data survives a reload, a second tab works, and erasing starts again', async ({ page, context }) => {

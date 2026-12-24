@@ -33,7 +33,7 @@
   .btn-sand:hover { background: var(--color-ivory); }
   .link { color: var(--color-forest); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--color-copper); }
   .input { width: 100%; min-height: 3rem; border: 1px solid #8b8f86; border-radius: 4px; background: #fff; padding: .6rem .8rem; }
-  html[dir='rtl'] .input[dir='ltr'] { text-align: right; }
+  html[dir='rtl'] input.input[dir='ltr'] { text-align: right; }
   .input[aria-invalid] { border-color: var(--color-danger); }
   .choice { display: inline-flex; min-height: 2.75rem; align-items: center; gap: .5rem; border: 1px solid #8b8f86; border-radius: 4px; background: #fff; padding: .25rem .9rem; }
   .choice:has(:checked) { border-color: var(--color-forest); background: color-mix(in srgb, var(--color-mist) 18%, #fff); }

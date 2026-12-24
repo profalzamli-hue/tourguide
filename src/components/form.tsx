@@ -1,5 +1,5 @@
 import { createContext, useActionState, useContext, type ReactNode } from 'react';
-export type State = { error?: string; ok?: boolean; fields?: Record<string, string>; values?: Record<string, string | string[]> };
+export type State = { error?: string; detail?: string; ok?: boolean; fields?: Record<string, string>; values?: Record<string, string | string[]> };
 
 type Ctx = State & { t: Record<string, string>; pending: boolean };
 const FormCtx = createContext<Ctx>({ t: {}, pending: false });
@@ -11,7 +11,7 @@ export function ActionForm({ action, errors, saved, children, className }: {
   return (
     <FormCtx value={{ ...state, t: errors, pending }}>
       <form action={run} noValidate className={className ?? 'grid gap-5'}>
-        {state.error && <p role="alert" className="border-s-4 border-danger bg-danger/8 px-4 py-3 text-danger">{errors[state.error] ?? errors.unexpected}</p>}
+        {state.error && <p role="alert" className="border-s-4 border-danger bg-danger/8 px-4 py-3 text-danger">{errors[state.error] ?? errors.unexpected} {state.detail && <bdi>{state.detail}</bdi>}</p>}
         {state.ok && saved && <p role="status" className="border-s-4 border-mist bg-mist/15 px-4 py-3">{saved}</p>}
         {children}
       </form>
@@ -38,17 +38,19 @@ function Wrap({ name, label, hint, error, children }: Omit<Base, 'initial'> & { 
 const describe = (name: string, hint?: string, error?: string) =>
   ({ 'aria-invalid': error ? true : undefined, 'aria-describedby': [hint && `${name}-hint`, error && `${name}-error`].filter(Boolean).join(' ') || undefined });
 
-export function Field({ name, label, hint, initial, ltr, ...rest }: Base & { ltr?: boolean; type?: string; autoComplete?: string; inputMode?: 'numeric' | 'email'; min?: string }) {
+/** Bilingual fields keep their own direction whatever the page language. */
+const textDir = (name: string) => (name.endsWith('_ar') ? 'rtl' : name.endsWith('_en') ? 'ltr' : undefined);
+export function Field({ name, label, hint, initial, ltr, ...rest }: Base & { ltr?: boolean; type?: string; step?: string; autoComplete?: string; inputMode?: 'numeric' | 'email'; min?: string }) {
   const { value, error } = useField(name, initial);
   return (
     <Wrap {...{ name, label, hint, error }}>
-      <input id={name} name={name} defaultValue={value} className="input" dir={ltr ? 'ltr' : undefined} {...describe(name, hint, error)} {...rest} />
+      <input id={name} name={name} defaultValue={value} className="input" dir={ltr ? 'ltr' : textDir(name)} {...describe(name, hint, error)} {...rest} />
     </Wrap>
   );
 }
 export function Area({ name, label, hint, initial }: Base) {
   const { value, error } = useField(name, initial);
-  return <Wrap {...{ name, label, hint, error }}><textarea id={name} name={name} rows={4} defaultValue={value} className="input" {...describe(name, hint, error)} /></Wrap>;
+  return <Wrap {...{ name, label, hint, error }}><textarea dir={textDir(name)} id={name} name={name} rows={4} defaultValue={value} className="input" {...describe(name, hint, error)} /></Wrap>;
 }
 export function Select({ name, label, hint, initial, options }: Base & { options: [string, string][] }) {
   const { value, error } = useField(name, initial);
@@ -60,10 +62,10 @@ export function Select({ name, label, hint, initial, options }: Base & { options
     </Wrap>
   );
 }
-export function Choices({ name, label, options, type }: { name: string; label: string; options: [string, string][]; type: 'checkbox' | 'radio' }) {
+export function Choices({ name, label, options, type, initial = [] }: { name: string; label: string; options: [string, string][]; type: 'checkbox' | 'radio'; initial?: string[] }) {
   const f = useContext(FormCtx);
   const { error } = useField(name);
-  const chosen = ([] as string[]).concat(f.values?.[name] ?? []);
+  const chosen = f.values ? ([] as string[]).concat(f.values[name] ?? []) : initial;
   return (
     <fieldset aria-describedby={error ? `${name}-error` : undefined}>
       <legend className="mb-2 font-medium">{label}</legend>
@@ -78,22 +80,22 @@ export function Choices({ name, label, options, type }: { name: string; label: s
     </fieldset>
   );
 }
-export function Submit({ children }: { children: ReactNode }) {
+export function Submit({ children, quiet }: { children: ReactNode; quiet?: boolean }) {
   const { pending } = useContext(FormCtx);
-  return <button className="btn justify-self-start" aria-disabled={pending} disabled={pending}>{children}</button>;
+  return <button className={`btn justify-self-start ${quiet ? 'btn-line' : ''}`} aria-disabled={pending} disabled={pending}>{children}</button>;
 }
 
 /** Reads a form into values, keeping what was typed for the next render. */
 export function read(form: FormData) {
   const values: Record<string, string | string[]> = {};
-  for (const k of new Set(form.keys())) values[k] = k === 'languages' ? form.getAll(k).map(String) : String(form.get(k)).trim();
+  for (const k of new Set(form.keys())) values[k] = ['languages', 'specialties', 'weekdays'].includes(k) ? form.getAll(k).map(String) : String(form.get(k)).trim();
   return values;
 }
 /** Turns errors raised by the database rules into messages; anything unknown is logged and kept generic. */
 export function failure(e: unknown, values: State['values'], known: Record<string, string>): State {
-  const m = String((e as Error)?.message ?? '');
+  const [m, ar, en] = String((e as Error)?.message ?? '').split('|'); // some rules name what they clashed with
   if (m.includes('one_open_application')) return { error: 'already_open', values };
   const code = Object.keys(known).find((k) => m === k || m.endsWith(`: ${k}`));
   if (!code) console.error(e);
-  return { error: code ?? 'unexpected', values };
+  return { error: code ?? 'unexpected', detail: document.documentElement.lang === 'ar' ? ar : en, values };
 }
