@@ -1,5 +1,5 @@
 import type { FormEvent } from 'react';
-import { useQuery, type Me } from '../db';
+import { useRead, type Me } from '../db';
 import { num, today } from '../i18n';
 import { go, href, Link, useApp } from '../router';
 import { ExperienceCard, ProviderCard, Skeleton, useExperiences, useProviders } from '../components/cards';
@@ -7,7 +7,7 @@ import { MountainProfile, type Destination } from '../components/profile';
 
 export function useDestinations() {
   const { locale: l } = useApp();
-  return useQuery<Destination>(`select slug, name_${l} as name, summary_${l} as summary, elevation_m, elevation_source from destinations order by sort`);
+  return useRead<Destination>('destination_list', { p_lang: l });
 }
 
 export function Home({ me, place }: { me: Me | null | undefined; place?: string }) {

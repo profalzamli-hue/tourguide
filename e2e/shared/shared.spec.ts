@@ -1,0 +1,61 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Browser, type Page } from '@playwright/test';
+
+const shot = (page: Page, name: string) => (process.env.SHOTS ? page.screenshot({ path: `${process.env.SHOTS}/${name}.png`, fullPage: true }) : null);
+/** A separate context keeps nothing in common with the others: a different person on a different device. */
+const device = async (browser: Browser) => (await browser.newContext()).newPage();
+const mark = Date.now().toString(36);
+const fill = async (page: Page, name: string, username: string, password = 'mountain-fog-22') => {
+  const f = page.locator('form', { has: page.locator('#new_username') });
+  await f.locator('#name').fill(name); await f.locator('#new_username').fill(username); await f.locator('#new_password').fill(password); await f.getByRole('button').click();
+};
+const join = async (page: Page, name: string, username: string) => { await page.goto('./#/ar/login'); await fill(page, name, username); await expect(page).toHaveURL(/#\/ar\/account/); await expect(page.getByRole('heading', { name })).toBeVisible(); };
+const role = async (page: Page, who: RegExp, code = 'local-code') => { await page.goto('./#/ar/login'); const o = await page.locator('#account option').filter({ hasText: who }).getAttribute('value'); await page.locator('#account').selectOption(o!); await page.locator('#code').fill(code); await page.getByRole('button', { name: 'ادخل بهذا الدور' }).click(); };
+const free = async (page: Page, i: number) => Number(/المتاح: (\d+)/.exec((await page.locator('.slot').nth(i).textContent())!)![1]);
+
+test('two people on two devices want more seats than remain: one gets them, and the guide sees it on a third', async ({ browser }) => {
+  const [a, b, g] = await Promise.all([device(browser), device(browser), device(browser)]);
+  await join(a, 'زائر أول', `a-${mark}`); await join(b, 'زائرة ثانية', `b-${mark}`);
+  for (const p of [a, b]) { await p.goto('./#/ar/experiences/old-abha-morning'); await p.locator('.slot').first().waitFor(); }
+  const seats = await free(a, 0); expect(await free(b, 0)).toBe(seats);
+  for (const p of [a, b]) { for (let i = 0; i < Math.floor(seats / 2); i++) await p.getByRole('button', { name: 'شخص إضافي' }).click(); await p.locator('.slot').first().click(); }
+  await Promise.all([a, b].map((p) => p.getByRole('button', { name: 'احجز المقاعد' }).click()));
+  await expect.poll(async () => (await Promise.all([a, b].map((p) => p.getByRole('heading', { name: 'إتمام الحجز' }).count()))).reduce((x, y) => x + y)).toBe(1);
+  const won = (await a.getByRole('heading', { name: 'إتمام الحجز' }).count()) ? a : b, lost = won === a ? b : a;
+  await expect(lost.getByRole('alert')).toBeVisible(); await shot(lost, 's-lost');
+  await expect(won.getByRole('timer')).toHaveText(/^(10:00|9:5\d)$/); await won.getByRole('checkbox').check(); await won.getByRole('button', { name: 'ادفع تجريبيًا' }).click(); await expect(won.getByRole('heading', { name: 'رحلتك مؤكدة' })).toBeVisible();
+  const url = won.url(); await lost.goto(url); await expect(lost.getByText('هذه الصفحة غير موجودة')).toBeVisible();
+  await role(g, /سالم/); await expect(g).toHaveURL(/account/); await g.goto('./#/ar/work/bookings'); await expect(g.getByText(won === a ? 'زائر أول' : 'زائرة ثانية')).toBeVisible(); await shot(g, 's-guide');
+});
+
+test('the same account opens on another device, wrong passwords and codes are refused, and leaving ends the session', async ({ browser }) => {
+  const a = await device(browser), b = await device(browser), name = `c-${mark}`;
+  await join(a, 'مسافر', name); await b.goto('./#/ar/login'); await shot(b, 's-login');
+  await b.locator('#username').fill(name); await b.locator('#password').fill('not-this-one'); await b.getByRole('button', { name: 'ادخل', exact: true }).click(); await expect(b.getByText('اسم المستخدم أو كلمة المرور غير صحيحة')).toBeVisible(); await expect(b.locator('#password')).toHaveValue('');
+  await b.locator('#username').fill(name); await b.locator('#password').fill('mountain-fog-22'); await b.getByRole('button', { name: 'ادخل', exact: true }).click(); await expect(b.getByRole('heading', { name: 'مسافر' })).toBeVisible();
+  await b.reload(); await expect(b.getByRole('heading', { name: 'مسافر' })).toBeVisible();
+  await b.getByRole('button', { name: 'خروج' }).click(); await expect(b).toHaveURL(/#\/ar$/); await b.goto('./#/ar/trips'); await expect(b.getByRole('heading', { name: 'الدخول' })).toBeVisible();
+  await fill(b, 'آخر', name); await expect(b.getByText('اسم المستخدم محجوز')).toBeVisible(); await fill(b, 'آخر', 'x y', 'short'); await expect(b.getByText('اكتب 10 أحرف على الأقل')).toBeVisible();
+  await role(b, /الامتثال/, 'guess'); await expect(b.getByText('رمز التجربة غير صحيح')).toBeVisible();
+});
+
+test('a person can delete their account', async ({ page }) => {
+  const name = `d-${mark}`; await join(page, 'عابر', name);
+  await page.getByRole('button', { name: 'احذف حسابي' }).click(); await page.getByRole('button', { name: 'نعم، احذف حسابي' }).click(); await expect(page).toHaveURL(/#\/ar$/);
+  await page.goto('./#/ar/login'); await page.locator('#username').fill(name); await page.locator('#password').fill('mountain-fog-22'); await page.getByRole('button', { name: 'ادخل', exact: true }).click(); await expect(page.getByText('اسم المستخدم أو كلمة المرور غير صحيحة')).toBeVisible();
+});
+
+test('a lost connection is announced and heals by itself', async ({ page }) => {
+  await page.goto('./#/ar/search'); await expect(page.getByText('عدد النتائج')).toBeVisible();
+  await page.route('**/rest/v1/**', (r) => r.abort()); await page.goto('./#/ar/search?dest=abha'); await expect(page.getByText('لا اتصال بالخادم')).toBeVisible();
+  await page.unroute('**/rest/v1/**'); await expect(page.getByText('لا اتصال بالخادم')).toHaveCount(0); await expect(page.getByText('عدد النتائج')).toBeVisible();
+});
+
+test('login and safety pages pass the automated accessibility checks, and claim nothing about the browser copy', async ({ page }) => {
+  for (const p of ['ar/login', 'en/login', 'ar/trust', 'en/trust']) {
+    await page.goto(`./#/${p}`); await page.locator('h1').waitFor(); await page.waitForTimeout(400);
+    expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations.map((v) => `${p} ${v.id}`)).toEqual([]);
+    expect(await page.locator('body').textContent()).not.toMatch(/داخل متصفحك|inside your browser|this browser only|هذا المتصفح وحده/);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+});

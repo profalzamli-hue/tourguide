@@ -1,6 +1,6 @@
 import { NotFound } from '../app';
 import { ActionForm, Area, Choices, Field, Select, Submit } from '../components/form';
-import { changed, query, useQuery } from '../db';
+import { changed, run, useRead } from '../db';
 import { go, href, Link, useApp } from '../router';
 import { useDestinations } from './home';
 import { useAct, type Office } from './work';
@@ -13,8 +13,8 @@ export function Editor({ p, id }: { p: Office; id: string }) {
   const { t, locale: l } = useApp();
   const w = t.work, f = w.f, act = useAct(), fresh = id === 'new';
   const places = useDestinations();
-  const rows = useQuery(fresh ? 'select 1' : uuid.test(id) ? `select e.status::text, e.scene, e.category, v.status open, v.reason, coalesce(v.content, experience_content(e)) c from experiences e left join experience_versions v on v.experience_id = e.id and v.status in ('draft', 'in_review', 'rejected') where e.id = $1 and e.provider_id = $2` : 'select 1 where false', fresh || !uuid.test(id) ? [] : [id, p.id]);
-  const guides = useQuery<{ id: string; name: string }>(p.kind === 'company' ? `select g.guide_id id, x.name_${l} name from company_guides g join providers x on x.id = g.guide_id where g.company_id = $1 and g.status = 'accepted'` : null, [p.id]);
+  const saved = useRead('edit_experience', { p_experience: id, p_provider: p.id }, !fresh && uuid.test(id)), rows = fresh ? [{} as Record<string, any>] : saved;
+  const guides = useRead<{ guide_id: string; name: string; status: string }>(p.kind === 'company' ? 'company_guide_list' : null, { p_lang: l, p_company: p.id })?.filter((g) => g.status === 'accepted').map((g) => ({ id: g.guide_id, name: g.name }));
   if (!rows || !places || (p.kind === 'company' && !guides)) return <p role="status">{t.loading}</p>;
   if (!rows.length || (fresh && !p.editor)) return <NotFound />;
   const e = rows[0], c: Record<string, any> = fresh ? {} : e.c;
@@ -34,7 +34,7 @@ export function Editor({ p, id }: { p: Office; id: string }) {
       duration_min, max_group, effort: Number(v.effort), price_halalas, price_unit: v.price_unit, languages: v.languages, includes_ar: lines(v.includes_ar), includes_en: lines(v.includes_en), excludes_ar: lines(v.excludes_ar), excludes_en: lines(v.excludes_en),
       meeting_ar: v.meeting_ar, meeting_en: v.meeting_en, safety_ar: v.safety_ar, safety_en: v.safety_en, lead_id: v.lead_id || null,
     };
-    const [{ id: saved }] = await query<{ id: string }>('select save_experience($1, $2, $3) id', [fresh ? null : id, p.id, JSON.stringify(content)]);
+    const saved = await run<string>('save_experience', { exp: fresh ? null : id, provider: p.id, c: content });
     if (fresh) { changed(); go(href(l, `work/experiences/${saved}`), true); }
     return null;
   }, true);
@@ -71,8 +71,8 @@ export function Editor({ p, id }: { p: Office; id: string }) {
         </ActionForm>
       </fieldset>
       {!fresh && p.editor && <div className="mt-10 grid gap-8 border-t border-sand pt-6">
-        {(e.open === 'draft' || e.open === 'rejected') && <ActionForm action={act(() => query('select submit_experience($1)', [id]))} errors={t.errors} className="grid gap-3"><p>{w.sendText}</p><Submit>{w.send}</Submit></ActionForm>}
-        {(e.status === 'published' || e.status === 'suspended') && <ActionForm action={act(() => query('select pause_experience($1, $2)', [id, e.status === 'published']))} errors={t.errors} className="grid gap-3"><p>{e.status === 'published' ? w.pauseText : w.resumeText}</p><Submit quiet>{e.status === 'published' ? w.pause : w.resume}</Submit></ActionForm>}
+        {(e.open === 'draft' || e.open === 'rejected') && <ActionForm action={act(() => run('submit_experience', { exp: id }))} errors={t.errors} className="grid gap-3"><p>{w.sendText}</p><Submit>{w.send}</Submit></ActionForm>}
+        {(e.status === 'published' || e.status === 'suspended') && <ActionForm action={act(() => run('pause_experience', { exp: id, pause: e.status === 'published' }))} errors={t.errors} className="grid gap-3"><p>{e.status === 'published' ? w.pauseText : w.resumeText}</p><Submit quiet>{e.status === 'published' ? w.pause : w.resume}</Submit></ActionForm>}
       </div>}
     </div>
   );

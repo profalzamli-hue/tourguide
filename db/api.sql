@@ -1,0 +1,314 @@
+-- Every read the app makes, by name. The browser can call these and the rule functions of the migrations, and send no SQL of its own.
+-- They run with the caller's own rights (security invoker), so row-level security decides what each person sees.
+-- Applied again whenever this file changes. To change a function's parameters, drop the old one here first.
+create or replace function tr(p_lang text, ar text, en text) returns text language sql immutable set search_path = '' as $$ select case p_lang when 'en' then en else ar end $$;
+create or replace function tr(p_lang text, ar text[], en text[]) returns text[] language sql immutable set search_path = '' as $$ select case p_lang when 'en' then en else ar end $$;
+
+-- Everyone
+
+create or replace function me() returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select p.id, full_name, locale, array(select role::text from user_roles r where r.user_id = p.id) as roles from profiles p where p.id = auth.uid()
+) t $$;
+
+create or replace function destination_list(p_lang text) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select slug, tr(p_lang, d.name_ar, d.name_en) name, tr(p_lang, d.summary_ar, d.summary_en) summary, elevation_m, elevation_source from destinations d order by sort
+) t $$;
+
+create or replace function experience_cards(p_lang text, p_text text, p_destination text, p_category text, p_language text, p_date date, p_party int, p_sort text, p_limit int) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select e.id, e.slug, e.scene, tr(p_lang, e.title_ar, e.title_en) title, tr(p_lang, e.summary_ar, e.summary_en) summary, e.category, tr(p_lang, d.name_ar, d.name_en) place, tr(p_lang, p.name_ar, p.name_en) provider,
+    e.duration_min, e.price_halalas, e.price_unit, e.max_group, s.next_at
+  from search_experiences(p_text, p_destination, p_category, p_language, p_date, p_party, p_sort) with ordinality s(id, next_at, seats, n)
+  join experiences e on e.id = s.id join destinations d on d.slug = e.destination join providers p on p.id = e.provider_id order by s.n limit least(p_limit, 100)
+) t $$;
+
+create or replace function provider_cards(p_lang text, p_kind provider_kind, p_text text, p_destination text, p_language text) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select p.id, p.slug, p.kind, tr(p_lang, p.name_ar, p.name_en) name, tr(p_lang, p.bio_ar, p.bio_en) bio, p.languages, p.specialties, tr(p_lang, d.name_ar, d.name_en) place, s.offers, s.from_halalas, p.is_demo
+  from search_providers(p_kind, p_text, p_destination, p_language) with ordinality s(id, offers, from_halalas, n) join providers p on p.id = s.id join destinations d on d.slug = p.base_destination order by s.n
+) t $$;
+
+create or replace function experience_page(p_lang text, p_slug text) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select e.*, tr(p_lang, e.title_ar, e.title_en) title, tr(p_lang, e.summary_ar, e.summary_en) summary, tr(p_lang, e.includes_ar, e.includes_en) includes, tr(p_lang, e.excludes_ar, e.excludes_en) excludes, tr(p_lang, e.meeting_ar, e.meeting_en) meeting, tr(p_lang, e.safety_ar, e.safety_en) safety, tr(p_lang, e.cancel_ar, e.cancel_en) cancel,
+    tr(p_lang, d.name_ar, d.name_en) place, d.slug place_slug, tr(p_lang, p.name_ar, p.name_en) provider, p.slug provider_slug, p.kind provider_kind, p.is_demo provider_demo, tr(p_lang, g.name_ar, g.name_en) lead, g.slug lead_slug
+  from experiences e left join providers g on g.id = e.lead_id join destinations d on d.slug = e.destination join providers p on p.id = e.provider_id where e.slug = p_slug
+) t $$;
+
+create or replace function open_times(p_experience uuid, p_party int) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select s.id, s.starts_at, y.n from slots s cross join lateral (select seats_left(s.id) n) y where s.experience_id = p_experience and s.starts_at > now() and y.n >= p_party order by s.starts_at limit 6
+) t $$;
+
+create or replace function current_policy() returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select tiers, approved_reference is not null approved from cancellation_policies where is_current
+) t $$;
+
+create or replace function provider_page(p_lang text, p_slug text, p_kind provider_kind) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select p.id, p.kind, tr(p_lang, p.name_ar, p.name_en) name, tr(p_lang, p.bio_ar, p.bio_en) bio, p.languages, p.specialties, tr(p_lang, d.name_ar, d.name_en) base, p.license_number, p.license_category, p.license_expires_on::text expires, p.last_verified_at, p.is_demo, is_live(p.id) live
+  from providers p join destinations d on d.slug = p.base_destination where p.slug = p_slug and p.kind = p_kind
+) t $$;
+
+create or replace function provider_offers(p_lang text, p_provider uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select e.id, e.slug, e.scene, tr(p_lang, e.title_ar, e.title_en) title, tr(p_lang, e.summary_ar, e.summary_en) summary, e.category, tr(p_lang, d.name_ar, d.name_en) place, '' provider, e.duration_min, e.price_halalas, e.price_unit, e.max_group,
+    (select min(starts_at) from slots where experience_id = e.id and starts_at > now() and seats_left(id) > 0) next_at
+  from experiences e join destinations d on d.slug = e.destination where e.provider_id = p_provider and e.status = 'published' order by e.slug
+) t $$;
+
+-- The ready-made demo people. Entering as one of them is a separate step.
+create or replace function demo_list(p_lang text) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select id, tr(p_lang, name_ar, name_en) full_name, role from demo_accounts() order by id
+) t $$;
+
+-- The traveller
+
+create or replace function my_application() returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select status, decision_reason, created_at from provider_applications where user_id = auth.uid() order by created_at desc limit 1
+) t $$;
+
+create or replace function my_trips(p_lang text) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select b.id, b.reference, case when b.status = 'pending_payment' and b.hold_expires_at <= now() then 'expired' else b.status::text end status, b.starts_at, b.party, b.snapshot -> 'experience' ->> ('title_' || p_lang) title, b.ends_at < now() as past from bookings b where b.user_id = auth.uid() order by b.starts_at
+) t $$;
+
+create or replace function my_trip(p_booking uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select b.*, case when b.status = 'pending_payment' and b.hold_expires_at <= now() then 'expired' else b.status::text end status, now() server_now, coalesce((select slug from experiences e where e.id = b.experience_id), '') slug from bookings b where b.id = p_booking and b.user_id = auth.uid()
+) t $$;
+
+create or replace function booking_history(p_booking uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select id, at, actor, event, details from booking_events where booking_id = p_booking order by id
+) t $$;
+
+create or replace function booking_payments(p_booking uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select id, status::text, amount_halalas from payments where booking_id = p_booking order by created_at
+) t $$;
+
+create or replace function booking_refunds(p_booking uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select id, status::text, reason, amount_halalas from refunds where booking_id = p_booking order by created_at
+) t $$;
+
+-- The guide or company office
+
+create or replace function my_office(p_lang text) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select p.*, tr(p_lang, p.name_ar, p.name_en) name, tr(p_lang, d.name_ar, d.name_en) base, p.license_expires_on::text expires, p.license_expires_on - today_riyadh() days_left, is_live(p.id) live, can_edit(p.id) editor, is_owner(p.id) owner, o.registration_number cr
+  from providers p join destinations d on d.slug = p.base_destination left join organizations o on o.provider_id = p.id where manages(p.id) order by p.owner_id = auth.uid() desc limit 1
+) t $$;
+
+create or replace function office_next(p_lang text, p_provider uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select s.id, s.starts_at, to_char(s.starts_at at time zone 'Asia/Riyadh', 'YYYY-MM-DD') d, s.capacity,
+    s.capacity - (select coalesce(sum(seats), 0) from bookings b where b.slot_id = s.id and b.status in ('confirmed', 'in_progress', 'completed'))::int free,
+    tr(p_lang, e.title_ar, e.title_en) title, tr(p_lang, g.name_ar, g.name_en) lead, tr(p_lang, p.name_ar, p.name_en) provider, e.provider_id, e.lead_id
+  from slots s join experiences e on e.id = s.experience_id join providers p on p.id = e.provider_id left join providers g on g.id = e.lead_id
+  where (e.provider_id = p_provider or e.lead_id = p_provider) and s.starts_at > now() order by s.starts_at limit 5
+) t $$;
+
+create or replace function office_month(p_lang text, p_provider uuid, p_month text) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select s.id, s.starts_at, to_char(s.starts_at at time zone 'Asia/Riyadh', 'YYYY-MM-DD') d, s.capacity,
+    s.capacity - (select coalesce(sum(seats), 0) from bookings b where b.slot_id = s.id and b.status in ('confirmed', 'in_progress', 'completed'))::int free,
+    tr(p_lang, e.title_ar, e.title_en) title, tr(p_lang, g.name_ar, g.name_en) lead, tr(p_lang, p.name_ar, p.name_en) provider, e.provider_id, e.lead_id
+  from slots s join experiences e on e.id = s.experience_id join providers p on p.id = e.provider_id left join providers g on g.id = e.lead_id
+  where (e.provider_id = p_provider or e.lead_id = p_provider) and s.starts_at > now()
+    and to_char(s.starts_at at time zone 'Asia/Riyadh', 'YYYY-MM') = p_month order by s.starts_at
+) t $$;
+
+create or replace function reminder_days() returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select max(x::text::int) max from settings, jsonb_array_elements(value) x where key = 'license_reminder_days'
+) t $$;
+
+create or replace function last_renewal(p_provider uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select status, new_expires_on::text new_date, decision_reason from license_renewals where provider_id = p_provider order by created_at desc limit 1
+) t $$;
+
+create or replace function guide_companies(p_lang text, p_guide uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select g.company_id, g.status, tr(p_lang, c.name_ar, c.name_en) name from company_guides g join providers c on c.id = g.company_id where g.guide_id = p_guide
+) t $$;
+
+create or replace function company_guide_list(p_lang text, p_company uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select g.guide_id, g.status, tr(p_lang, x.name_ar, x.name_en) name from company_guides g left join providers x on x.id = g.guide_id where g.company_id = p_company order by g.created_at
+) t $$;
+
+create or replace function free_guides(p_lang text, p_company uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select id, tr(p_lang, x.name_ar, x.name_en) name from providers x where kind = 'guide' and is_live(id) and not exists (select 1 from company_guides where company_id = p_company and guide_id = x.id) order by 2
+) t $$;
+
+create or replace function days_off(p_provider uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select id, starts_on::text a, ends_on::text b, reason from availability_exceptions where provider_id = p_provider and ends_on >= today_riyadh() order by starts_on
+) t $$;
+
+create or replace function weekly_rules(p_lang text, p_provider uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select r.id, r.weekday, to_char(r.start_time, 'HH24:MI') at, r.capacity, tr(p_lang, e.title_ar, e.title_en) title from availability_rules r join experiences e on e.id = r.experience_id where e.provider_id = p_provider order by 5, r.weekday, r.start_time
+) t $$;
+
+create or replace function office_offers(p_lang text, p_provider uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select e.id, e.slug, coalesce(v.content ->> ('title_' || p_lang), tr(p_lang, e.title_ar, e.title_en)) title, e.status::text, v.status open
+  from experiences e left join experience_versions v on v.experience_id = e.id and v.status in ('draft', 'in_review', 'rejected') where e.provider_id = p_provider order by e.status = 'published' desc, 3
+) t $$;
+
+create or replace function office_bookings(p_lang text, p_provider uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select b.id, b.reference, b.status::text, b.starts_at, b.party, b.guest_name, b.provider_id, b.cancelled_by, b.cancel_reason, b.snapshot -> 'experience' ->> ('title_' || p_lang) title
+  from bookings b where (b.provider_id = p_provider or b.lead_id = p_provider) and b.user_id <> auth.uid() order by b.status <> 'confirmed', b.starts_at limit 100
+) t $$;
+
+create or replace function open_invites(p_provider uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select code, can_edit, expires_at from organization_invites where provider_id = p_provider and expires_at > now() order by expires_at desc
+) t $$;
+
+create or replace function edit_experience(p_experience uuid, p_provider uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select e.status::text, e.scene, e.category, v.status open, v.reason, coalesce(v.content, experience_content(e)) c
+  from experiences e left join experience_versions v on v.experience_id = e.id and v.status in ('draft', 'in_review', 'rejected') where e.id = p_experience and e.provider_id = p_provider
+) t $$;
+
+-- Sabr staff
+
+create or replace function application_queue() returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select id, kind, display_name, created_at from provider_applications where status = 'submitted' order by created_at limit 100
+) t $$;
+
+create or replace function application_page(p_lang text, p_application uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select a.*, a.license_expires_on::text expires, p.full_name, tr(p_lang, d.name_ar, d.name_en) base from provider_applications a join profiles p on p.id = a.user_id join destinations d on d.slug = a.base_destination where a.id = p_application
+) t $$;
+
+create or replace function licence_list(p_lang text) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select p.id, p.kind, tr(p_lang, p.name_ar, p.name_en) name, p.license_expires_on::text expires, case when p.license_status = 'suspended' then 'suspended' when p.license_expires_on < today_riyadh() then 'expired' else 'verified' end state from providers p order by p.license_expires_on
+) t $$;
+
+create or replace function licence_page(p_lang text, p_provider uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select p.*, tr(p_lang, p.name_ar, p.name_en) name, p.license_expires_on::text expires, tr(p_lang, d.name_ar, d.name_en) base, case when p.license_status = 'suspended' then 'suspended' when p.license_expires_on < today_riyadh() then 'expired' else 'verified' end state from providers p join destinations d on d.slug = p.base_destination where p.id = p_provider
+) t $$;
+
+create or replace function recent_audit() returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select l.id, l.at, l.action, p.full_name as name from audit_log l left join profiles p on p.id = l.actor order by l.id desc limit 30
+) t $$;
+
+create or replace function content_queue(p_lang text) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select v.id, v.content ->> ('title_' || p_lang) title, v.version, tr(p_lang, p.name_ar, p.name_en) name from experience_versions v join experiences e on e.id = v.experience_id join providers p on p.id = e.provider_id where v.status = 'in_review' order by v.updated_at
+) t $$;
+
+create or replace function content_page(p_lang text, p_version uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select v.version, v.status, v.reason, v.content c, o.content old, tr(p_lang, p.name_ar, p.name_en) provider
+  from experience_versions v join experiences e on e.id = v.experience_id join providers p on p.id = e.provider_id left join experience_versions o on o.experience_id = e.id and o.status = 'published' and o.id <> v.id where v.id = p_version
+) t $$;
+
+create or replace function name_list(p_lang text) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select id::text, tr(p_lang, p.name_ar, p.name_en) name from providers p union all select slug, tr(p_lang, d.name_ar, d.name_en) from destinations d
+) t $$;
+
+create or replace function renewal_queue(p_lang text) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select r.id, r.new_expires_on::text new_date, tr(p_lang, p.name_ar, p.name_en) name from license_renewals r join providers p on p.id = r.provider_id where r.status = 'submitted' order by r.created_at
+) t $$;
+
+create or replace function renewal_page(p_lang text, p_renewal uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select r.status::text, r.new_expires_on::text new_date, r.created_at, p.kind, tr(p_lang, p.name_ar, p.name_en) name, p.license_number, p.license_category, p.license_expires_on::text expires from license_renewals r join providers p on p.id = r.provider_id where r.id = p_renewal
+) t $$;
+
+create or replace function booking_problems(p_lang text) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select b.id, b.reference, b.snapshot -> 'experience' ->> ('title_' || p_lang) title, not (is_live(b.provider_id) and (b.lead_id is null or is_live(b.lead_id))) licence from bookings b
+  where (b.status = 'confirmed' and b.starts_at > now() and not (is_live(b.provider_id) and (b.lead_id is null or is_live(b.lead_id)))) or exists (select 1 from payments p where p.booking_id = b.id and p.status = 'reconciliation_required') order by b.starts_at
+) t $$;
+
+create or replace function gate_list(p_lang text) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select key, tr(p_lang, g.title_ar, g.title_en) title, approved_reference from launch_gates g order by sort
+) t $$;
+
+-- Direct edits a person may make to their own rows; column grants and policies still apply.
+create or replace function set_language(p_lang text) returns void language sql set search_path = public as $$ update profiles set locale = p_lang where id = auth.uid() $$;
+create or replace function save_profile(p_name text, p_lang text) returns void language sql set search_path = public as $$ update profiles set full_name = p_name, locale = p_lang where id = auth.uid() $$;
+create or replace function save_office(p_provider uuid, p_bio_ar text, p_bio_en text, p_specialties text[]) returns void language sql set search_path = public as $$
+  update providers set bio_ar = p_bio_ar, bio_en = p_bio_en, specialties = p_specialties where id = p_provider $$;
+create or replace function send_application(p_kind provider_kind, p_name text, p_license text, p_category text, p_expires date, p_registration text, p_languages text[], p_base text, p_bio text) returns void language sql set search_path = public as $$
+  insert into provider_applications (kind, display_name, license_number, license_category, license_expires_on, registration_number, languages, base_destination, bio)
+  values (p_kind, p_name, p_license, p_category, p_expires, p_registration, p_languages, p_base, p_bio) $$;
+
+revoke execute on function demo_list(text),
+  me(),
+  destination_list(text),
+  experience_cards(text, text, text, text, text, date, int, text, int),
+  provider_cards(text, provider_kind, text, text, text),
+  experience_page(text, text),
+  open_times(uuid, int),
+  current_policy(),
+  provider_page(text, text, provider_kind),
+  provider_offers(text, uuid),
+  my_application(),
+  my_trips(text),
+  my_trip(uuid),
+  booking_history(uuid),
+  booking_payments(uuid),
+  booking_refunds(uuid),
+  my_office(text),
+  office_next(text, uuid),
+  office_month(text, uuid, text),
+  reminder_days(),
+  last_renewal(uuid),
+  guide_companies(text, uuid),
+  company_guide_list(text, uuid),
+  free_guides(text, uuid),
+  days_off(uuid),
+  weekly_rules(text, uuid),
+  office_offers(text, uuid),
+  office_bookings(text, uuid),
+  open_invites(uuid),
+  edit_experience(uuid, uuid),
+  application_queue(),
+  application_page(text, uuid),
+  licence_list(text),
+  licence_page(text, uuid),
+  recent_audit(),
+  content_queue(text),
+  content_page(text, uuid),
+  name_list(text),
+  renewal_queue(text),
+  renewal_page(text, uuid),
+  booking_problems(text),
+  gate_list(text),
+  tr(text, text, text),
+  tr(text, text[], text[]),
+  set_language(text),
+  save_profile(text, text),
+  save_office(uuid, text, text, text[]),
+  send_application(provider_kind, text, text, text, date, text, text[], text, text) from public;
+
+grant execute on function demo_list(text), me(), destination_list(text), experience_cards(text, text, text, text, text, date, int, text, int), provider_cards(text, provider_kind, text, text, text), experience_page(text, text), open_times(uuid, int), current_policy(), provider_page(text, text, provider_kind), provider_offers(text, uuid), tr(text, text, text), tr(text, text[], text[]) to anon;
+
+grant execute on function demo_list(text), me(),
+  destination_list(text),
+  experience_cards(text, text, text, text, text, date, int, text, int),
+  provider_cards(text, provider_kind, text, text, text),
+  experience_page(text, text),
+  open_times(uuid, int),
+  current_policy(),
+  provider_page(text, text, provider_kind),
+  provider_offers(text, uuid),
+  my_application(),
+  my_trips(text),
+  my_trip(uuid),
+  booking_history(uuid),
+  booking_payments(uuid),
+  booking_refunds(uuid),
+  my_office(text),
+  office_next(text, uuid),
+  office_month(text, uuid, text),
+  reminder_days(),
+  last_renewal(uuid),
+  guide_companies(text, uuid),
+  company_guide_list(text, uuid),
+  free_guides(text, uuid),
+  days_off(uuid),
+  weekly_rules(text, uuid),
+  office_offers(text, uuid),
+  office_bookings(text, uuid),
+  open_invites(uuid),
+  edit_experience(uuid, uuid),
+  application_queue(),
+  application_page(text, uuid),
+  licence_list(text),
+  licence_page(text, uuid),
+  recent_audit(),
+  content_queue(text),
+  content_page(text, uuid),
+  name_list(text),
+  renewal_queue(text),
+  renewal_page(text, uuid),
+  booking_problems(text),
+  gate_list(text),
+  tr(text, text, text),
+  tr(text, text[], text[]),
+  set_language(text),
+  save_profile(text, text),
+  save_office(uuid, text, text, text[]),
+  send_application(provider_kind, text, text, text, date, text, text[], text, text) to authenticated;

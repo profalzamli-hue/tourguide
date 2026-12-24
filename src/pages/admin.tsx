@@ -2,24 +2,21 @@ import type { ReactNode } from 'react';
 import { NotFound } from '../app';
 import { ActionForm, Area, Choices, failure, read, Select, Submit, type State } from '../components/form';
 import { Facts, Narrow } from '../components/ui';
-import { changed, query, useQuery, type Me } from '../db';
+import { changed, run, useRead, type Me } from '../db';
 import { day, list, time } from '../i18n';
 import { go, href, Link, useApp } from '../router';
 
 const decides = (me: Me) => me.roles.includes('compliance_officer');
-const state = "case when p.license_status = 'suspended' then 'suspended' when p.license_expires_on < today_riyadh() then 'expired' else 'verified' end";
-
 export function Admin({ me }: { me: Me }) {
   const { t, locale: l } = useApp();
   const a = t.admin;
-  const queue = useQuery("select id, kind, display_name, created_at from provider_applications where status = 'submitted' order by created_at limit 100");
-  const providers = useQuery(`select p.id, p.kind, p.name_${l} name, p.license_expires_on::text expires, ${state} state from providers p order by p.license_expires_on`);
-  const audit = useQuery('select l.id, l.at, l.action, p.full_name as name from audit_log l left join profiles p on p.id = l.actor order by l.id desc limit 30');
-  const content = useQuery(`select v.id, v.content ->> 'title_${l}' title, v.version, p.name_${l} name from experience_versions v join experiences e on e.id = v.experience_id join providers p on p.id = e.provider_id where v.status = 'in_review' order by v.updated_at`);
-  const renewals = useQuery(`select r.id, r.new_expires_on::text new_date, p.name_${l} name from license_renewals r join providers p on p.id = r.provider_id where r.status = 'submitted' order by r.created_at`);
-  const attention = useQuery(decides(me) ? null : `select b.id, b.reference, b.snapshot -> 'experience' ->> 'title_${l}' title, not (is_live(b.provider_id) and (b.lead_id is null or is_live(b.lead_id))) licence from bookings b
-    where (b.status = 'confirmed' and b.starts_at > now() and not (is_live(b.provider_id) and (b.lead_id is null or is_live(b.lead_id)))) or exists (select 1 from payments p where p.booking_id = b.id and p.status = 'reconciliation_required') order by b.starts_at`);
-  const gates = useQuery(`select key, title_${l} title, approved_reference from launch_gates order by sort`);
+  const queue = useRead('application_queue');
+  const providers = useRead('licence_list', { p_lang: l });
+  const audit = useRead('recent_audit');
+  const content = useRead('content_queue', { p_lang: l });
+  const renewals = useRead('renewal_queue', { p_lang: l });
+  const attention = useRead(decides(me) ? null : 'booking_problems', { p_lang: l });
+  const gates = useRead('gate_list', { p_lang: l });
   const row = (key: string, to: string, name: string, sub: string, end: ReactNode) => <li key={key}><Link to={to} className="grid min-h-16 grid-cols-[1fr_auto] items-center gap-4 px-2 py-2 hover:bg-sand/50"><span><span className="block font-semibold"><bdi>{name}</bdi></span><span className="text-sm text-stone/75">{sub}</span></span>{end}</Link></li>;
   const ul = 'divide-y divide-sand border-y border-sand';
   const sep = l === 'ar' ? '، ' : ', ';
@@ -47,14 +44,14 @@ const uuid = /^[0-9a-f-]{36}$/;
 export function Review({ id, me }: { id: string; me: Me }) {
   const { t, locale: l } = useApp();
   const a = t.admin, v = t.provider;
-  const rows = useQuery(uuid.test(id) ? `select a.*, a.license_expires_on::text expires, p.full_name, d.name_${l} base from provider_applications a join profiles p on p.id = a.user_id join destinations d on d.slug = a.base_destination where a.id = $1` : 'select 1 where false', uuid.test(id) ? [id] : []);
+  const rows = useRead('application_page', { p_lang: l, p_application: id }, uuid.test(id));
   if (!rows) return <Narrow><p role="status">{t.loading}</p></Narrow>;
   const r = rows[0];
   if (!r) return <NotFound />;
   const decide = async (_: State, form: FormData): Promise<State> => {
     const f = read(form), ok = f.decision === 'approve';
     if (!f.decision) return { error: 'check', fields: { decision: 'required' }, values: f };
-    try { await query('select decide_application($1, $2, $3, $4, $5)', [id, ok, ok ? f.source : null, ok ? f.note : null, ok ? null : f.reason]); changed(); go(href(l, 'admin')); return {}; } catch (e) { return failure(e, f, t.errors); }
+    try { await run('decide_application', { app_id: id, approve: ok, source: ok ? f.source : null, note: ok ? f.note : null, reason: ok ? null : f.reason }); changed(); go(href(l, 'admin')); return {}; } catch (e) { return failure(e, f, t.errors); }
   };
   const facts: [string, string][] = [[a.applicant, r.full_name], [a.submitted, day(r.created_at, l)], [v.licence, r.license_number], [v.category, r.license_category], [v.expires, day(r.expires, l)], [v.base, r.base]];
   if (r.registration_number) facts.push([t.account.cr, r.registration_number]);
@@ -83,14 +80,14 @@ export function Review({ id, me }: { id: string; me: Me }) {
 export function ProviderReview({ id, me }: { id: string; me: Me }) {
   const { t, locale: l } = useApp();
   const a = t.admin, v = t.provider;
-  const rows = useQuery(uuid.test(id) ? `select p.*, p.name_${l} name, p.license_expires_on::text expires, d.name_${l} base, ${state} state from providers p join destinations d on d.slug = p.base_destination where p.id = $1` : 'select 1 where false', uuid.test(id) ? [id] : []);
+  const rows = useRead('licence_page', { p_lang: l, p_provider: id }, uuid.test(id));
   if (!rows) return <Narrow><p role="status">{t.loading}</p></Narrow>;
   const p = rows[0];
   if (!p) return <NotFound />;
   const off = p.license_status === 'suspended';
   const act = async (_: State, form: FormData): Promise<State> => {
     const f = read(form);
-    try { await query('select set_license_status($1, $2, $3)', [id, !off, f.why]); changed(); return {}; } catch (e) { return failure(e, f, t.errors); }
+    try { await run('set_license_status', { provider: id, suspend: !off, reason: f.why }); changed(); return {}; } catch (e) { return failure(e, f, t.errors); }
   };
   return (
     <Narrow>

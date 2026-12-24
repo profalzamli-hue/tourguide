@@ -1,7 +1,7 @@
 import { NotFound } from '../app';
 import { ActionForm, Area, Choices, Select, Submit } from '../components/form';
 import { Facts, Narrow } from '../components/ui';
-import { query, useQuery, type Me } from '../db';
+import { run, useRead, type Me } from '../db';
 import { day, duration, list, money, people } from '../i18n';
 import { go, href, Link, useApp } from '../router';
 import { useAct } from './work';
@@ -13,8 +13,8 @@ const Back = () => <Link to="admin" className="link">{useApp().t.admin.back}</Li
 export function ContentReview({ id, me }: { id: string; me: Me }) {
   const { t, locale: l } = useApp();
   const a = t.admin, f = t.work.f, act = useAct();
-  const rows = useQuery(uuid.test(id) ? `select v.version, v.status, v.reason, v.content c, o.content old, p.name_${l} provider from experience_versions v join experiences e on e.id = v.experience_id join providers p on p.id = e.provider_id left join experience_versions o on o.experience_id = e.id and o.status = 'published' and o.id <> v.id where v.id = $1` : 'select 1 where false', uuid.test(id) ? [id] : []);
-  const names = useQuery<{ id: string; name: string }>(`select id::text, name_${l} name from providers union all select slug, name_${l} from destinations`);
+  const rows = useRead('content_page', { p_lang: l, p_version: id }, uuid.test(id));
+  const names = useRead<{ id: string; name: string }>('name_list', { p_lang: l });
   if (!rows || !names) return <Narrow><p role="status">{t.loading}</p></Narrow>;
   const v = rows[0];
   if (!v) return <NotFound />;
@@ -31,7 +31,7 @@ export function ContentReview({ id, me }: { id: string; me: Me }) {
   const diff = show.filter(([, , get]) => !v.old || get(v.c) !== get(v.old));
   const decide = act(async (x) => {
     if (!x.decision) return { fields: { decision: 'required' } };
-    await query('select decide_experience($1, $2, $3)', [id, x.decision === 'publish', x.why]); go(href(l, 'admin')); return null;
+    await run('decide_experience', { version_id: id, approve: x.decision === 'publish', why: x.why }); go(href(l, 'admin')); return null;
   });
   return (
     <div className="mx-auto max-w-4xl px-5 py-10">
@@ -52,14 +52,14 @@ export function ContentReview({ id, me }: { id: string; me: Me }) {
 export function RenewalReview({ id, me }: { id: string; me: Me }) {
   const { t, locale: l } = useApp();
   const a = t.admin, v = t.provider, act = useAct();
-  const rows = useQuery(uuid.test(id) ? `select r.status::text, r.new_expires_on::text new_date, r.created_at, p.kind, p.name_${l} name, p.license_number, p.license_category, p.license_expires_on::text expires from license_renewals r join providers p on p.id = r.provider_id where r.id = $1` : 'select 1 where false', uuid.test(id) ? [id] : []);
+  const rows = useRead('renewal_page', { p_lang: l, p_renewal: id }, uuid.test(id));
   if (!rows) return <Narrow><p role="status">{t.loading}</p></Narrow>;
   const r = rows[0];
   if (!r) return <NotFound />;
   const decide = act(async (x) => {
     if (!x.decision) return { fields: { decision: 'required' } };
     const ok = x.decision === 'approve';
-    await query('select decide_renewal($1, $2, $3, $4, $5)', [id, ok, ok ? x.source : null, ok ? x.note : null, ok ? null : x.reason]); go(href(l, 'admin')); return null;
+    await run('decide_renewal', { renewal: id, approve: ok, source: ok ? x.source : null, note: ok ? x.note : null, why: ok ? null : x.reason }); go(href(l, 'admin')); return null;
   });
   return (
     <Narrow>

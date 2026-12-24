@@ -4,6 +4,10 @@ import { worker } from '@electric-sql/pglite/worker';
 
 const files = import.meta.glob('../db/migrations/*.sql', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
 
+const api = Object.values(import.meta.glob('../db/api.sql', { query: '?raw', import: 'default', eager: true }))[0] as string;
+/** Enough to notice that the file changed; not a security measure. */
+const print = (s: string) => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return `api-${h}`; };
+
 async function open(dataDir?: string) {
   const db = await PGlite.create({ dataDir, relaxedDurability: true, extensions: { btree_gist } });
   await db.exec('create schema if not exists migrations; create table if not exists migrations.applied (name text primary key)');
@@ -13,6 +17,7 @@ async function open(dataDir?: string) {
     if (done.has(name)) continue;
     await db.transaction(async (tx) => { await tx.exec(files[path]); await tx.query('insert into migrations.applied values ($1)', [name]); });
   }
+  if (!done.has(print(api))) await db.transaction(async (tx) => { await tx.exec(api); await tx.query('insert into migrations.applied values ($1)', [print(api)]); });
   await db.exec('select public.roll_slots(); select public.expire_holds()');
   setInterval(() => { db.exec('select public.expire_holds()').catch(() => {}); }, 30_000); // a server would run this as a scheduled job
   return db;

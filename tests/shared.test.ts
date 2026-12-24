@@ -1,0 +1,60 @@
+import { afterAll, beforeAll, expect, test } from 'vitest';
+import type pg from 'pg';
+import { database } from './stand-in';
+
+const on = !!process.env.TEST_PG;
+let db: pg.Pool;
+beforeAll(async () => { if (on) db = await database('tourguide_shared_rules'); }, 60_000);
+afterAll(() => db?.end());
+
+test.runIf(on)('nothing is open to the browser roles beyond what the migrations grant', async () => {
+  const names = (await db.query("select proname from pg_proc p where pronamespace = 'public'::regnamespace and prokind = 'f' and has_function_privilege('anon', oid, 'execute') and not exists (select from pg_depend where objid = p.oid and deptype = 'e') order by 1")).rows.map((r) => r.proname);
+  expect(names).toMatchInlineSnapshot(`
+    [
+      "can_edit",
+      "current_policy",
+      "demo_accounts",
+      "demo_list",
+      "destination_list",
+      "experience_cards",
+      "experience_page",
+      "has_role",
+      "is_live",
+      "is_member",
+      "is_owner",
+      "manages",
+      "me",
+      "open_times",
+      "price_quote",
+      "provider_cards",
+      "provider_offers",
+      "provider_page",
+      "search_experiences",
+      "search_providers",
+      "seats_left",
+      "today_riyadh",
+      "tr",
+      "tr",
+    ]
+  `);
+  const danger = (await db.query("select proname from pg_proc where pronamespace = 'public'::regnamespace and proname in ('receive_payment_event', 'open_account', 'close_account', 'may_try', 'demo_signup', 'roll_slots', 'expire_holds', 'rebuild_slots', 'log_event', 'log_booking', 'apply_content') and (has_function_privilege('anon', oid, 'execute') or has_function_privilege('authenticated', oid, 'execute'))")).rows;
+  expect(danger).toEqual([]);
+  expect((await db.query("select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and (not relrowsecurity or has_table_privilege('anon', oid, 'insert') or has_table_privilege('anon', oid, 'update') or has_table_privilege('anon', oid, 'delete') or has_table_privilege('authenticated', oid, 'delete') or has_table_privilege('authenticated', oid, 'truncate'))")).rows).toEqual([]);
+});
+test.runIf(on)('attempts are counted and refused past the limit', async () => {
+  const got = await Promise.all(Array.from({ length: 8 }, () => db.query("select may_try('x', 5, 60) ok").then((r) => r.rows[0].ok)));
+  expect(got.filter(Boolean)).toHaveLength(5);
+});
+test.runIf(on)('closing an account removes the name, and waits for coming bookings', async () => {
+  const id = '11111111-0000-4000-8000-000000000001';
+  await db.query("select open_account($1, 'زائر', 'ar')", [id]);
+  const c = await db.connect(); await c.query("select set_config('request.jwt.claims', $1, false)", [JSON.stringify({ sub: id })]);
+  const slot = (await c.query("select s.id from slots s join experiences e on e.id = s.experience_id where e.slug = 'old-abha-morning' and seats_left(s.id) > 0 order by starts_at limit 1")).rows[0].id;
+  const b = (await c.query('select start_booking($1, 1, gen_random_uuid()) id', [slot])).rows[0].id;
+  await expect(c.query('select close_account($1)', [id])).rejects.toThrow('has_bookings');
+  await c.query('select cancel_booking($1, null)', [b]); await c.query('select close_account($1)', [id]);
+  expect((await c.query('select guest_name from bookings where id = $1', [b])).rows[0].guest_name).toBe('—');
+  await expect(c.query('select start_booking($1, 1, gen_random_uuid())', [slot])).rejects.toThrow('not_authorized');
+  await expect(c.query("select close_account('00000000-0000-4000-8000-000000000001')")).rejects.toThrow('not_authorized'); // demo people stay
+  c.release();
+});

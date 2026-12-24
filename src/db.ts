@@ -1,67 +1,83 @@
-import { PGliteWorker } from '@electric-sql/pglite/worker';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 
-const NAME = 'tourguide-1';
-type Row = Record<string, any>;
-let opening: Promise<PGliteWorker> | undefined;
-/** PostgreSQL in a worker. Tabs share one copy, so two open tabs cannot damage the stored data. */
-const open = () => (opening ??= PGliteWorker.create(new Worker(new URL('./db.worker.ts', import.meta.url), { type: 'module', name: 'db' }), { dataDir: `idb://${NAME}` }).then((db) => {
-  // When the tab that held the database closes, another takes over; reload whatever was waiting on the old one.
-  db.onLeaderChange(() => bump());
-  return db;
-}));
-
-/** The only door to the data: every statement runs as the visitor or the signed-in user, under row-level security. */
-export async function query<T = Row>(sql: string, params: unknown[] = [], as: string | null = session.get()): Promise<T[]> {
-  const db = await open();
-  return await db.transaction(async (tx) => {
-    await tx.exec(`set local role ${as ? 'authenticated' : 'anon'}`);
-    await tx.query("select set_config('request.jwt.claims', $1, true)", [as ? JSON.stringify({ sub: as }) : '']);
-    return (await tx.query<T>(sql, params as any[])).rows;
-  }) as T[];
+/** Two homes for the same rules: a PostgreSQL inside the visitor's browser (the private demo), or the shared server.
+ *  The build picks one with VITE_SERVER_URL, and the other's code is left out of it. */
+export const shared = !!import.meta.env.VITE_SERVER_URL;
+export type Args = Record<string, unknown>;
+export interface Home {
+  /** Calls a database function by name, as the current person. Functions that return rows give an array. */
+  call(name: string, args: Args): Promise<unknown>;
+  leave(): Promise<void>;
+  signIn?(username: string, password: string): Promise<void>;
+  signUp?(v: { username: string; password: string; name: string; lang: string }): Promise<void>;
+  enterDemo?(account: string, code: string): Promise<void>;
+  close?(): Promise<void>;
+  erase?(): Promise<void>;
 }
+export type Row = Record<string, any>;
+const home: Promise<Home> = shared ? import('./server').then((m) => m.home) : import('./local').then((m) => m.home);
+export const theHome = async () => await home;
+
+const stamp = /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?([+-]\d\d:\d\d|Z)$/;
+const dates = (r: Row) => { for (const k in r) if (typeof r[k] === 'string' && stamp.test(r[k])) r[k] = new Date(r[k]); return r; };
+export async function read<T = Row>(name: string, args: Args = {}): Promise<T[]> { return ((await (await home).call(name, args)) as Row[]).map(dates) as T[]; }
+/** For functions that do something. Gives back their single value, if any. */
+export async function run<T = unknown>(name: string, args: Args = {}): Promise<T> { return await (await home).call(name, args) as T; }
 
 const listeners = new Set<() => void>();
 let revision = 0;
-const channel = 'BroadcastChannel' in globalThis ? new BroadcastChannel('tourguide') : undefined;
-const bump = () => { revision++; listeners.forEach((f) => f()); };
+const tag = shared ? 'tourguide-trial' : 'tourguide';
+const channel = 'BroadcastChannel' in globalThis ? new BroadcastChannel(tag) : undefined;
+export const bump = () => { revision++; listeners.forEach((f) => f()); };
 if (channel) channel.onmessage = bump;
 /** Call after a change, so every open list and tab reloads. */
 export const changed = () => { bump(); channel?.postMessage(1); };
 const subscribe = (f: () => void) => { listeners.add(f); return () => { listeners.delete(f); }; };
+if (shared) {
+  // Others change the same data, so look again now and then, and when the person comes back to the page.
+  const look = () => { if (document.visibilityState === 'visible') bump(); };
+  setInterval(look, 30_000);
+  document.addEventListener('visibilitychange', look);
+}
 
 let memory: string | null = null;
+/** Who is here. On the shared server this only mirrors the real session; the server never trusts it. */
 export const session = {
-  get(): string | null { try { return localStorage.getItem('tourguide-user'); } catch { return memory; } },
-  set(id: string | null) { memory = id; try { if (id) localStorage.setItem('tourguide-user', id); else localStorage.removeItem('tourguide-user'); } catch { /* memory only */ } changed(); },
+  get(): string | null { try { return localStorage.getItem(`${tag}-user`); } catch { return memory; } },
+  set(id: string | null) { if (id === session.get()) return; memory = id; try { if (id) localStorage.setItem(`${tag}-user`, id); else localStorage.removeItem(`${tag}-user`); } catch { /* memory only */ } changed(); },
 };
+export async function leave() { await (await home).leave(); session.set(null); }
 
-/** undefined while loading; keeps the last rows on screen while refreshing. */
-export function useQuery<T = Row>(sql: string | null, params: unknown[] = []): T[] | undefined {
+let down = false;
+const setDown = (x: boolean) => { if (x !== down) { down = x; listeners.forEach((f) => f()); } };
+/** True while the shared server cannot be reached. */
+export const useDown = () => useSyncExternalStore(subscribe, () => down);
+
+/** undefined while loading; keeps the last rows on screen while refreshing. A null name waits; `ok` false means there is nothing to ask for. */
+export function useRead<T = Row>(name: string | null, args: Args = {}, ok = true): T[] | undefined {
   const rev = useSyncExternalStore(subscribe, () => revision);
-  const key = JSON.stringify([sql, params]);
+  const key = JSON.stringify([name, args, session.get()]);
   const [state, setState] = useState<{ key: string; rows: T[] }>();
   const [error, setError] = useState<unknown>();
   useEffect(() => {
-    if (!sql) return;
-    let live = true;
-    query<T>(sql, params).then((rows) => live && setState({ key, rows }), (e) => live && setError(e));
-    return () => { live = false; };
-  }, [key, rev]);
+    if (!name || !ok) return;
+    let live = true, again: ReturnType<typeof setTimeout>;
+    const ask = () => read<T>(name, args).then((rows) => { setDown(false); if (live) setState({ key, rows }); }, (e) => {
+      if ((e as Error).message !== 'offline') { if (live) setError(e); return; }
+      setDown(true); if (live) again = setTimeout(ask, 4000);
+    });
+    ask();
+    return () => { live = false; clearTimeout(again); };
+  }, [key, rev, ok]);
   if (error) throw error;
+  const nothing = useMemo<T[]>(() => [], []);
+  if (!ok) return nothing;
   return state && state.key === key ? state.rows : undefined;
 }
 
 export type Me = { id: string; full_name: string; locale: 'ar' | 'en'; roles: string[] };
 export function useMe(): Me | null | undefined {
   const uid = useSyncExternalStore(subscribe, session.get);
-  const rows = useQuery<Me>(uid && 'select p.id, full_name, locale, array(select role::text from user_roles r where r.user_id = p.id) as roles from profiles p where p.id = $1', [uid]);
+  const rows = useRead<Me>(uid && 'me');
   return uid ? rows && (rows[0] ?? null) : null;
-}
-
-export async function erase() {
-  session.set(null);
-  await (await open()).close().catch(() => {});
-  await new Promise<void>((done) => { const r = indexedDB.deleteDatabase(`/pglite/${NAME}`); r.onsuccess = r.onerror = r.onblocked = () => done(); });
-  location.hash = ''; location.reload();
 }

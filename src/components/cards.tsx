@@ -1,5 +1,5 @@
 import { useApp, Link } from '../router';
-import { useQuery } from '../db';
+import { useRead } from '../db';
 import { day, duration, list, money } from '../i18n';
 import { Scene } from './scene';
 
@@ -7,18 +7,12 @@ export type Exp = { id: string; slug: string; scene: string; title: string; summ
 export type Args = { text?: string; dest?: string; category?: string; lang?: string; date?: string; party?: string; sort?: string };
 export function useExperiences(a: Args, limit = 60) {
   const { locale: l } = useApp();
-  return useQuery<Exp>(`select e.id, e.slug, e.scene, e.title_${l} title, e.summary_${l} summary, e.category, d.name_${l} place, p.name_${l} provider,
-      e.duration_min, e.price_halalas, e.price_unit, e.max_group, s.next_at
-    from search_experiences($1, $2, $3, $4, $5, $6, $7) with ordinality s(id, next_at, seats, n)
-    join experiences e on e.id = s.id join destinations d on d.slug = e.destination join providers p on p.id = e.provider_id order by s.n limit ${limit}`,
-  [a.text || null, a.dest || null, a.category || null, a.lang || null, a.date || null, a.party ? Number(a.party) : null, a.sort || 'soon']);
+  return useRead<Exp>('experience_cards', { p_lang: l, p_text: a.text || null, p_destination: a.dest || null, p_category: a.category || null, p_language: a.lang || null, p_date: a.date || null, p_party: a.party ? Number(a.party) : null, p_sort: a.sort || 'soon', p_limit: limit });
 }
 export type Prov = { id: string; slug: string; kind: 'guide' | 'company'; name: string; bio: string; languages: string[]; specialties: string[]; place: string; offers: number; from_halalas: number | null; is_demo: boolean };
 export function useProviders(kind: 'guide' | 'company', a: Args = {}) {
   const { locale: l } = useApp();
-  return useQuery<Prov>(`select p.id, p.slug, p.kind, p.name_${l} name, p.bio_${l} bio, p.languages, p.specialties, d.name_${l} place, s.offers, s.from_halalas, p.is_demo
-    from search_providers($1, $2, $3, $4) with ordinality s(id, offers, from_halalas, n) join providers p on p.id = s.id join destinations d on d.slug = p.base_destination order by s.n`,
-  [kind, a.text || null, a.dest || null, a.lang || null]);
+  return useRead<Prov>('provider_cards', { p_lang: l, p_kind: kind, p_text: a.text || null, p_destination: a.dest || null, p_language: a.lang || null });
 }
 
 export function ExperienceCard({ e, onDark }: { e: Exp; onDark?: boolean }) {

@@ -5,7 +5,7 @@ import pg from 'pg';
 
 export type Row = Record<string, any>;
 export interface Db { as(uid: string | null, sql: string, params?: unknown[]): Promise<Row[]>; owner(sql: string, params?: unknown[]): Promise<Row[]>; close(): Promise<void> }
-const files = readdirSync('db/migrations').sort().map((f) => readFileSync(`db/migrations/${f}`, 'utf8'));
+const files = [...readdirSync('db/migrations').sort().map((f) => `db/migrations/${f}`), 'db/api.sql'].map((f) => readFileSync(f, 'utf8'));
 const claims = (uid: string | null) => (uid ? JSON.stringify({ sub: uid }) : '');
 
 /** The engine that runs in the visitor's browser. */

@@ -2,6 +2,7 @@ import type { Dict } from './i18n';
 const en: Dict = {
   brand: 'Tour Guide', by: 'by Sabr', otherLang: 'العربية',
   tagline: 'Discover places with locals',
+  demoShared: 'Shared DEMO: names and prices are examples. No real booking or payment.', down: 'No connection to the server. Trying again.',
   demo: 'DEMO: names and prices are examples. No real booking.',
   skip: 'Skip to content', loading: 'Loading', demoTag: 'Demo',
   nav: { label: 'Main navigation', explore: 'Explore', search: 'Search', trips: 'My trips', account: 'Account', admin: 'Admin' },
@@ -40,6 +41,9 @@ const en: Dict = {
     offers: 'Experiences', noOffers: 'No experiences published yet.', from: 'From',
   },
   auth: {
+    sharedText: 'This is a shared trial: what you book here, the guide sees on their own device. We ask for no email or phone number.',
+    username: 'Username', password: 'Password', signIn: 'Log in', newTitle: 'New account', newText: 'Do not enter real details, or a password you use elsewhere. A forgotten password cannot be recovered.',
+    shown: 'Name shown to others', usernameHint: '3 to 30 English letters or digits.', passwordHint: 'At least 10 characters.', demoTitle: 'Trial roles', demoText: 'To try a guide, company or staff account you need a code from the Sabr team.', demoAccount: 'Account', code: 'Trial code', enter: 'Enter in this role',
     title: 'Log in', text: 'This version needs no email or password. Your data is kept in this browser only and is not sent to Sabr or anyone else.',
     choose: 'Use a ready-made demo account', own: 'Or create an account in your name', name: 'Name', create: 'Create account', logout: 'Log out',
     about: {
@@ -49,6 +53,7 @@ const en: Dict = {
   },
   roles: { tourist: 'Traveller', guide: 'Guide', company_owner: 'Company owner', company_staff: 'Company staff', support_agent: 'Support', compliance_officer: 'Compliance officer', finance_officer: 'Finance', admin: 'Admin', super_admin: 'Super admin' },
   account: {
+    close: 'Delete my account', closeText: 'Your login and name are removed from the server for good. The booking record stays without a name. Cancel your coming bookings first.', closeSure: 'Yes, delete my account',
     title: 'Account', settings: 'Your details', language: 'Account language', save: 'Save details', saved: 'Details saved',
     applyTitle: 'Get approved as a guide or company', applyText: 'The licence is checked before any profile is published. Use made-up details in this version.',
     applyGuide: 'I am a guide', applyCompany: 'I represent a company',
@@ -85,6 +90,7 @@ const en: Dict = {
     noAudit: 'No events yet.',
   },
   trust: {
+    privacyShared: 'This trial’s data is kept on a server in Mumbai, India, and only people with the right to it can see it. Do not enter real details. You can delete your account from the Account page.',
     title: 'Safety centre', intro: 'What works today in this version, and what does not yet.',
     works: 'Working now', later: 'Not started yet',
     worksList: ['Licence review before a profile is published, with the source and reference recorded.', 'Guides, companies and their experiences are hidden as soon as a licence expires or is suspended.', 'Each account and company is kept separate from the others.', 'A guide’s times never overlap, even across several companies.', 'Every change to an experience is reviewed before visitors see it.', 'An audit log that cannot be edited or deleted.', 'A final price calculated by the database, not the page.', 'Bookings that never exceed the places, even with simultaneous requests, and a ten-minute hold.', 'A fixed agreement for every booking: price, terms and licence as they were at the time.', 'Cancellation with the refund shown before you confirm.'],
@@ -94,6 +100,7 @@ const en: Dict = {
     emergency: 'This app does not replace emergency services. In danger, call the official authorities directly.',
   },
   book: {
+    loginShared: 'Log in or create an account to finish your booking.',
     policy: 'Cancellation and refunds', policyExample: 'Example percentages, not yet legally reviewed.', tier: '{h} hours or more before the start', tierLast: 'After that', back: 'refunded', none: 'No refund',
     hold: 'Hold the places', holdText: 'We keep the places for you for ten minutes while you complete the demo payment.', pickFirst: 'Choose a date', login: 'Log in to book', loginWhy: 'Use a traveller account to finish your booking.',
     checkout: 'Complete your booking', left: 'Time left to hold the places', expiredTitle: 'The hold has ended', expiredText: 'Nothing was charged and the places are available again. You can choose a date again.', again: 'Back to the experience',
@@ -135,6 +142,8 @@ const en: Dict = {
     joinTitle: 'Join a company', joinText: 'If a company owner gave you an invitation code, enter it here.', joinGo: 'Join', openWork: 'Open your office',
   },
   errors: {
+    wrong_login: 'Wrong username or password.', username: 'Use 3 to 30 English letters or digits, without spaces.', password: 'Use at least 10 characters.', username_taken: 'That username is taken. Choose another.', weak_password: 'That password is known or easy to guess. Choose another.',
+    wrong_code: 'That trial code is not right.', demo_closed: 'Trial roles are not open now.', too_many_tries: 'Too many tries. Wait an hour, then try again.', offline: 'The server could not be reached. Check your connection and try again.', has_bookings: 'You have coming bookings or an active role. Finish those first.',
     check: 'Check the marked fields.', required: 'This field is required.', name: 'Enter a name of 2 to 80 characters.',
     licence: 'Enter 4 to 30 numbers or English letters.', cr: 'A commercial registration number has 10 digits.', languages: 'Choose at least one language.', too_long: 'This text is too long.',
     license_expired: 'This licence has expired.', license_in_use: 'This licence or registration belongs to another approved account.', already_open: 'You already have an application under review.',

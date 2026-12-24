@@ -3,7 +3,7 @@ import { NotFound } from '../app';
 import { Avatar, Demo, ExperienceCard, Skeleton, type Exp } from '../components/cards';
 import { Scene } from '../components/scene';
 import { Facts } from '../components/ui';
-import { changed, query, session, useQuery } from '../db';
+import { changed, run, session, useRead } from '../db';
 import { failure } from '../components/form';
 import { Policy, type Tier } from './trips';
 import { day, duration, list, money, num, people, time, weekday } from '../i18n';
@@ -14,9 +14,7 @@ const Wait = () => <div className="mx-auto max-w-6xl px-5 py-12"><Skeleton n={1}
 export function Experience({ slug }: { slug: string }) {
   const { t, locale: l } = useApp();
   const x = t.exp;
-  const rows = useQuery(`select e.*, e.title_${l} title, e.summary_${l} summary, e.includes_${l} includes, e.excludes_${l} excludes, e.meeting_${l} meeting, e.safety_${l} safety, e.cancel_${l} cancel,
-      d.name_${l} place, d.slug place_slug, p.name_${l} provider, p.slug provider_slug, p.kind provider_kind, p.is_demo provider_demo, g.name_${l} lead, g.slug lead_slug
-    from experiences e left join providers g on g.id = e.lead_id join destinations d on d.slug = e.destination join providers p on p.id = e.provider_id where e.slug = $1`, [slug]);
+  const rows = useRead('experience_page', { p_lang: l, p_slug: slug });
   if (!rows) return <Wait />;
   const e = rows[0];
   if (!e) return <NotFound />;
@@ -57,16 +55,16 @@ function Booking({ id, slug, max, unit, from }: { id: string; slug: string; max:
   const box = useRef<HTMLElement>(null);
   const [away, setAway] = useState(false);
   useEffect(() => { const o = new IntersectionObserver(([e]) => setAway(!e.isIntersecting)); o.observe(box.current!); return () => o.disconnect(); }, []);
-  const slots = useQuery<{ id: number; starts_at: Date; n: number }>('select s.id, s.starts_at, y.n from slots s cross join lateral (select seats_left(s.id) n) y where s.experience_id = $1 and s.starts_at > now() and y.n >= $2 order by s.starts_at limit 6', [id, party]);
-  const price = useQuery<{ unit_halalas: number; quantity: number; total_halalas: number }>('select * from price_quote($1, $2)', [id, party])?.[0];
-  const policy = useQuery<{ tiers: Tier[]; approved: boolean }>('select tiers, approved_reference is not null approved from cancellation_policies where is_current')?.[0];
+  const slots = useRead<{ id: number; starts_at: Date; n: number }>('open_times', { p_experience: id, p_party: party });
+  const price = useRead<{ unit_halalas: number; quantity: number; total_halalas: number }>('price_quote', { experience: id, party })?.[0];
+  const policy = useRead<{ tiers: Tier[]; approved: boolean }>('current_policy')?.[0];
   const chosen = slots?.find((s) => s.id === slot);
   const pick = (n?: number, s?: number) => { if (n) setParty(n); if (s) setSlot(s); setError(undefined); key.current = crypto.randomUUID(); };
   const book = async () => {
     if (!chosen) return setError(b.pickFirst);
     if (!session.get()) return go(href(l, 'login', { exp: slug, slot: String(chosen.id), party: String(party) }));
     setBusy(true);
-    try { const [r] = await query<{ id: string }>('select start_booking($1, $2, $3) id', [chosen.id, party, key.current]); changed(); go(href(l, `checkout/${r.id}`)); }
+    try { const booking = await run<string>('start_booking', { slot: chosen.id, people: party, key: key.current }); changed(); go(href(l, `checkout/${booking}`)); }
     catch (e) { const f = failure(e, {}, t.errors); setError(t.errors[f.error!]); changed(); } finally { setBusy(false); }
   };
   return (
@@ -105,11 +103,9 @@ function Booking({ id, slug, max, unit, from }: { id: string; slug: string; max:
 export function Provider({ slug }: { slug: string }) {
   const { t, locale: l, parts } = useApp();
   const v = t.provider;
-  const rows = useQuery(`select p.id, p.kind, p.name_${l} name, p.bio_${l} bio, p.languages, p.specialties, d.name_${l} base, p.license_number, p.license_category, p.license_expires_on::text expires, p.last_verified_at, p.is_demo, is_live(p.id) live
-    from providers p join destinations d on d.slug = p.base_destination where p.slug = $1 and p.kind = $2`, [slug, parts[0] === 'guides' ? 'guide' : 'company']);
+  const rows = useRead('provider_page', { p_lang: l, p_slug: slug, p_kind: parts[0] === 'guides' ? 'guide' : 'company' });
   const p = rows?.[0];
-  const offers = useQuery<Exp>(p ? `select e.id, e.slug, e.scene, e.title_${l} title, e.summary_${l} summary, e.category, d.name_${l} place, '' provider, e.duration_min, e.price_halalas, e.price_unit, e.max_group,
-      (select min(starts_at) from slots where experience_id = e.id and starts_at > now() and seats_left(id) > 0) next_at from experiences e join destinations d on d.slug = e.destination where e.provider_id = $1 and e.status = 'published' order by e.slug` : null, [p?.id]);
+  const offers = useRead<Exp>(p ? 'provider_offers' : null, { p_lang: l, p_provider: p?.id });
   if (!rows) return <Wait />;
   if (!p || !p.live) return <NotFound />;
   return (

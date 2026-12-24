@@ -1,5 +1,5 @@
 import { Component, useEffect, useRef, type ReactNode } from 'react';
-import { changed, query, useMe, type Me } from './db';
+import { changed, run, shared, useDown, useMe, type Me } from './db';
 import { dict, type Locale } from './i18n';
 import { href, Link, rememberLocale, RouteCtx, useApp, useRoute } from './router';
 import { Mark, Narrow } from './components/ui';
@@ -74,6 +74,7 @@ export function NotFound() {
 function Shell() {
   const { t, locale, path, params, parts } = useApp();
   const me = useMe();
+  const down = useDown();
   const other: Locale = locale === 'ar' ? 'en' : 'ar';
   const items: [string, string, string][] = [
     ['', t.nav.explore, 'M2 19 9 6l4 7 2.5-4L22 19Z'],
@@ -82,11 +83,12 @@ function Shell() {
     ['account', t.nav.account, 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-8 8c1-4 4.500-5.500 8-5.500S19 16 20 20'],
   ];
   const on = (p: string) => (p ? parts[0] === p || (p === 'trips' && parts[0] === 'checkout') || (p === 'account' && (parts[0] === 'login' || parts[0] === 'apply')) : !parts[0] || parts[0] === 'destinations');
-  const switchTo = async () => { if (me) { await query('update profiles set locale = $1 where id = $2', [other, me.id]); changed(); } };
+  const switchTo = async () => { if (me) { await run('set_language', { p_lang: other }); changed(); } };
   return (
     <div className="flex min-h-dvh flex-col">
       <button className="btn sr-only focus:not-sr-only focus:absolute focus:z-30 focus:m-2" onClick={() => document.getElementById('main')?.focus()}>{t.skip}</button>
-      <p className="bg-sand px-5 py-1.5 text-center text-sm">{t.demo}</p>
+      <p className="bg-sand px-5 py-1.5 text-center text-sm">{shared ? t.demoShared : t.demo}</p>
+      {down && <p role="status" className="bg-danger px-5 py-2 text-center font-medium text-ivory">{t.down}</p>}
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-2.5">
         <Link to="" className="flex min-h-11 items-center gap-2.5 text-forest"><Mark className="h-6 w-8 shrink-0 text-copper" /><span className="font-display text-xl font-semibold whitespace-nowrap">{t.brand}</span><span className="text-sm whitespace-nowrap text-stone/75">{t.by}</span></Link>
         <div className="flex items-center gap-6">
