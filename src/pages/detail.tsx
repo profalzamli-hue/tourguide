@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { NotFound } from '../app';
 import { Avatar, Demo, ExperienceCard, Skeleton, type Exp } from '../components/cards';
 import { Scene } from '../components/scene';
 import { Facts } from '../components/ui';
-import { useQuery } from '../db';
+import { changed, query, session, useQuery } from '../db';
+import { failure } from '../components/form';
+import { Policy, type Tier } from './trips';
 import { day, duration, list, money, num, people, time, weekday } from '../i18n';
-import { Link, useApp } from '../router';
+import { go, href, Link, useApp } from '../router';
 
 const Wait = () => <div className="mx-auto max-w-6xl px-5 py-12"><Skeleton n={1} /></div>;
 
@@ -38,43 +40,65 @@ export function Experience({ slug }: { slug: string }) {
             <p className="mt-5 text-stone/75">{x.noReviews}</p>
           </section>
         </div>
-        <Booking id={e.id} max={e.max_group} unit={e.price_unit} />
+        <Booking id={e.id} slug={slug} max={e.max_group} unit={e.price_unit} from={e.price_halalas} />
       </div>
     </article>
   );
 }
 
-function Booking({ id, max, unit }: { id: string; max: number; unit: 'person' | 'group' }) {
-  const { t, locale: l } = useApp();
-  const x = t.exp;
-  const [party, setParty] = useState(2);
-  const [slot, setSlot] = useState<number>();
-  const slots = useQuery<{ id: number; starts_at: Date; capacity: number }>('select id, starts_at, capacity from slots where experience_id = $1 and starts_at > now() and capacity >= $2 order by starts_at limit 6', [id, party]);
+function Booking({ id, slug, max, unit, from }: { id: string; slug: string; max: number; unit: 'person' | 'group'; from: number }) {
+  const { t, locale: l, params } = useApp();
+  const x = t.exp, b = t.book;
+  const [party, setParty] = useState(Math.min(Math.max(Number(params.get('party')) || 2, 1), max));
+  const [slot, setSlot] = useState<number | undefined>(Number(params.get('slot')) || undefined);
+  const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  const key = useRef(crypto.randomUUID()); // repeating a tap repeats the request, not the booking
+  const box = useRef<HTMLElement>(null);
+  const [away, setAway] = useState(false);
+  useEffect(() => { const o = new IntersectionObserver(([e]) => setAway(!e.isIntersecting)); o.observe(box.current!); return () => o.disconnect(); }, []);
+  const slots = useQuery<{ id: number; starts_at: Date; n: number }>('select s.id, s.starts_at, y.n from slots s cross join lateral (select seats_left(s.id) n) y where s.experience_id = $1 and s.starts_at > now() and y.n >= $2 order by s.starts_at limit 6', [id, party]);
   const price = useQuery<{ unit_halalas: number; quantity: number; total_halalas: number }>('select * from price_quote($1, $2)', [id, party])?.[0];
+  const policy = useQuery<{ tiers: Tier[]; approved: boolean }>('select tiers, approved_reference is not null approved from cancellation_policies where is_current')?.[0];
+  const chosen = slots?.find((s) => s.id === slot);
+  const pick = (n?: number, s?: number) => { if (n) setParty(n); if (s) setSlot(s); setError(undefined); key.current = crypto.randomUUID(); };
+  const book = async () => {
+    if (!chosen) return setError(b.pickFirst);
+    if (!session.get()) return go(href(l, 'login', { exp: slug, slot: String(chosen.id), party: String(party) }));
+    setBusy(true);
+    try { const [r] = await query<{ id: string }>('select start_booking($1, $2, $3) id', [chosen.id, party, key.current]); changed(); go(href(l, `checkout/${r.id}`)); }
+    catch (e) { const f = failure(e, {}, t.errors); setError(t.errors[f.error!]); changed(); } finally { setBusy(false); }
+  };
   return (
-    <aside className="content-start border-t-4 border-copper bg-[#f3ecdd] p-5 sm:p-6 md:sticky md:top-6 md:self-start" aria-label={x.total}>
-      <div className="flex items-center justify-between gap-4">
-        <span id="party" className="font-medium">{x.party}</span>
-        <span className="flex items-center gap-1" role="group" aria-labelledby="party">
-          <button className="grid size-11 place-items-center rounded-sm border border-stone/40 bg-white text-2xl leading-none disabled:opacity-40" aria-label={x.less} disabled={party <= 1} onClick={() => setParty(party - 1)}>−</button>
-          <output className="w-10 text-center text-lg font-semibold" aria-live="polite">{party}</output>
-          <button className="grid size-11 place-items-center rounded-sm border border-stone/40 bg-white text-2xl leading-none disabled:opacity-40" aria-label={x.plus} disabled={party >= max} onClick={() => setParty(party + 1)}>+</button>
-        </span>
-      </div>
-      <fieldset className="mt-5"><legend className="mb-2 font-medium">{x.pick}</legend>
-        {!slots ? <div className="skeleton h-40" /> : slots.length === 0 ? <p>{x.noDates}</p> : (
-          <div className="grid gap-2">{slots.map((s) => <label key={s.id} className="slot"><input type="radio" name="slot" className="sr-only" checked={slot === s.id} onChange={() => setSlot(s.id)} /><span className="font-medium">{weekday(s.starts_at, l)}{l === 'ar' ? '، ' : ', '}{time(s.starts_at, l)}</span><span className="text-sm opacity-80">{x.seats}: {num(s.capacity)}</span></label>)}</div>
-        )}
-      </fieldset>
-      {price && (
-        <div className="mt-5 border-t border-stone/20 pt-4">
-          {unit === 'person' && <p className="flex justify-between gap-4"><span><bdi>{money(price.unit_halalas, l)}</bdi> × {price.quantity}</span><bdi>{money(price.total_halalas, l)}</bdi></p>}
-          <p className="flex items-baseline justify-between gap-4 text-xl font-semibold"><span>{x.total}</span><bdi>{money(price.total_halalas, l)}</bdi></p>
-          {unit === 'group' && <p className="text-sm">{x.group}</p>}
+    <>
+      <aside ref={box} className="scroll-mt-4 content-start border-t-4 border-copper bg-[#f3ecdd] p-5 sm:p-6 md:self-start" aria-label={b.checkout}>
+        <div className="flex items-center justify-between gap-4">
+          <span id="party" className="font-medium">{x.party}</span>
+          <span className="flex items-center gap-1" role="group" aria-labelledby="party">
+            <button className="step" aria-label={x.less} disabled={party <= 1} onClick={() => pick(party - 1)}>−</button>
+            <output className="w-10 text-center text-lg font-semibold" aria-live="polite">{party}</output>
+            <button className="step" aria-label={x.plus} disabled={party >= max} onClick={() => pick(party + 1)}>+</button>
+          </span>
         </div>
-      )}
-      <div className="mt-5 border-s-4 border-copper ps-4"><p className="font-semibold">{x.closed}</p><p className="text-sm">{x.closedWhy}</p></div>
-    </aside>
+        <fieldset className="mt-5"><legend className="mb-2 font-medium">{x.pick}</legend>
+          {!slots ? <div className="skeleton h-40" /> : slots.length === 0 ? <p>{x.noDates}</p> : (
+            <div className="grid gap-2">{slots.map((s) => <label key={s.id} className="slot"><input type="radio" name="slot" className="sr-only" checked={slot === s.id} onChange={() => pick(undefined, s.id)} /><span className="font-medium">{weekday(s.starts_at, l)}{l === 'ar' ? '، ' : ', '}{time(s.starts_at, l)}</span><span className="text-sm opacity-80">{x.seats}: {num(s.n)}</span></label>)}</div>
+          )}
+        </fieldset>
+        {price && (
+          <div className="mt-5 border-t border-stone/20 pt-4">
+            {unit === 'person' && <p className="flex justify-between gap-4"><span><bdi>{money(price.unit_halalas, l)}</bdi> × {price.quantity}</span><bdi>{money(price.total_halalas, l)}</bdi></p>}
+            <p className="flex items-baseline justify-between gap-4 text-xl font-semibold"><span>{x.total}</span><bdi>{money(price.total_halalas, l)}</bdi></p>
+            {unit === 'group' && <p className="text-sm">{x.group}</p>}
+          </div>
+        )}
+        {error && <p role="alert" className="mt-4 border-s-4 border-danger bg-danger/8 px-4 py-3 text-danger">{error}</p>}
+        <button className="btn mt-5 w-full" disabled={busy} onClick={book}>{session.get() ? b.hold : b.login}</button>
+        <p className="mt-2 text-sm">{b.holdText}</p>
+        {policy && <details className="mt-4"><summary className="link min-h-11 cursor-pointer content-center">{b.policy}</summary><Policy tiers={policy.tiers} approved={policy.approved} /></details>}
+      </aside>
+      {away && <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 flex items-center justify-between gap-4 border-t border-sand bg-ivory px-5 py-2.5 md:hidden"><span><strong className="text-lg">{money(from, l)}</strong> <span className="text-sm">{x[unit]}</span></span><button className="btn" onClick={() => box.current?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>{b.pickFirst}</button></div>}
+    </>
   );
 }
 
@@ -85,7 +109,7 @@ export function Provider({ slug }: { slug: string }) {
     from providers p join destinations d on d.slug = p.base_destination where p.slug = $1 and p.kind = $2`, [slug, parts[0] === 'guides' ? 'guide' : 'company']);
   const p = rows?.[0];
   const offers = useQuery<Exp>(p ? `select e.id, e.slug, e.scene, e.title_${l} title, e.summary_${l} summary, e.category, d.name_${l} place, '' provider, e.duration_min, e.price_halalas, e.price_unit, e.max_group,
-      (select min(starts_at) from slots where experience_id = e.id and starts_at > now()) next_at from experiences e join destinations d on d.slug = e.destination where e.provider_id = $1 and e.status = 'published' order by e.slug` : null, [p?.id]);
+      (select min(starts_at) from slots where experience_id = e.id and starts_at > now() and seats_left(id) > 0) next_at from experiences e join destinations d on d.slug = e.destination where e.provider_id = $1 and e.status = 'published' order by e.slug` : null, [p?.id]);
   if (!rows) return <Wait />;
   if (!p || !p.live) return <NotFound />;
   return (

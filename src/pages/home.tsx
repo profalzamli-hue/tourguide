@@ -22,18 +22,19 @@ export function Home({ me, place }: { me: Me | null | undefined; place?: string 
   const search = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    go(href(locale, 'search', { dest: String(f.get('dest')), date: String(f.get('date')) }));
+    go(href(locale, 'search', { dest: String(f.get('dest')), date: String(f.get('date')), party: String(f.get('party')) }));
   };
   return (
     <>
       <section className="mx-auto max-w-6xl px-5 pt-4 sm:pt-8">
         <h1 className="text-[2.6rem] leading-[1.2] sm:text-7xl">{t.tagline}</h1>
-        <form onSubmit={search} className="mt-5 grid max-w-3xl grid-cols-2 items-end gap-3 sm:grid-cols-[1.4fr_1fr_auto]" role="search">
+        <form onSubmit={search} className="mt-5 grid max-w-3xl grid-cols-2 items-end gap-3 sm:grid-cols-[1.5fr_1fr_.7fr_auto]" role="search">
           <label className="col-span-2 grid gap-1 font-medium sm:col-span-1">{h.search}
             <select name="dest" className="input"><option value="">{h.any}</option>{destinations?.map((d) => <option key={d.slug} value={d.slug}>{d.name}</option>)}</select>
           </label>
           <label className="grid gap-1 font-medium">{h.date}<input type="date" name="date" min={today()} className="input" /></label>
-          <button className="btn">{h.go}</button>
+          <label className="grid gap-1 font-medium">{t.search.party_}<select name="party" className="input" defaultValue="2">{Array.from({ length: 14 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select></label>
+          <button className="btn col-span-2 sm:col-span-1">{h.go}</button>
         </form>
       </section>
 

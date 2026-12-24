@@ -9,6 +9,7 @@ import { Experience, Provider } from './pages/detail';
 import { Account, Apply, Login } from './pages/account';
 import { Admin, ProviderReview, Review } from './pages/admin';
 import { Trust } from './pages/trust';
+import { Checkout, Trip, Trips } from './pages/trips';
 import { Work } from './pages/work';
 import { ContentReview, RenewalReview } from './pages/review';
 
@@ -28,7 +29,7 @@ export function App() {
     if (first.current) { first.current = false; return; }
     scrollTo(0, 0); document.getElementById('main')?.focus({ preventScroll: true });
   }, [path]);
-  const titles: Record<string, string> = { search: t.search.title, login: t.auth.title, account: t.account.title, apply: t.account.applyTitle, admin: t.admin.title, trust: t.trust.title, work: t.work.nav };
+  const titles: Record<string, string> = { search: t.search.title, login: t.auth.title, account: t.account.title, apply: t.account.applyTitle, admin: t.admin.title, trips: t.book.trips, checkout: t.book.checkout, trust: t.trust.title, work: t.work.nav };
   useEffect(() => { document.title = titles[parts[0]] ? `${titles[parts[0]]} | ${t.brand}` : `${t.brand} | ${t.tagline}`; }, [path, locale]);
   return <RouteCtx value={route}><Guard key={path} t={t}><Shell /></Guard></RouteCtx>;
 }
@@ -53,9 +54,11 @@ function Page({ me }: { me: Me | null | undefined }) {
   if ((a === 'guides' || a === 'companies') && b) return <Provider slug={b} />;
   if (a === 'trust') return <Trust />;
   if (a === 'login') return <Login />;
-  if (a === 'account' || a === 'apply' || a === 'admin' || a === 'work') {
+  if (a === 'account' || a === 'apply' || a === 'admin' || a === 'work' || a === 'trips' || a === 'checkout') {
     if (me === undefined) return <Narrow><p role="status">{t.loading}</p></Narrow>;
     if (me === null) return <Login />;
+    if (a === 'trips') return b ? <Trip id={b} /> : <Trips />;
+    if (a === 'checkout') return b ? <Checkout id={b} /> : <NotFound />;
     if (a === 'account') return <Account me={me} />;
     if (a === 'apply') return <Apply me={me} />;
     if (a === 'work') return isProvider(me) ? <Work /> : <NotFound />;
@@ -75,10 +78,10 @@ function Shell() {
   const items: [string, string, string][] = [
     ['', t.nav.explore, 'M2 19 9 6l4 7 2.5-4L22 19Z'],
     ['search', t.nav.search, 'M10.5 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13ZM15.500 15.500 21 21'],
-    isProvider(me) ? ['work', t.work.nav, 'M4 6h16v14H4ZM4 10.5h16M8.500 3.500v4M15.500 3.500v4'] : isStaff(me) ? ['admin', t.nav.admin, 'M4 5h16M4 12h16M4 19h10'] : ['trust', t.nav.trust, 'M12 3 4.500 6v6c0 4.500 3 7.500 7.500 9 4.500-1.500 7.500-4.500 7.500-9V6ZM8.500 12l2.500 2.500 4.500-5'],
+    isProvider(me) ? ['work', t.work.nav, 'M4 6h16v14H4ZM4 10.5h16M8.500 3.500v4M15.500 3.500v4'] : isStaff(me) ? ['admin', t.nav.admin, 'M4 5h16M4 12h16M4 19h10'] : ['trips', t.nav.trips, 'M5 4h14v16l-3.500-2-3.500 2-3.500-2L5 20ZM9 9h6M9 13h6'],
     ['account', t.nav.account, 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-8 8c1-4 4.500-5.500 8-5.500S19 16 20 20'],
   ];
-  const on = (p: string) => (p ? parts[0] === p || (p === 'account' && (parts[0] === 'login' || parts[0] === 'apply')) : !parts[0] || parts[0] === 'destinations');
+  const on = (p: string) => (p ? parts[0] === p || (p === 'trips' && parts[0] === 'checkout') || (p === 'account' && (parts[0] === 'login' || parts[0] === 'apply')) : !parts[0] || parts[0] === 'destinations');
   const switchTo = async () => { if (me) { await query('update profiles set locale = $1 where id = $2', [other, me.id]); changed(); } };
   return (
     <div className="flex min-h-dvh flex-col">
@@ -112,7 +115,7 @@ function Footer() {
     <footer className="bg-stone pb-20 text-ivory md:pb-0">
       <div className="mx-auto grid max-w-6xl items-center gap-6 px-5 py-9 sm:grid-cols-[auto_1fr_auto] sm:gap-10">
         <a href="https://sabrconsult.com" target="_blank" rel="noreferrer" aria-label={t.footer.site}><img src="sabr-logo.svg" alt="Sabr | سبر" width="322" height="145" className="h-auto w-36" /></a>
-        <p className="max-w-md">{t.footer.product}</p>
+        <div className="grid max-w-md gap-1"><p>{t.footer.product}</p><p><Link to="trust" className="inline-grid min-h-11 content-center underline underline-offset-4">{t.footer.trust}</Link></p></div>
         <a href="https://x.com/sabrconsults" target="_blank" rel="noreferrer" aria-label={t.footer.x} className="grid size-12 place-items-center rounded-sm border border-ivory/40 hover:border-ivory">
           <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden><path d="M18.244 2.250h3.308l-7.227 8.260 8.502 11.240H16.170l-5.214-6.817L4.990 21.750H1.680l7.730-8.835L1.254 2.250H8.080l4.713 6.231zm-1.161 17.520h1.833L7.084 4.126H5.117z" /></svg>
         </a>

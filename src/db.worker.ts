@@ -13,7 +13,8 @@ async function open(dataDir?: string) {
     if (done.has(name)) continue;
     await db.transaction(async (tx) => { await tx.exec(files[path]); await tx.query('insert into migrations.applied values ($1)', [name]); });
   }
-  await db.exec('select public.roll_slots()');
+  await db.exec('select public.roll_slots(); select public.expire_holds()');
+  setInterval(() => { db.exec('select public.expire_holds()').catch(() => {}); }, 30_000); // a server would run this as a scheduled job
   return db;
 }
 

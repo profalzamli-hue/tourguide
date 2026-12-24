@@ -6,6 +6,7 @@ import { changed, query, useQuery } from '../db';
 import { day, num, time, today, weekday } from '../i18n';
 import { Link, useApp } from '../router';
 import { Editor } from './editor';
+import { OfficeBookings } from './trips';
 
 export type Office = Record<string, any> & { id: string; slug: string; kind: 'guide' | 'company'; name: string; live: boolean; editor: boolean; owner: boolean; languages: string[] };
 export const ul = 'divide-y divide-sand border-y border-sand';
@@ -18,7 +19,7 @@ export function useAct() {
   };
 }
 export const Block = ({ title, children }: { title: string; children: ReactNode }) => <section><h2 className="mb-4 text-2xl">{title}</h2>{children}</section>;
-const Button = ({ run, children }: { run: () => Promise<unknown>; children: ReactNode }) => { const { t } = useApp(), act = useAct(); return <ActionForm action={act(run)} errors={t.errors} className="grid gap-2"><Submit quiet>{children}</Submit></ActionForm>; };
+export const Button = ({ run, children }: { run: () => Promise<unknown>; children: ReactNode }) => { const { t } = useApp(), act = useAct(); return <ActionForm action={act(run)} errors={t.errors} className="grid gap-2"><Submit quiet>{children}</Submit></ActionForm>; };
 
 export function Work() {
   const { t, locale: l, parts } = useApp();
@@ -28,7 +29,7 @@ export function Work() {
   if (!rows) return <div className="mx-auto max-w-6xl px-5 py-10" role="status">{t.loading}</div>;
   const p = rows[0];
   if (!p) return <NotFound />;
-  const tabs = ['overview', 'calendar', 'experiences', 'profile', ...(p.kind === 'company' ? ['team'] : [])];
+  const tabs = ['overview', 'bookings', 'calendar', 'experiences', 'profile', ...(p.kind === 'company' ? ['team'] : [])];
   if (!tabs.includes(tab)) return <NotFound />;
   return (
     <div className="mx-auto max-w-6xl px-5 py-8 sm:py-10">
@@ -39,6 +40,7 @@ export function Work() {
       </nav>
       {!p.editor && <p className="mb-8 border-s-4 border-copper ps-4">{w.viewOnly}</p>}
       {tab === 'overview' && <Overview p={p} />}
+      {tab === 'bookings' && <OfficeBookings p={p} />}
       {tab === 'calendar' && <Calendar p={p} />}
       {tab === 'experiences' && (parts[2] ? <Editor key={parts[2]} p={p} id={parts[2]} /> : <Experiences p={p} />)}
       {tab === 'profile' && <Profile p={p} />}
@@ -47,12 +49,12 @@ export function Work() {
   );
 }
 
-const slotSql = (l: string) => `select s.id, s.starts_at, to_char(s.starts_at at time zone 'Asia/Riyadh', 'YYYY-MM-DD') d, s.capacity, e.title_${l} title, g.name_${l} lead, p.name_${l} provider, e.provider_id, e.lead_id
+const slotSql = (l: string) => `select s.id, s.starts_at, to_char(s.starts_at at time zone 'Asia/Riyadh', 'YYYY-MM-DD') d, s.capacity, s.capacity - (select coalesce(sum(seats), 0) from bookings b where b.slot_id = s.id and b.status in ('confirmed', 'in_progress', 'completed'))::int free, e.title_${l} title, g.name_${l} lead, p.name_${l} provider, e.provider_id, e.lead_id
   from slots s join experiences e on e.id = s.experience_id join providers p on p.id = e.provider_id left join providers g on g.id = e.lead_id where (e.provider_id = $1 or e.lead_id = $1) and s.starts_at > now()`;
-type Slot = { id: number; starts_at: Date; d: string; capacity: number; title: string; lead: string | null; provider: string; provider_id: string };
+type Slot = { id: number; starts_at: Date; d: string; capacity: number; free: number; title: string; lead: string | null; provider: string; provider_id: string };
 const SlotLine = ({ s, p, date }: { s: Slot; p: Office; date?: boolean }) => {
   const { t, locale: l } = useApp();
-  return <li className="py-2.5"><span className="block font-medium">{s.title}</span><span className="text-sm text-stone/75">{date && <>{weekday(s.starts_at, l)} </>}<bdi>{time(s.starts_at, l)}</bdi> <span className="ms-3">{t.exp.seats}: {num(s.capacity)}</span>{s.provider_id !== p.id ? <span className="ms-3"><bdi>{s.provider}</bdi></span> : s.lead && <span className="ms-3">{t.work.leads} <bdi>{s.lead}</bdi></span>}</span></li>;
+  return <li className="py-2.5"><span className="block font-medium">{s.title}</span><span className="text-sm text-stone/75">{date && <>{weekday(s.starts_at, l)} </>}<bdi>{time(s.starts_at, l)}</bdi> <span className="ms-3">{t.book.booked}: {num(s.capacity - s.free)} {t.book.of} {num(s.capacity)}</span>{s.provider_id !== p.id ? <span className="ms-3"><bdi>{s.provider}</bdi></span> : s.lead && <span className="ms-3">{t.work.leads} <bdi>{s.lead}</bdi></span>}</span></li>;
 };
 
 function Overview({ p }: { p: Office }) {
@@ -127,9 +129,9 @@ function Calendar({ p }: { p: Office }) {
           {Array.from({ length: days }, (_, i) => {
             const d = `${month}-${pad(i + 1)}`, n = slots?.filter((s) => s.d === d).length ?? 0, o = isOff(d);
             return (
-              <button key={d} disabled={d < now} aria-pressed={d === picked} onClick={() => setPicked(d)} aria-label={`${day(d, l)}${n ? `, ${w.slotsCount}: ${n}` : ''}${o ? `, ${w.dayOff}` : ''}`}
+              <button key={d} disabled={d < now} aria-pressed={d === picked} onClick={() => setPicked(d)}
                 className={`grid min-h-14 content-center rounded-sm border leading-tight disabled:opacity-35 aria-pressed:border-forest aria-pressed:bg-forest aria-pressed:text-ivory ${o ? 'border-copper bg-sand' : n ? 'border-mist bg-mist/20' : 'border-sand'}`}>
-                <span className="font-medium">{i + 1}</span><span className="text-xs">{o ? w.dayOff : n || '\u00a0'}</span>
+                <span className="font-medium">{i + 1}</span><span className="sr-only"> {weekday(d, l)}{n && !o ? ` ${w.slotsCount}: ` : ' '}</span><span className="text-xs">{o ? w.dayOff : n || '\u00a0'}</span>
               </button>
             );
           })}

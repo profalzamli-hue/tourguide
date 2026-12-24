@@ -1,6 +1,6 @@
 import type { ChangeEvent } from 'react';
 import { ExperienceCard, ProviderCard, Skeleton, useExperiences, useProviders, type Args } from '../components/cards';
-import { num, today } from '../i18n';
+import { day, num, people, today } from '../i18n';
 import { go, href, Link, useApp } from '../router';
 import { useDestinations } from './home';
 
@@ -26,7 +26,7 @@ export function Search() {
       <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
         <label className={`${label} ${type === 'experiences' ? '' : 'col-span-2 md:col-span-1'}`}>{s.destination}<select {...on('dest')}><option value="">{t.home.any}</option>{places?.map((d) => <option key={d.slug} value={d.slug}>{d.name}</option>)}</select></label>
         {type === 'experiences' && <label className={label}>{t.home.date}<input type="date" min={today()} {...on('date')} /></label>}
-        <details className="group col-span-2" open={['q', 'category', 'lang', 'party', 'sort'].some((k) => get(k)) || undefined}>
+        <details className="group col-span-2" open={['q', 'category', 'lang', 'sort'].some((k) => get(k)) || undefined}>
           <summary className="link min-h-11 cursor-pointer content-center md:mt-7">{s.more}</summary>
           <div className="grid grid-cols-2 gap-3 pt-2">
             <label className={`${label} col-span-2`}>{s.text}<input type="search" {...on('q')} /></label>
@@ -39,6 +39,7 @@ export function Search() {
           </div>
         </details>
       </div>
+      {filtered && <ul className="mt-5 flex flex-wrap gap-2">{([['dest', places?.find((d) => d.slug === get('dest'))?.name], ['date', args.date && day(args.date, locale)], ['party', args.party && people(Number(args.party), locale)], ['lang', t.languages[get('lang')]], ['category', t.categories[get('category')]], ['q', get('q')]] as [string, string | undefined][]).filter(([k, v]) => get(k) && v).map(([k, v]) => <li key={k}><button className="choice" onClick={() => set(k, '')} aria-label={`${s.removeFilter}: ${v}`}><bdi>{v}</bdi><span aria-hidden className="text-xl leading-none">×</span></button></li>)}</ul>}
       {type === 'experiences' ? <Experiences args={args} filtered={filtered} /> : <Providers kind={type === 'guides' ? 'guide' : 'company'} args={args} filtered={filtered} />}
     </div>
   );
@@ -54,8 +55,15 @@ function Count({ n, filtered }: { n: number; filtered: boolean }) {
 }
 type P = { args: Args; filtered: boolean };
 function Experiences({ args, filtered }: P) {
+  const { t } = useApp();
   const rows = useExperiences(args);
-  return rows ? <><Count n={rows.length} filtered={filtered} /><div className="grid-cards">{rows.map((e) => <ExperienceCard key={e.id} e={e} />)}</div></> : <div className="mt-8"><Skeleton /></div>;
+  const empty = rows?.length === 0;
+  // Relax one condition at a time and say which one, instead of quietly showing something else.
+  const otherDates = useExperiences(empty && args.date ? { ...args, date: '' } : { dest: '-' }, 3);
+  const elsewhere = useExperiences(empty && args.dest && otherDates?.length === 0 ? { ...args, date: '', dest: '' } : { dest: '-' }, 3);
+  const alt = otherDates?.length ? otherDates : elsewhere;
+  return rows ? <><Count n={rows.length} filtered={filtered} /><div className="grid-cards">{rows.map((e) => <ExperienceCard key={e.id} e={e} />)}</div>
+    {empty && !!alt?.length && <section className="mt-10"><h2 className="mb-5 text-2xl">{otherDates?.length ? t.search.altDate : t.search.altDest}</h2><div className="grid-cards">{alt.map((e) => <ExperienceCard key={e.id} e={e} />)}</div></section>}</> : <div className="mt-8"><Skeleton /></div>;
 }
 function Providers({ kind, args, filtered }: P & { kind: 'guide' | 'company' }) {
   const rows = useProviders(kind, args);

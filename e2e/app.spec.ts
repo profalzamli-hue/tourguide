@@ -25,7 +25,7 @@ test('T01 Arabic visitor searches by destination and date, opens an experience a
   await page.getByRole('button', { name: 'شخص إضافي' }).click();
   await expect(page.getByText('540 ر.س').first()).toBeVisible();
   await page.locator('.slot').first().click();
-  await expect(page.getByText('الحجز غير متاح حتى الآن')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'سجّل الدخول للحجز' })).toBeVisible();
   await shot(page, '3-experience');
   await page.goBack();
   await expect(page.getByLabel('الوجهة')).toHaveValue('abha');

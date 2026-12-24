@@ -8,10 +8,10 @@ import { isProvider } from '../app';
 import { useDestinations } from './home';
 
 export function Login() {
-  const { t, locale, parts } = useApp();
+  const { t, locale, parts, params } = useApp();
   const a = t.auth;
-  const accounts = useQuery<{ id: string; full_name: string; role: string }>('select * from demo_accounts()');
-  const enter = (id: string) => { session.set(id); if (parts[0] === 'login') go(href(locale, 'account')); };
+  const accounts = useQuery<{ id: string; full_name: string; role: string }>(`select id, name_${locale} full_name, role from demo_accounts()`);
+  const enter = (id: string) => { session.set(id); if (parts[0] === 'login') { const e = params.get('exp'); go(e && /^[\w-]+$/.test(e) ? href(locale, `experiences/${e}`, { slot: params.get('slot') ?? undefined, party: params.get('party') ?? undefined }) : href(locale, 'account')); } };
   const signup = async (_: State, form: FormData): Promise<State> => {
     const v = read(form), name = String(v.name);
     if (name.length < 2 || name.length > 80) return { error: 'check', fields: { name: 'name' }, values: v };
@@ -21,6 +21,7 @@ export function Login() {
     <Narrow>
       <h1 className="text-4xl">{a.title}</h1>
       <p className="mt-2 mb-8">{a.text}</p>
+      {params.get('exp') && <p className="mb-8 border-s-4 border-copper bg-sand/60 px-4 py-3 font-medium">{t.book.loginWhy}</p>}
       <h2 className="mb-2 text-2xl">{a.choose}</h2>
       <ul className="divide-y divide-sand border-y border-sand">
         {accounts?.map((x) => <li key={x.id}><button onClick={() => enter(x.id)} className="w-full px-2 py-3 text-start hover:bg-sand/50"><span className="block font-semibold text-forest"><bdi>{x.full_name}</bdi></span><span className="text-sm text-stone/75">{t.roles[x.role]}: {a.about[x.role]}</span></button></li>)}
