@@ -1,3 +1,4 @@
+import { JobQueue } from './jobs';
 import type { ReactNode } from 'react';
 import { NotFound } from '../app';
 import { ActionForm, Area, Choices, failure, read, Select, Submit, type State } from '../components/form';
@@ -27,6 +28,7 @@ export function Admin({ me }: { me: Me }) {
         <section className="panel p-5 sm:p-7"><h2 className="mb-4 text-2xl">{a.queue}</h2>{queue && (queue.length ? <ul className={ul}>{queue.map((q) => row(q.id, `admin/${q.id}`, q.display_name, t.provider[q.kind as 'guide'] + sep + day(q.created_at, l), <span className="link">{a.review}</span>))}</ul> : <p>{a.empty}</p>)}</section>
         {!decides(me) && <section className="panel p-5 sm:p-7"><h2 className="mb-4 text-2xl">{t.book.attention}</h2>{attention && (attention.length ? <ul className={ul}>{attention.map((b) => <li key={b.id} className="py-2.5"><span className="block font-semibold">{b.title}</span><span className="text-sm"><bdi>{b.reference}</bdi>{sep}<span className="text-danger">{b.why === 'licence' ? t.book.attentionLicence : b.why === 'money' ? t.book.attentionMoney : t.trip.attentionNotStarted}</span></span></li>)}</ul> : <p>{t.book.noAttention}</p>)}</section>}
         {!decides(me) && <section className="panel p-5 sm:p-7"><h2 className="mb-4 text-2xl">{a.content}</h2>{content && (content.length ? <ul className={ul}>{content.map((c) => row(c.id, `admin/content/${c.id}`, c.title, `${c.name}${sep}${a.version} ${c.version}`, <span className="link">{a.review}</span>))}</ul> : <p>{a.noContent}</p>)}</section>}
+        <JobQueue canDecide={!decides(me)} />
         <section className="panel p-5 sm:p-7"><h2 className="mb-4 text-2xl">{a.renewals}</h2>{renewals && (renewals.length ? <ul className={ul}>{renewals.map((r) => row(r.id, `admin/renewals/${r.id}`, r.name, `${t.work.newDate}: ${day(r.new_date, l)}`, <span className="link">{a.review}</span>))}</ul> : <p>{a.noRenewals}</p>)}</section>
         <section className="panel p-5 sm:p-7"><h2 className="mb-4 text-2xl">{a.providers}</h2><ul className={ul}>{providers?.map((p) => row(p.id, `admin/providers/${p.id}`, p.name, `${t.provider[p.kind as 'guide']}${sep}${t.provider.expires} ${day(p.expires, l)}`, <span className={p.state === 'verified' ? 'text-forest' : 'font-medium text-danger'}>{a.licence[p.state]}</span>))}</ul></section>
       </div>

@@ -1,0 +1,25 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+const shot = (page: Page, name: string) => (process.env.SHOTS ? page.screenshot({ path: `${process.env.SHOTS}/${name}.png`, fullPage: true }) : null);
+const enter = async (page: Page, who: RegExp) => { await page.goto('./#/ar/login'); await page.getByRole('button', { name: who }).click(); await expect(page).toHaveURL(/#\/ar\/account/); };
+const leave = async (page: Page) => { await page.goto('./#/ar/account'); await page.getByRole('button', { name: 'خروج' }).click(); await expect(page).toHaveURL(/#\/ar$/); };
+const clean = async (page: Page) => { const size = page.viewportSize()!; await page.setViewportSize({ width: size.width, height: 3600 }); await page.waitForTimeout(300); expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations.map((v) => `${page.url()} ${v.id} ${v.nodes.map((n) => n.html.slice(0, 160))}`)).toEqual([]); expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true); await page.setViewportSize(size); };
+
+test('a dinner with a photographer and a gift: priced, paid, delivered, and told to the traveller', async ({ page }) => {
+  await enter(page, /نورة/); await page.goto('./#/ar/aseer'); await page.getByRole('link', { name: 'احجز عشاءك' }).click(); await expect(page.getByRole('heading', { level: 1, name: 'عشاء عسيري' })).toBeVisible();
+  await page.locator('.slot').first().click(); await page.getByRole('checkbox', { name: /مصوّر مرافق/ }).check(); await page.getByRole('checkbox', { name: /هدية تنتظرك/ }).check(); await expect(page.locator('aside')).toContainText('880 ر.س'); await clean(page); await shot(page, 'x-dinner');
+  await page.getByRole('button', { name: 'احجز المقاعد' }).click(); await expect(page.getByText('اكتب اسم الفندق لتصل الهدية')).toBeVisible(); await page.getByLabel('اسم الفندق').fill('فندق تجريبي'); await page.getByRole('button', { name: 'احجز المقاعد' }).click();
+  await expect(page.getByRole('heading', { name: 'إتمام الحجز' })).toBeVisible(); await expect(page.getByText('880 ر.س').first()).toBeVisible(); await expect(page.getByText('هدية تنتظرك في فندقك')).toBeVisible();
+  await page.getByRole('checkbox').check(); await page.getByRole('button', { name: 'ادفع تجريبيًا' }).click(); await expect(page.getByRole('heading', { name: 'رحلتك مؤكدة' })).toBeVisible(); await leave(page);
+  await enter(page, /مالك شركة الضباب/); await page.getByRole('link', { name: /الإشعارات/ }).click(); await page.getByRole('link', { name: /وصلك حجز جديد/ }).first().click(); await expect(page.getByText('فندق تجريبي')).toBeVisible(); await clean(page); await page.getByRole('button', { name: 'أوصلتُ الهدية' }).click(); await expect(page.getByText('وصلت الهدية إلى الفندق')).toBeVisible();
+  await page.goto('./#/ar/work/profile'); await page.locator('#price_gift').fill('5'); await page.getByRole('button', { name: 'احفظ الخدمة' }).nth(1).click(); await expect(page.getByText('اكتب سعرًا من 10')).toBeVisible(); await page.locator('#price_gift').fill('175'); await page.getByRole('button', { name: 'احفظ الخدمة' }).nth(1).click(); await expect(page.getByText('حُفظت الخدمة')).toBeVisible(); await leave(page);
+  await enter(page, /نورة/); await page.getByRole('link', { name: /الإشعارات/ }).click(); await expect(page.getByText('هديتك في فندقك')).toBeVisible();
+});
+test('jobs: the advertisements, an application, and the admin’s answer', async ({ page }) => {
+  for (const l of ['ar', 'en']) { await page.goto(`./#/${l}/jobs`); await expect(page.locator('article')).toHaveCount(2); await expect(page.locator('.btn-lime')).toHaveCount(2); await clean(page); await shot(page, `x-jobs-${l}`); }
+  await enter(page, /نورة/); await page.goto('./#/ar/jobs'); await page.getByRole('link', { name: 'قدّم طلبك' }).click(); await page.locator('#about').fill('قصير'); await page.getByRole('button', { name: 'أرسل الطلب' }).click(); await expect(page.getByText('اكتب 20 حرفًا على الأقل')).toBeVisible();
+  await page.locator('#about').fill('عملت ثلاث سنوات في خدمة الزوار في أبها.'); await clean(page); await page.getByRole('button', { name: 'أرسل الطلب' }).click(); await expect(page.getByText('وصل طلبك، وهو قيد المراجعة')).toBeVisible(); await leave(page);
+  await enter(page, /مدير المنصة/); await page.goto('./#/ar/admin'); await expect(page.getByText('عملت ثلاث سنوات')).toBeVisible(); await page.getByText('اكتب الرد').click(); await page.getByLabel('رشّح').check(); await page.getByLabel('الرد', { exact: true }).fill('سنراسلك هنا لموعد المقابلة'); await clean(page); await page.getByRole('button', { name: 'سجّل القرار' }).click(); await expect(page.getByText('لا طلبات جديدة')).toBeVisible();
+  await page.getByRole('button', { name: 'أغلق التقديم' }).nth(1).click(); await expect(page.getByText('التقديم مغلق')).toBeVisible(); await leave(page);
+  await page.goto('./#/ar/jobs'); await expect(page.getByText('التقديم مغلق الآن')).toBeVisible(); await enter(page, /نورة/); await page.goto('./#/ar/jobs/support'); await expect(page.getByText('سنراسلك هنا لموعد المقابلة')).toBeVisible();
+});

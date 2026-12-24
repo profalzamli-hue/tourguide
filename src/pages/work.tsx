@@ -98,6 +98,15 @@ function Overview({ p }: { p: Office }) {
   );
 }
 
+function OfficeExtras({ p }: { p: Office }) {
+  const { t } = useApp(), x = t.extras, act = useAct();
+  const rows = useRead<{ kind: string; price_halalas: number; is_on: boolean }>('office_extras', { p_provider: p.id });
+  if (!rows) return null;
+  return <Block title={x.office}><p className="mb-5">{x.officeText}</p><div className="grid gap-8">{(['photographer', 'gift'] as const).map((k) => { const r = rows.find((e) => e.kind === k), f = `price_${k}`; return (
+    <ActionForm key={k} action={act(async (v) => { const n = /^\d{2,5}$/.test(v[f]) ? Number(v[f]) : 0; if (n < 10 || n > 10000) return { fields: { [f]: 'extra_price' } }; await run('save_extra', { provider: p.id, kind: k, price_halalas: n * 100, is_on: v.on === 'yes' }); return null; }, true)} errors={t.errors} saved={x.saved}>
+      <Field name={f} label={`${x[k].name}: ${x.price}`} inputMode="numeric" ltr initial={r ? String(r.price_halalas / 100) : ''} /><label className="flex items-center gap-3"><input type="checkbox" name="on" value="yes" defaultChecked={!!r?.is_on} key={String(r?.is_on)} className="size-5 accent-forest" />{x.offer}</label><Submit quiet>{x.save}</Submit></ActionForm>); })}</div></Block>;
+}
+
 const pad = (n: number) => String(n).padStart(2, '0');
 function Calendar({ p }: { p: Office }) {
   const { t, locale: l } = useApp();
@@ -199,6 +208,7 @@ function Profile({ p }: { p: Office }) {
       <ActionForm action={act(async (f) => (/^\d{1,3}$/.test(f.buffer) && Number(f.buffer) <= 240 ? run('set_buffer', { provider: p.id, minutes: Number(f.buffer) }).then(() => null) : { fields: { buffer: 'number' } }), true)} errors={t.errors} saved={w.bufferSaved}>
         <Field name="buffer" label={w.buffer} hint={w.bufferHint} type="number" min="0" inputMode="numeric" initial={String(p.buffer_min)} /><Submit quiet>{w.bufferSave}</Submit>
       </ActionForm>
+      <OfficeExtras p={p} />
     </div>
   );
 }

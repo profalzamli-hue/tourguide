@@ -5,6 +5,7 @@ import { Facts, Narrow } from '../components/ui';
 import { run, useRead } from '../db';
 import { day, money, num, people, time, weekday } from '../i18n';
 import { go, href, Link, useApp } from '../router';
+import { TripExtras } from '../components/extras';
 import { BeforeTrip, Messages } from './trip';
 import { Button, ul, useAct, type Office } from './work';
 
@@ -44,6 +45,7 @@ export function Checkout({ id }: { id: string }) {
       <p className="mt-4 flex items-baseline justify-between gap-4 note note-warm"><span>{b.left}</span><bdi className="text-2xl font-semibold tabular-nums" role="timer">{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</bdi></p>
       <h2 className="mt-8 mb-3 text-2xl">{e[`title_${l}`]}</h2>
       <Facts rows={[[b.when, `${weekday(k.starts_at, l)} ${time(k.starts_at, l)}`], [b.party, people(k.party, l)], [b.seller, k.snapshot.seller[`name_${l}`]], ...(k.snapshot.lead ? [[b.lead, k.snapshot.lead[`name_${l}`]] as [string, string]] : []), [b.total, money(k.total_halalas, l)]]} />
+      <TripExtras id={id} />
       <h2 className="mt-8 mb-1 text-xl">{b.policy}</h2><Policy {...k.snapshot.policy} />
       {failed?.at(-1)?.status === 'failed' && <p role="alert" className="mt-6 note note-bad text-danger">{b.failed}</p>}
       <section className="mt-8 border-t border-stone/12 pt-6"><h2 className="text-2xl">{b.payTitle}</h2><p className="mt-1 mb-4">{b.payText}</p>
@@ -97,6 +99,7 @@ export function Trip({ id }: { id: string }) {
       <p className={`mt-4 note ${k.status === 'confirmed' ? '' : 'note-warm'}`}><span className="font-semibold">{b.status[k.status]}</span>{k.cancelled_by && <span className="block">{b.by[k.cancelled_by]}{k.cancel_reason !== '-' && <>. {t.account.reason}: <bdi>{k.cancel_reason}</bdi></>}</span>}</p>
       {k.status === 'confirmed' && <BeforeTrip id={id} code={k.start_code} canMove={k.can_move} changes={k.changes} />}
       {k.status === 'in_progress' && <p className="mt-4">{t.trip.running}</p>}
+      <TripExtras id={id} />
       <Messages id={id} open={k.can_message} />
       <h2 className="mt-9 text-2xl">{b.passport}</h2><p className="mt-1 mb-4 text-stone/80">{b.passportText}</p>
       <Facts rows={[[t.work.experience, e[`title_${l}`]], [b.when, `${weekday(k.starts_at, l)} ${time(k.starts_at, l)}`], [b.party, people(k.party, l)], [x.meeting, e[`meeting_${l}`]], [b.seller, s.seller[`name_${l}`]], [b.licence, s.seller.license_number], [b.checked, day(new Date(s.seller.checked_at), l)],

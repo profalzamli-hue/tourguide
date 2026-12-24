@@ -36,14 +36,14 @@ describe.each(engines)('%s', (_, open) => {
   });
   test('T03 expired, suspended and draft offers never reach visitors', async () => {
     const seen = await slugs(null);
-    expect(seen).toHaveLength(10);
+    expect(seen).toHaveLength(11);
     expect(seen).not.toContain('expired-walk'); expect(seen).not.toContain('village-draft');
     expect((await db.as(null, 'select slug from providers')).map((r) => r.slug).sort()).toEqual(['al-dabab', 'al-hajar', 'faris', 'reem', 'salem']);
     expect(await db.as(null, "select 1 from experiences where slug in ('expired-walk', 'village-draft')")).toEqual([]);
-    expect((await db.as(null, 'select count(distinct experience_id)::int n from slots'))[0].n).toBe(10);
+    expect((await db.as(null, 'select count(distinct experience_id)::int n from slots'))[0].n).toBe(11);
   });
   test('T01 search filters by destination, category, language, group, text and date', async () => {
-    expect(await slugs(null, "null,'abha',null,null,null,null,'soon'")).toEqual(['asiri-table', 'old-abha-morning']);
+    expect(await slugs(null, "null,'abha',null,null,null,null,'soon'")).toEqual(['asiri-dinner', 'asiri-table', 'old-abha-morning']);
     expect(await slugs(null, "null,null,'craft',null,null,null,'soon'")).toEqual(['qatt-workshop']);
     expect(await slugs(null, "null,null,null,'fr',null,null,'soon'")).toEqual(['qatt-workshop', 'stone-houses']);
     expect(await slugs(null, "null,null,null,null,null,13,'soon'")).toEqual(['two-summits']);

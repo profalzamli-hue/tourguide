@@ -81,7 +81,7 @@ export function Home({ me, place }: { me: Me | null | undefined; place?: string 
       </section>
 
       {me !== undefined && (!me || me.roles.every((r) => r === 'tourist')) && (
-        <section className="panel-sky flex flex-wrap items-center justify-between gap-6 p-6 sm:p-10"><div><h2 className="text-2xl">{h.joinTitle}</h2><p className="mt-1">{h.joinText}</p></div><Link to="account" className="btn">{h.joinCta}</Link></section>
+        <section className="panel-sky flex flex-wrap items-center justify-between gap-6 p-6 sm:p-10"><div><h2 className="text-2xl">{h.joinTitle}</h2><p className="mt-1">{h.joinText}</p></div><Link to="jobs" className="btn">{h.joinCta}</Link></section>
       )}
     </div>
   );

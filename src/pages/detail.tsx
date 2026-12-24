@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { NotFound } from '../app';
 import { Avatar, Demo, ExperienceCard, Skeleton, type Exp } from '../components/cards';
+import { ExtraIcon, type Extra } from '../components/extras';
 import { Photo, PhotoCredit, photoOf } from '../components/photo';
 import { Scene } from '../components/scene';
 import { isTrail, TrailBar } from '../components/trail';
@@ -64,13 +65,18 @@ function Booking({ id, slug, max, unit, from }: { id: string; slug: string; max:
   const slots = useRead<{ id: number; starts_at: Date; n: number }>('open_times', { p_experience: id, p_party: party });
   const price = useRead<{ unit_halalas: number; quantity: number; total_halalas: number }>('price_quote', { experience: id, party })?.[0];
   const policy = useRead<{ tiers: Tier[]; approved: boolean }>('current_policy')?.[0];
+  const extras = useRead<Extra>('extra_list', { p_experience: id });
+  const [kinds, setKinds] = useState<string[]>([]);
+  const [hotel, setHotel] = useState('');
+  const added = extras?.filter((e) => kinds.includes(e.kind)).reduce((n, e) => n + e.price_halalas, 0) ?? 0;
   const chosen = slots?.find((s) => s.id === slot);
   const pick = (n?: number, s?: number) => { if (n) setParty(n); if (s) setSlot(s); setError(undefined); key.current = crypto.randomUUID(); };
   const book = async () => {
     if (!chosen) return setError(b.pickFirst);
     if (!session.get()) return go(href(l, 'login', { exp: slug, slot: String(chosen.id), party: String(party) }));
+    if (kinds.includes('gift') && (hotel.trim().length < 2 || hotel.trim().length > 80)) return setError(t.errors.hotel_required);
     setBusy(true);
-    try { const booking = await run<string>('start_booking', { slot: chosen.id, people: party, key: key.current }); changed(); go(href(l, `checkout/${booking}`)); }
+    try { const booking = await run<string>('book_with_extras', { slot: chosen.id, people: party, key: key.current, kinds, hotel: kinds.includes('gift') ? hotel : null }); changed(); go(href(l, `checkout/${booking}`)); }
     catch (e) { const f = failure(e, {}, t.errors); setError(t.errors[f.error!]); changed(); } finally { setBusy(false); }
   };
   return (
@@ -89,10 +95,14 @@ function Booking({ id, slug, max, unit, from }: { id: string; slug: string; max:
             <div className="grid gap-2">{slots.map((s) => <label key={s.id} className="slot"><input type="radio" name="slot" className="sr-only" checked={slot === s.id} onChange={() => pick(undefined, s.id)} /><span className="font-medium">{weekday(s.starts_at, l)}{l === 'ar' ? '، ' : ', '}{time(s.starts_at, l)}</span><span className="text-sm opacity-80">{x.seats}: {num(s.n)}</span></label>)}</div>
           )}
         </fieldset>
+        {!!extras?.length && <fieldset className="mt-5"><legend className="mb-2 font-medium">{t.extras.add}</legend><div className="grid gap-2">{extras.map((e) => <div key={e.kind}>
+          <label className="flex cursor-pointer items-start gap-3 rounded-[1.1rem] border border-[#b9bea9] bg-white p-3 has-checked:border-forest has-checked:bg-[#edf1c4]"><input type="checkbox" className="mt-2.5 size-5 shrink-0 accent-forest" checked={kinds.includes(e.kind)} onChange={(v) => { setKinds(v.target.checked ? [...kinds, e.kind] : kinds.filter((k) => k !== e.kind)); pick(); }} /><ExtraIcon kind={e.kind} /><span className="min-w-0 flex-1"><span className="flex flex-wrap justify-between gap-x-3 font-medium"><span>{t.extras[e.kind].name}</span><bdi>{money(e.price_halalas, l)}</bdi></span><span className="block text-sm">{t.extras[e.kind].text}</span></span></label>
+          {e.kind === 'gift' && kinds.includes('gift') && <label className="mt-2 grid gap-1 font-medium">{t.extras.hotel}<input className="input" value={hotel} maxLength={80} autoComplete="off" onChange={(v) => { setHotel(v.target.value); pick(); }} /><span className="text-sm font-normal text-stone/80">{t.extras.hotelHint}</span></label>}</div>)}</div></fieldset>}
         {price && (
           <div className="mt-5 border-t border-stone/20 pt-4">
             {unit === 'person' && <p className="flex justify-between gap-4"><span><bdi>{money(price.unit_halalas, l)}</bdi> × {price.quantity}</span><bdi>{money(price.total_halalas, l)}</bdi></p>}
-            <p className="flex items-baseline justify-between gap-4 text-xl font-semibold"><span>{x.total}</span><bdi>{money(price.total_halalas, l)}</bdi></p>
+            {!!added && <p className="flex justify-between gap-4"><span>{t.extras.title}</span><bdi>{money(added, l)}</bdi></p>}
+            <p className="flex items-baseline justify-between gap-4 text-xl font-semibold"><span>{x.total}</span><bdi>{money(price.total_halalas + added, l)}</bdi></p>
             {unit === 'group' && <p className="text-sm">{x.group}</p>}
           </div>
         )}

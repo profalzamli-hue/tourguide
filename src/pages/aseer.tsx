@@ -1,4 +1,5 @@
 import { ExperienceCard, Skeleton, useExperiences } from '../components/cards';
+import { AdText, focus, FocusAd } from '../components/focus';
 import { Photo, PhotoCredit, photos } from '../components/photo';
 import { Scene } from '../components/scene';
 import { Narrow } from '../components/ui';
@@ -33,10 +34,16 @@ export function Aseer() {
         <p className="mt-3 px-2 text-sm">{a.levelsNote}</p>
       </section>
 
+      <section className="pt-8 sm:pt-12"><h2 className="mb-5 px-2 text-3xl font-light sm:text-4xl">{a.more}</h2><div className="grid gap-3 sm:gap-4 md:grid-cols-3">
+        <FocusAd of={focus.photographer}><AdText {...a.photoAd}><Link to="search" className="btn btn-lime justify-self-start">{a.withTrip}</Link></AdText></FocusAd>
+        <FocusAd of={focus.gift}><AdText {...a.giftAd}><Link to="search" className="btn btn-lime justify-self-start">{a.withTrip}</Link></AdText></FocusAd>
+        <FocusAd of={focus.dinner}><AdText {...a.dinnerAd}><Link to="experiences/asiri-dinner" className="btn btn-lime justify-self-start">{a.dinnerCta}</Link></AdText></FocusAd>
+      </div></section>
+
       <section className="panel-dark mt-6 grid gap-8 p-6 sm:p-12 md:grid-cols-[1fr_1.4fr]"><h2 className="text-3xl font-light sm:text-5xl">{a.how}</h2>
         <ol className="grid gap-6">{a.steps.map(([h, text], i) => <li key={h} className="grid grid-cols-[3rem_1fr]"><span aria-hidden className="grid size-9 place-items-center rounded-full bg-lime font-display text-lg leading-none text-stone">{num(i + 1)}</span><div><h3 className="text-xl">{h}</h3><p>{text}</p></div></li>)}</ol>
       </section>
-      <PhotoCredit name="ridge" className="px-2" />
+      <PhotoCredit name="ridge" className="px-2" /><PhotoCredit name="slopes" className="px-2" />
       <p className="px-2 text-sm"><Link to="credits" className="link">{a.credits}</Link>{l === 'ar' ? '. ' : '. '}{a.demo}</p>
     </div>
   );
