@@ -5,6 +5,7 @@ import data from '../photos.json';
  *  `place` is true only when the photo was taken in Asir. `head` and `note` belong to the pictures shown in the studio. */
 export type PhotoGroup = 'mountains' | 'villages' | 'homes';
 type Both = { ar: string; en: string };
+/** A picture with no page is an illustration, and says so wherever it is shown. */
 export type PhotoInfo = Both & { w: number; h: number; place: boolean; author: string; author_en?: string; page: string; licence: string; licence_url: string; focus: string; group?: PhotoGroup; trip?: string; head?: Both; note?: Both };
 export const photos = data as unknown as Record<string, PhotoInfo>;
 /** Which photograph stands for a trip or a service. The picture follows the activity. */

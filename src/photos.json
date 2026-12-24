@@ -815,5 +815,93 @@
   "h": 696,
   "location": "Aseer",
   "focus": "50% 50%"
+ },
+ "path": {
+  "place": false,
+  "author": "",
+  "page": "",
+  "licence": "",
+  "licence_url": "",
+  "focus": "50% 50%",
+  "group": "mountains",
+  "trip": "nature",
+  "ar": "درب بين أشجار العرعر",
+  "en": "A path among junipers",
+  "head": {
+   "ar": "الدرب يبدأ بخطوة تعرفها",
+   "en": "Know the path before you walk it"
+  },
+  "note": {
+   "ar": "قبل أن تحجز ترى مسافة الدرب وصعوده ومستواه، وتعرف متى تُلغى الرحلة بسبب الطقس.",
+   "en": "Before you book you see the distance, the climb and the level, and when weather would cancel the trip."
+  },
+  "w": 766,
+  "h": 510
+ },
+ "coffee": {
+  "place": false,
+  "author": "",
+  "page": "",
+  "licence": "",
+  "licence_url": "",
+  "focus": "50% 50%",
+  "group": "homes",
+  "trip": "food",
+  "ar": "قهوة سعودية وتمر",
+  "en": "Saudi coffee and dates",
+  "head": {
+   "ar": "القهوة أول الضيافة",
+   "en": "Coffee comes first"
+  },
+  "note": {
+   "ar": "تُصبّ القهوة السعودية من الدلّة في فنجان صغير، ومعها التمر. واسأل مضيفك عن حكاية المكان.",
+   "en": "Saudi coffee is poured from the dallah into a small cup, with dates beside it. Ask your host for the story of the place."
+  },
+  "w": 766,
+  "h": 510
+ },
+ "sunrise": {
+  "place": false,
+  "author": "",
+  "page": "",
+  "licence": "",
+  "licence_url": "",
+  "focus": "50% 50%",
+  "group": "mountains",
+  "trip": "photo",
+  "ar": "عرعرة عند الشروق",
+  "en": "A juniper at sunrise",
+  "head": {
+   "ar": "من يسبق الشمس يرَ أكثر",
+   "en": "Those who beat the sun see more"
+  },
+  "note": {
+   "ar": "اسأل مرشدك عن وقت الشروق ومدة الطريق إلى المطل، ثم اضبط منبّهك.",
+   "en": "Ask your guide when the sun rises and how long the drive to the view takes, then set your alarm."
+  },
+  "w": 766,
+  "h": 510
+ },
+ "houses": {
+  "place": false,
+  "author": "",
+  "page": "",
+  "licence": "",
+  "licence_url": "",
+  "focus": "50% 50%",
+  "group": "villages",
+  "trip": "heritage",
+  "ar": "بيت حجري وورد على جداره",
+  "en": "A stone house with flowers on its wall",
+  "head": {
+   "ar": "لكل نافذة حكاية",
+   "en": "Every window has a story"
+  },
+  "note": {
+   "ar": "اطلب من راوي القرية حكاية بيت واحد، ولا تكتفِ بصورة الواجهة.",
+   "en": "Ask the village storyteller for the story of a single house, not just a picture of its front."
+  },
+  "w": 766,
+  "h": 510
  }
 }

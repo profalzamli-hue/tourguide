@@ -202,7 +202,7 @@ const en: Dict = {
     prev: 'Previous photo', next: 'Next photo', pause: 'Pause the show', resume: 'Play the show', close: 'Close', makeOf: 'Make a card', trips: 'Trips of this kind', stage: 'Photos of Asir and their stories', full: 'Full screen', of: 'of', made: 'Illustration made with AI', madeShort: 'Illustration',
     card: 'Your card from Asir', cardText: 'Choose a photo, write your words, then save it or send it to someone you love.', words: 'Your words', sample: 'See you in Asir', pick: 'Photo', own: 'Use a photo from your device', ownText: 'Your photo stays on your device. It is not uploaded.', ownBad: 'This photo could not be opened. Try a JPG or PNG.', ownPhoto: 'a photo from your device',
     preview: 'Card preview', save: 'Save the card', saved: 'Your card is ready', by: 'Photo: Richard Mortel, CC BY 2.0',
-    photographer: 'And your own photo in Asir?', photographerText: 'Add a photographer to your trip when you book, if your guide offers the service.', rights: 'The photographs are licensed on condition that the photographer is named, so the name appears on the card.', facts: 'Where the stories come from',
+    photographer: 'And your own photo in Asir?', photographerText: 'Add a photographer to your trip when you book, if your guide offers the service.', rights: 'The photographs are licensed on condition that the photographer is named, so the name appears on the card. Four pictures are AI illustrations and say so.', facts: 'Where the stories come from',
   },
   aseer: {
     more: 'What makes it a memory', withTrip: 'Add it to a trip', dinnerCta: 'Book your dinner',

@@ -18,6 +18,7 @@ test('the magazine opens in both languages, its contents jump, and its links lea
 test('every photograph in the site has a name, a page and a licence', () => {
   const files = readdirSync('public/photos').filter((f) => f.endsWith('.webp')).map((f) => f.slice(0, -5)).sort();
   expect(Object.keys(photos).sort()).toEqual(files);
-  for (const [n, p] of Object.entries(photos)) for (const k of ['author', 'page', 'licence', 'licence_url', 'ar', 'en'] as const) expect(p[k], `${n} ${k}`).toBeTruthy();
+  const made = Object.entries(photos).filter(([, p]) => !p.page).map(([n]) => n); expect(made.sort()).toEqual(['coffee', 'houses', 'path', 'sunrise']); // the owner’s own illustrations, labelled as such
+  for (const [n, p] of Object.entries(photos)) if (!made.includes(n)) for (const k of ['author', 'page', 'licence', 'licence_url', 'ar', 'en'] as const) expect(p[k], `${n} ${k}`).toBeTruthy();
   expect(readFileSync('src/guide-text.ts', 'utf8')).not.toMatch(/—/);
 });
