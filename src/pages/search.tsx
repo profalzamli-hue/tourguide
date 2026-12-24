@@ -1,0 +1,63 @@
+import type { ChangeEvent } from 'react';
+import { ExperienceCard, ProviderCard, Skeleton, useExperiences, useProviders, type Args } from '../components/cards';
+import { num, today } from '../i18n';
+import { go, href, Link, useApp } from '../router';
+import { useDestinations } from './home';
+
+const types = ['experiences', 'guides', 'companies'] as const;
+export function Search() {
+  const { t, locale, params } = useApp();
+  const s = t.search;
+  const type = types.find((x) => x === params.get('type')) ?? 'experiences';
+  // The address holds every choice, so results can be shared and the back button restores them.
+  const get = (k: string) => params.get(k) ?? '';
+  const args: Args = { text: get('q'), dest: get('dest'), category: get('category'), lang: get('lang'), date: /^\d{4}-\d\d-\d\d$/.test(get('date')) ? get('date') : '', party: /^[1-9]\d?$/.test(get('party')) ? get('party') : '', sort: get('sort') };
+  const set = (k: string, v: string) => { const p = new URLSearchParams(params); if (v) p.set(k, v); else p.delete(k); go(href(locale, 'search', p), true); };
+  const on = (k: string) => ({ name: k, value: get(k), className: 'input', onChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => set(k, e.target.value) });
+  const places = useDestinations();
+  const filtered = ['q', 'dest', 'category', 'lang', 'date', 'party'].some((k) => get(k));
+  const label = 'grid gap-1 font-medium';
+  return (
+    <div className="mx-auto max-w-6xl px-5 py-8 sm:py-12">
+      <h1 className="text-4xl">{s.title}</h1>
+      <nav aria-label={s.typeLabel} className="mt-5 flex gap-6 border-b border-sand">
+        {types.map((x) => <Link key={x} to="search" params={{ ...Object.fromEntries(params), type: x }} aria-current={x === type ? 'page' : undefined} className="-mb-px grid min-h-11 content-center border-b-3 border-transparent aria-[current]:border-copper aria-[current]:font-semibold">{s.types[x]}</Link>)}
+      </nav>
+      <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <label className={`${label} ${type === 'experiences' ? '' : 'col-span-2 md:col-span-1'}`}>{s.destination}<select {...on('dest')}><option value="">{t.home.any}</option>{places?.map((d) => <option key={d.slug} value={d.slug}>{d.name}</option>)}</select></label>
+        {type === 'experiences' && <label className={label}>{t.home.date}<input type="date" min={today()} {...on('date')} /></label>}
+        <details className="group col-span-2" open={['q', 'category', 'lang', 'party', 'sort'].some((k) => get(k)) || undefined}>
+          <summary className="link min-h-11 cursor-pointer content-center md:mt-7">{s.more}</summary>
+          <div className="grid grid-cols-2 gap-3 pt-2">
+            <label className={`${label} col-span-2`}>{s.text}<input type="search" {...on('q')} /></label>
+            <label className={label}>{s.language}<select {...on('lang')}><option value="">{s.anyLanguage}</option>{Object.entries(t.languages).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+            {type === 'experiences' && <>
+              <label className={label}>{s.category}<select {...on('category')}><option value="">{s.anyCategory}</option>{Object.entries(t.categories).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+              <label className={label}>{s.party}<input type="number" inputMode="numeric" min={1} max={50} {...on('party')} /></label>
+              <label className={label}>{s.sort}<select {...on('sort')}><option value="">{s.sorts.soon}</option><option value="price">{s.sorts.price}</option></select></label>
+            </>}
+          </div>
+        </details>
+      </div>
+      {type === 'experiences' ? <Experiences args={args} filtered={filtered} /> : <Providers kind={type === 'guides' ? 'guide' : 'company'} args={args} filtered={filtered} />}
+    </div>
+  );
+}
+function Count({ n, filtered }: { n: number; filtered: boolean }) {
+  const { t, params } = useApp();
+  return (
+    <>
+      <p role="status" className="mt-8 mb-5 flex flex-wrap items-center gap-x-6">{t.search.count}: {num(n)}{filtered && <Link to="search" params={{ type: params.get('type') ?? undefined }} className="link grid min-h-11 content-center">{t.search.clear}</Link>}</p>
+      {n === 0 && <div className="border-s-4 border-copper ps-5"><p className="text-xl font-medium">{t.search.none}</p><p>{t.search.noneHint}</p></div>}
+    </>
+  );
+}
+type P = { args: Args; filtered: boolean };
+function Experiences({ args, filtered }: P) {
+  const rows = useExperiences(args);
+  return rows ? <><Count n={rows.length} filtered={filtered} /><div className="grid-cards">{rows.map((e) => <ExperienceCard key={e.id} e={e} />)}</div></> : <div className="mt-8"><Skeleton /></div>;
+}
+function Providers({ kind, args, filtered }: P & { kind: 'guide' | 'company' }) {
+  const rows = useProviders(kind, args);
+  return rows ? <><Count n={rows.length} filtered={filtered} /><div className="grid md:grid-cols-2 md:gap-x-16">{rows.map((p) => <ProviderCard key={p.id} p={p} />)}</div></> : <div className="mt-8"><Skeleton tall={false} /></div>;
+}

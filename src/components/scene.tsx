@@ -1,0 +1,43 @@
+/** Original drawings of the region's landscape and architecture. They stand in until licensed photographs are available. */
+const c = { sky: '#e9dec8', pale: '#f4ecdc', mist: '#73947a', forest: '#17493d', deep: '#0f362d', copper: '#a67c52', stone: '#5b5145', dark: '#3b352d', white: '#faf8f3' };
+const Ridges = () => <><path d="M0 120 L50 84 L96 104 L150 60 L206 98 L262 70 L320 104 L400 66 V260 H0Z" fill={c.mist} opacity=".4" /><path d="M0 156 L64 120 L120 142 L190 104 L250 144 L318 116 L400 146 V260 H0Z" fill={c.mist} opacity=".75" /></>;
+function Tower({ x, w, h, y }: { x: number; w: number; h: number; y: number }) {
+  const lean = w * 0.09, top = y - h, floors = Math.round(h / 34);
+  return (
+    <g>
+      <path d={`M${x} ${y} L${x + lean} ${top} H${x + w - lean} L${x + w} ${y}Z`} fill={x % 2 ? c.stone : '#6b6052'} />
+      {Array.from({ length: floors * 3 }, (_, i) => <path key={i} d={`M${x + lean} ${top + 8 + i * 11.3} H${x + w - lean}`} stroke={c.dark} strokeWidth="1.5" opacity=".55" />)}
+      <path d={`M${x + lean - 1} ${top} h${(w - lean * 2) / 5} v-7 h${(w - lean * 2) / 5} v7 h${(w - lean * 2) / 5} v-7 h${(w - lean * 2) / 5} v7 h${(w - lean * 2) / 5}`} fill={c.white} stroke={c.white} strokeWidth="3" />
+      {Array.from({ length: floors }, (_, f) => [0.28, 0.62].map((k) => <rect key={`${f}${k}`} x={x + w * k - 2} y={top + 14 + f * 34} width={w * 0.14} height="13" fill={c.deep} stroke={c.white} strokeWidth="3" />))}
+    </g>
+  );
+}
+function Juniper({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+  return <g transform={`translate(${x} ${y}) scale(${s})`}><path d="M-3 0 C-5 -20 4 -28 0 -48 L6 -48 C9 -28 2 -18 5 0Z" fill={c.dark} />{[[-20, -42, 20, 13], [16, -48, 22, 14], [-6, -64, 24, 15], [10, -78, 15, 10]].map(([cx, cy, rx, ry]) => <ellipse key={cx} cx={cx} cy={cy} rx={rx} ry={ry} fill={c.deep} />)}{[[-24, -46, 13, 5], [14, -53, 14, 5], [-8, -70, 15, 5]].map(([cx, cy, rx, ry]) => <ellipse key={cx} cx={cx} cy={cy} rx={rx} ry={ry} fill="#2c6655" />)}</g>;
+}
+function Qatt() {
+  const pal = [c.forest, '#b3402a', '#d9a441', c.white, '#1f5c7a'];
+  const tri = (y: number, h: number, a: string, b: string, n = 10) => <g><rect y={y} width="400" height={h} fill={a} />{Array.from({ length: n }, (_, i) => <path key={i} d={`M${(i * 400) / n} ${y + h} L${((i + 0.5) * 400) / n} ${y} L${((i + 1) * 400) / n} ${y + h}Z`} fill={b} />)}</g>;
+  return (
+    <g>
+      <rect width="400" height="260" fill={c.white} />
+      {tri(10, 30, pal[2], pal[0], 14)}
+      <rect y="44" width="400" height="7" fill={pal[1]} /><rect y="55" width="400" height="4" fill={pal[0]} />
+      {Array.from({ length: 6 }, (_, i) => { const x = i * 80 - 40; return <g key={i} transform={`translate(${x + 40} 122)`}><path d="M0 -54 L38 0 L0 54 L-38 0Z" fill={pal[i % 2 ? 1 : 0]} /><path d="M0 -36 L25 0 L0 36 L-25 0Z" fill={pal[2]} /><path d="M0 -20 L14 0 L0 20 L-14 0Z" fill={pal[i % 2 ? 4 : 1]} /></g>; })}
+      <rect y="185" width="400" height="4" fill={pal[0]} /><rect y="193" width="400" height="7" fill={pal[1]} />
+      {tri(204, 24, pal[0], pal[2], 20)}{tri(232, 28, pal[1], pal[4], 14)}
+    </g>
+  );
+}
+const scenes: Record<string, () => React.ReactNode> = {
+  qatt: Qatt,
+  towers: () => <><Ridges /><path d="M0 206 C120 190 260 214 400 196 V260 H0Z" fill={c.forest} /><Tower x={38} w={70} h={112} y={214} /><Tower x={286} w={78} h={126} y={210} /><Tower x={112} w={86} h={164} y={218} /><Tower x={205} w={74} h={138} y={216} /><path d="M0 226 C90 212 280 232 400 216 V260 H0Z" fill={c.deep} /></>,
+  juniper: () => <><Ridges /><path d="M0 200 C80 172 190 204 260 186 S360 170 400 180 V260 H0Z" fill={c.forest} /><Juniper x={300} y={196} s={0.7} /><Juniper x={236} y={204} s={0.9} /><path d="M0 232 C110 206 260 240 400 214 V260 H0Z" fill={c.deep} /><Juniper x={92} y={232} s={1.5} /><path d="M400 250 C330 236 300 226 250 224 S170 214 150 204" fill="none" stroke={c.copper} strokeWidth="5" strokeDasharray="1 11" strokeLinecap="round" /></>,
+  fog: () => <><rect width="400" height="260" fill="#dfb98c" /><circle cx="272" cy="112" r="34" fill={c.pale} /><path d="M0 130 L70 92 L130 122 L196 84 L262 126 L330 96 L400 124 V260 H0Z" fill="#8c8a68" /><ellipse cx="110" cy="152" rx="190" ry="17" fill={c.pale} opacity=".8" /><path d="M0 178 L84 144 L150 170 L222 138 L300 174 L400 148 V260 H0Z" fill="#46705a" /><ellipse cx="300" cy="190" rx="200" ry="16" fill={c.pale} opacity=".7" /><path d="M0 220 L100 190 L190 216 L290 192 L400 218 V260 H0Z" fill={c.deep} /></>,
+  terraces: () => <><Ridges />{Array.from({ length: 6 }, (_, i) => <path key={i} d={`M0 ${168 + i * 17} C90 ${146 + i * 17} 170 ${190 + i * 15} 270 ${164 + i * 17} S370 ${158 + i * 17} 400 ${166 + i * 17} V260 H0Z`} fill={i % 2 ? '#2c6655' : c.forest} stroke={c.sky} strokeWidth="2" />)}<g transform="translate(236 118)"><path d="M0 52 L4 8 H50 L54 52Z" fill={c.copper} /><path d="M-3 24 H57 M-3 38 H57" stroke={c.dark} strokeWidth="3" /><path d="M4 8 L27 8 H50" stroke={c.white} strokeWidth="5" /><rect x="14" y="14" width="8" height="8" fill={c.deep} /><rect x="33" y="14" width="8" height="8" fill={c.deep} /></g></>,
+  souk: () => <><rect width="400" height="260" fill="#d8c7a4" />{Array.from({ length: 5 }, (_, i) => { const x = i * 88 - 20; return <g key={i}><path d={`M${x + 8} 236 V136 A32 32 0 0 1 ${x + 72} 136 V236Z`} fill={c.dark} /><path d={`M${x} 104 h80 l8 34 h-96Z`} fill={i % 2 ? c.copper : c.forest} />{[0, 1, 2].map((k) => <path key={k} d={`M${x + 8 + k * 28} 104 h12 l${k - 1} 34 h-14Z`} fill={c.white} opacity=".85" />)}{[0, 1, 2].map((k) => <ellipse key={k} cx={x + 21 + k * 19} cy="222" rx="12" ry="9" fill={['#d9a441', '#b3402a', c.mist][(k + i) % 3]} />)}<path d={`M${x + 6} 226 h68 v14 h-68Z`} fill={c.copper} /></g>; })}<rect y="238" width="400" height="22" fill={c.stone} /></>,
+};
+export function Scene({ kind, label, className = '' }: { kind: string; label?: string; className?: string }) {
+  const Draw = scenes[kind] ?? scenes.juniper;
+  return <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" className={`block w-full ${className}`} role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true}><rect width="400" height="260" fill={c.sky} /><Draw /></svg>;
+}

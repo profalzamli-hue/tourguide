@@ -1,0 +1,99 @@
+import { createContext, useActionState, useContext, type ReactNode } from 'react';
+export type State = { error?: string; ok?: boolean; fields?: Record<string, string>; values?: Record<string, string | string[]> };
+
+type Ctx = State & { t: Record<string, string>; pending: boolean };
+const FormCtx = createContext<Ctx>({ t: {}, pending: false });
+
+export function ActionForm({ action, errors, saved, children, className }: {
+  action: (s: State, f: FormData) => Promise<State>; errors: Record<string, string>; saved?: string; children: ReactNode; className?: string;
+}) {
+  const [state, run, pending] = useActionState(action, {});
+  return (
+    <FormCtx value={{ ...state, t: errors, pending }}>
+      <form action={run} noValidate className={className ?? 'grid gap-5'}>
+        {state.error && <p role="alert" className="border-s-4 border-danger bg-danger/8 px-4 py-3 text-danger">{errors[state.error] ?? errors.unexpected}</p>}
+        {state.ok && saved && <p role="status" className="border-s-4 border-mist bg-mist/15 px-4 py-3">{saved}</p>}
+        {children}
+      </form>
+    </FormCtx>
+  );
+}
+
+type Base = { name: string; label: string; hint?: string; initial?: string };
+function useField(name: string, initial = '') {
+  const f = useContext(FormCtx);
+  const code = f.fields?.[name];
+  return { value: (f.values?.[name] as string | undefined) ?? initial, error: code && (f.t[code] ?? f.t.invalid) };
+}
+function Wrap({ name, label, hint, error, children }: Omit<Base, 'initial'> & { error?: string; children: ReactNode }) {
+  return (
+    <div className="grid gap-1.5">
+      <label htmlFor={name} className="font-medium">{label}</label>
+      {children}
+      {hint && <p id={`${name}-hint`} className="text-sm text-stone/75">{hint}</p>}
+      {error && <p id={`${name}-error`} className="text-sm text-danger">{error}</p>}
+    </div>
+  );
+}
+const describe = (name: string, hint?: string, error?: string) =>
+  ({ 'aria-invalid': error ? true : undefined, 'aria-describedby': [hint && `${name}-hint`, error && `${name}-error`].filter(Boolean).join(' ') || undefined });
+
+export function Field({ name, label, hint, initial, ltr, ...rest }: Base & { ltr?: boolean; type?: string; autoComplete?: string; inputMode?: 'numeric' | 'email'; min?: string }) {
+  const { value, error } = useField(name, initial);
+  return (
+    <Wrap {...{ name, label, hint, error }}>
+      <input id={name} name={name} defaultValue={value} className="input" dir={ltr ? 'ltr' : undefined} {...describe(name, hint, error)} {...rest} />
+    </Wrap>
+  );
+}
+export function Area({ name, label, hint, initial }: Base) {
+  const { value, error } = useField(name, initial);
+  return <Wrap {...{ name, label, hint, error }}><textarea id={name} name={name} rows={4} defaultValue={value} className="input" {...describe(name, hint, error)} /></Wrap>;
+}
+export function Select({ name, label, hint, initial, options }: Base & { options: [string, string][] }) {
+  const { value, error } = useField(name, initial);
+  return (
+    <Wrap {...{ name, label, hint, error }}>
+      <select key={value} id={name} name={name} defaultValue={value} className="input" {...describe(name, hint, error)}>
+        {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+      </select>
+    </Wrap>
+  );
+}
+export function Choices({ name, label, options, type }: { name: string; label: string; options: [string, string][]; type: 'checkbox' | 'radio' }) {
+  const f = useContext(FormCtx);
+  const { error } = useField(name);
+  const chosen = ([] as string[]).concat(f.values?.[name] ?? []);
+  return (
+    <fieldset aria-describedby={error ? `${name}-error` : undefined}>
+      <legend className="mb-2 font-medium">{label}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map(([v, l]) => (
+          <label key={v + chosen.join()} className="choice">
+            <input type={type} name={name} value={v} defaultChecked={chosen.includes(v)} className="size-4 accent-forest" />{l}
+          </label>
+        ))}
+      </div>
+      {error && <p id={`${name}-error`} className="mt-1.5 text-sm text-danger">{error}</p>}
+    </fieldset>
+  );
+}
+export function Submit({ children }: { children: ReactNode }) {
+  const { pending } = useContext(FormCtx);
+  return <button className="btn justify-self-start" aria-disabled={pending} disabled={pending}>{children}</button>;
+}
+
+/** Reads a form into values, keeping what was typed for the next render. */
+export function read(form: FormData) {
+  const values: Record<string, string | string[]> = {};
+  for (const k of new Set(form.keys())) values[k] = k === 'languages' ? form.getAll(k).map(String) : String(form.get(k)).trim();
+  return values;
+}
+/** Turns errors raised by the database rules into messages; anything unknown is logged and kept generic. */
+export function failure(e: unknown, values: State['values'], known: Record<string, string>): State {
+  const m = String((e as Error)?.message ?? '');
+  if (m.includes('one_open_application')) return { error: 'already_open', values };
+  const code = Object.keys(known).find((k) => m === k || m.endsWith(`: ${k}`));
+  if (!code) console.error(e);
+  return { error: code ?? 'unexpected', values };
+}

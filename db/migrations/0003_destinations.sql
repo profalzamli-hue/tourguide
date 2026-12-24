@@ -1,0 +1,7 @@
+insert into destinations (slug, name_ar, name_en, summary_ar, summary_en, elevation_m, elevation_source, sort) values
+('rijal-almaa','رجال ألمع','Rijal Almaa','قرية من البيوت الحجرية متعددة الطوابق عند سفح السروات من جهة تهامة، وفيها متحف يحفظ تراث أهلها.','A village of multi-storey stone houses at the Tihama foot of the Sarawat, with a museum of local heritage.',null,null,1),
+('al-soudah','السودة','Al Soudah','أعلى قمم عسير، على نحو 20 كيلومترًا من أبها، وفيها غابات العرعر والمطلات على تهامة.','The highest peaks in Asir, about 20 km from Abha, with juniper forest and views down to Tihama.',3015,'saudipedia.com',2),
+('al-namas','النماص','Al Namas','مدينة على حافة السروات شمال أبها، تطل على سهول تهامة من منحدرات شديدة.','A town on the Sarawat edge north of Abha, looking over the Tihama plains from steep cliffs.',2385,'en.wikipedia.org/wiki/Al-Namas',3),
+('tanomah','تنومة','Tanomah','بلدة جبلية شمال أبها، تُعرف بضبابها وشلالاتها ومتنزهاتها.','A mountain town north of Abha known for its fog, waterfalls and parks.',null,null,4),
+('abha','أبها','Abha','المركز الإداري لمنطقة عسير، على جبال السروات، وتبعد نحو 20 كيلومترًا عن السودة.','The seat of Asir region, in the Sarawat mountains, about 20 km from Al Soudah.',2200,'sabq.org/article/bty6cqs',5),
+('khamis-mushait','خميس مشيط','Khamis Mushait','من كبرى مدن المنطقة، على الهضبة شرق أبها.','One of the largest cities in the region, on the plateau east of Abha.',null,null,6);

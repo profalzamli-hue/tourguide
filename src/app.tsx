@@ -1,0 +1,117 @@
+import { Component, useEffect, useRef, type ReactNode } from 'react';
+import { changed, query, useMe, type Me } from './db';
+import { dict, type Locale } from './i18n';
+import { href, Link, rememberLocale, RouteCtx, useApp, useRoute } from './router';
+import { Mark, Narrow } from './components/ui';
+import { Home } from './pages/home';
+import { Search } from './pages/search';
+import { Experience, Provider } from './pages/detail';
+import { Account, Apply, Login } from './pages/account';
+import { Admin, ProviderReview, Review } from './pages/admin';
+import { Trust } from './pages/trust';
+
+const isStaff = (me: Me | null | undefined) => !!me?.roles.some((r) => r === 'admin' || r === 'compliance_officer' || r === 'super_admin');
+
+export function App() {
+  const route = useRoute();
+  const { locale, path, parts } = route;
+  const t = dict(locale);
+  const first = useRef(true);
+  document.documentElement.lang = locale;
+  document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
+  useEffect(() => rememberLocale(locale), [locale]);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    scrollTo(0, 0); document.getElementById('main')?.focus({ preventScroll: true });
+  }, [path]);
+  const titles: Record<string, string> = { search: t.search.title, login: t.auth.title, account: t.account.title, apply: t.account.applyTitle, admin: t.admin.title, trust: t.trust.title };
+  useEffect(() => { document.title = titles[parts[0]] ? `${titles[parts[0]]} | ${t.brand}` : `${t.brand} | ${t.tagline}`; }, [path, locale]);
+  return <RouteCtx value={route}><Guard key={path} t={t}><Shell /></Guard></RouteCtx>;
+}
+
+class Guard extends Component<{ t: ReturnType<typeof dict>; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch(e: unknown) { console.error(e); }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    const b = this.props.t.boot;
+    return <Narrow><h1 className="text-4xl">{b.failed}</h1><p className="mt-2 mb-6">{b.failedText}</p><button className="btn" onClick={() => location.reload()}>{b.retry}</button></Narrow>;
+  }
+}
+
+function Page({ me }: { me: Me | null | undefined }) {
+  const { parts: [a, b, c], t } = useApp();
+  if (!a) return <Home me={me} />;
+  if (a === 'destinations' && b) return <Home me={me} place={b} />;
+  if (a === 'search') return <Search />;
+  if (a === 'experiences' && b) return <Experience slug={b} />;
+  if ((a === 'guides' || a === 'companies') && b) return <Provider slug={b} />;
+  if (a === 'trust') return <Trust />;
+  if (a === 'login') return <Login />;
+  if (a === 'account' || a === 'apply' || a === 'admin') {
+    if (me === undefined) return <Narrow><p role="status">{t.loading}</p></Narrow>;
+    if (me === null) return <Login />;
+    if (a === 'account') return <Account me={me} />;
+    if (a === 'apply') return <Apply me={me} />;
+    if (isStaff(me)) return b === 'providers' && c ? <ProviderReview id={c} me={me} /> : b ? <Review id={b} me={me} /> : <Admin me={me} />;
+  }
+  return <NotFound />;
+}
+export function NotFound() {
+  const t = useApp().t.notFound;
+  return <Narrow><h1 className="text-4xl">{t.title}</h1><p className="mt-2 mb-6">{t.text}</p><Link to="" className="btn">{t.home}</Link></Narrow>;
+}
+
+function Shell() {
+  const { t, locale, path, params, parts } = useApp();
+  const me = useMe();
+  const other: Locale = locale === 'ar' ? 'en' : 'ar';
+  const items: [string, string, string][] = [
+    ['', t.nav.explore, 'M2 19 9 6l4 7 2.5-4L22 19Z'],
+    ['search', t.nav.search, 'M10.5 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13ZM15.500 15.500 21 21'],
+    isStaff(me) ? ['admin', t.nav.admin, 'M4 5h16M4 12h16M4 19h10'] : ['trust', t.nav.trust, 'M12 3 4.500 6v6c0 4.500 3 7.500 7.500 9 4.500-1.500 7.500-4.500 7.500-9V6ZM8.500 12l2.500 2.500 4.500-5'],
+    ['account', t.nav.account, 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-8 8c1-4 4.500-5.500 8-5.500S19 16 20 20'],
+  ];
+  const on = (p: string) => (p ? parts[0] === p || (p === 'account' && (parts[0] === 'login' || parts[0] === 'apply')) : !parts[0] || parts[0] === 'destinations');
+  const switchTo = async () => { if (me) { await query('update profiles set locale = $1 where id = $2', [other, me.id]); changed(); } };
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <button className="btn sr-only focus:not-sr-only focus:absolute focus:z-30 focus:m-2" onClick={() => document.getElementById('main')?.focus()}>{t.skip}</button>
+      <p className="bg-sand px-5 py-1.5 text-center text-sm">{t.demo}</p>
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-2.5">
+        <Link to="" className="flex min-h-11 items-center gap-2.5 text-forest"><Mark className="h-6 w-8 shrink-0 text-copper" /><span className="font-display text-xl font-semibold whitespace-nowrap">{t.brand}</span><span className="text-sm whitespace-nowrap text-stone/75">{t.by}</span></Link>
+        <div className="flex items-center gap-6">
+          <nav aria-label={t.nav.label} className="hidden gap-6 md:flex">
+            {items.map(([p, label]) => <Link key={p} to={p} aria-current={on(p) ? 'page' : undefined} className="grid min-h-11 content-center border-b-2 border-transparent hover:border-sand aria-[current]:border-copper aria-[current]:font-semibold">{label}</Link>)}
+          </nav>
+          <a href={href(other, path, params)} lang={other} onClick={switchTo} className="grid min-h-11 content-center px-1 hover:underline">{t.otherLang}</a>
+        </div>
+      </header>
+      <main id="main" tabIndex={-1} className="flex-1 outline-none"><Page me={me} /></main>
+      <Footer />
+      <nav aria-label={t.nav.label} className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-sand bg-ivory pb-[env(safe-area-inset-bottom)] md:hidden">
+        {items.map(([p, label, d]) => (
+          <Link key={p} to={p} aria-current={on(p) ? 'page' : undefined} className="grid min-h-14 place-items-center content-center gap-0.5 text-xs text-stone/75 aria-[current]:font-semibold aria-[current]:text-forest">
+            <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.700" strokeLinejoin="round" strokeLinecap="round" aria-hidden><path d={d} /></svg>{label}
+          </Link>
+        ))}
+      </nav>
+    </div>
+  );
+}
+
+function Footer() {
+  const { t } = useApp();
+  return (
+    <footer className="bg-stone pb-20 text-ivory md:pb-0">
+      <div className="mx-auto grid max-w-6xl items-center gap-6 px-5 py-9 sm:grid-cols-[auto_1fr_auto] sm:gap-10">
+        <a href="https://sabrconsult.com" target="_blank" rel="noreferrer" aria-label={t.footer.site}><img src="sabr-logo.svg" alt="Sabr | سبر" width="322" height="145" className="h-auto w-36" /></a>
+        <p className="max-w-md">{t.footer.product}</p>
+        <a href="https://x.com/sabrconsults" target="_blank" rel="noreferrer" aria-label={t.footer.x} className="grid size-12 place-items-center rounded-sm border border-ivory/40 hover:border-ivory">
+          <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden><path d="M18.244 2.250h3.308l-7.227 8.260 8.502 11.240H16.170l-5.214-6.817L4.990 21.750H1.680l7.730-8.835L1.254 2.250H8.080l4.713 6.231zm-1.161 17.520h1.833L7.084 4.126H5.117z" /></svg>
+        </a>
+      </div>
+    </footer>
+  );
+}
