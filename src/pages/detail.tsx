@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { NotFound } from '../app';
 import { Avatar, Demo, ExperienceCard, Skeleton, type Exp } from '../components/cards';
+import { Photo, PhotoCredit, photoOf } from '../components/photo';
 import { Scene } from '../components/scene';
+import { isTrail, TrailBar } from '../components/trail';
 import { Facts } from '../components/ui';
 import { changed, run, session, useRead } from '../db';
 import { failure } from '../components/form';
@@ -22,11 +24,12 @@ export function Experience({ slug }: { slug: string }) {
     <article>
       <div className="mx-auto grid max-w-6xl gap-3 px-3 py-4 sm:gap-4 sm:py-8 md:grid-cols-[1.5fr_1fr]">
         <div className="panel p-2.5 sm:p-3">
-          <div className="relative"><Scene kind={e.scene} label={`${x.illustration}: ${e.title}`} className="aspect-[400/215] rounded-[1.35rem]" /><p className="absolute end-3 bottom-3 rounded-full bg-ivory/90 px-3 text-sm">{x.illustration}</p></div>
+          <div className="relative">{photoOf(e.scene) ? <Photo name={photoOf(e.scene)} eager className="aspect-[400/215] rounded-[1.35rem]" /> : <><Scene kind={e.scene} label={`${x.illustration}: ${e.title}`} className="aspect-[400/215] rounded-[1.35rem]" /><p className="absolute end-3 bottom-3 rounded-full bg-ivory/90 px-3 text-sm">{x.illustration}</p></>}</div>
           <div className="px-3 pt-6 pb-6 sm:px-6">
           <p><Link to={`destinations/${e.place_slug}`} className="link">{e.place}</Link></p>
           <h1 className="mt-1 text-4xl sm:text-5xl">{e.title}</h1>
           <p className="mt-4 text-lg">{e.summary}</p>
+          {isTrail(e as Exp) && <div className="note mt-7 px-6! py-5!"><TrailBar e={e as Exp} /></div>}
           <div className="mt-7"><Facts rows={[[x.duration, duration(e.duration_min, l)], [x.max, people(e.max_group, l)], [x.languages, list(e.languages.map((i: string) => t.languages[i]), l)], [x.effort, x.efforts[e.effort]]]} /></div>
           <div className="mt-9 grid gap-8 sm:grid-cols-2">
             {([[x.includes, e.includes], [x.excludes, e.excludes]] as [string, string[]][]).map(([h, items]) => <section key={h}><h2 className="mb-1 text-xl">{h}</h2><ul className="list-disc ps-5 marker:text-copper">{items.map((i) => <li key={i}>{i}</li>)}</ul></section>)}
@@ -38,6 +41,7 @@ export function Experience({ slug }: { slug: string }) {
             {e.lead && <p className="mt-4">{t.work.leads} <Link to={`guides/${e.lead_slug}`} className="link"><bdi>{e.lead}</bdi></Link></p>}
             <p className="mt-5 text-stone/75">{x.noReviews}</p>
           </section>
+          {photoOf(e.scene) && <div className="mt-6 text-stone/80"><PhotoCredit name={photoOf(e.scene)} /><p className="text-sm">{t.aseer.notThisTrip}</p></div>}
           </div>
         </div>
         <Booking id={e.id} slug={slug} max={e.max_group} unit={e.price_unit} from={e.price_halalas} />

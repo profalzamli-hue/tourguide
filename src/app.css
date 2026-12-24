@@ -68,7 +68,7 @@
   .grid-cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); }
   .card { display: grid; grid-template-rows: auto 1fr; border-radius: 1.75rem; padding: .6rem .6rem 1.1rem; color: var(--color-stone); background: rgb(251 252 246 / .88); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .7), 0 18px 50px -30px rgb(40 55 15 / .45); transition: background .2s; }
   .card:hover { background: #fff; }
-  .card > svg { border-radius: 1.25rem; }
+  .card > svg, .card > img { border-radius: 1.25rem; }
   .card-dark { background: rgb(255 255 255 / .09); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14); color: var(--color-ivory); }
   .card-dark:hover { background: rgb(255 255 255 / .16); }
   .skeleton { border-radius: 1.75rem; background: rgb(251 252 246 / .55); }

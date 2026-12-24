@@ -3,6 +3,7 @@ import { useRead, type Me } from '../db';
 import { num, today } from '../i18n';
 import { go, href, Link, useApp } from '../router';
 import { ExperienceCard, ProviderCard, Skeleton, useExperiences, useProviders } from '../components/cards';
+import { Photo } from '../components/photo';
 import { MountainProfile, type Destination } from '../components/profile';
 
 export function useDestinations() {
@@ -57,6 +58,8 @@ export function Home({ me, place }: { me: Me | null | undefined; place?: string 
           </div>
         </section>
       )}
+
+      <Link to="aseer" className="group relative grid min-h-72 overflow-hidden rounded-[1.75rem] text-ivory sm:min-h-80"><Photo name="slopes" plain className="absolute inset-0 h-full" /><span aria-hidden className="absolute inset-0 bg-linear-to-t from-[#10180a]/95 via-[#10180a]/50 to-[#10180a]/10" /><span className="relative grid content-end gap-2 p-6 sm:p-10"><span className="font-display text-3xl font-light sm:text-5xl">{t.aseer.trails}</span><span className="max-w-xl text-lg">{t.aseer.trailsText}</span><span className="btn btn-lime mt-2 w-fit">{t.aseer.open}</span></span></Link>
 
       <section className="pt-10 sm:pt-14">
         <Head title={h.soon} to="search" label={h.all} />

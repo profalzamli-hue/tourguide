@@ -16,7 +16,7 @@ create or replace function destination_list(p_lang text) returns setof jsonb lan
 
 create or replace function experience_cards(p_lang text, p_text text, p_destination text, p_category text, p_language text, p_date date, p_party int, p_sort text, p_limit int) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
   select e.id, e.slug, e.scene, tr(p_lang, e.title_ar, e.title_en) title, tr(p_lang, e.summary_ar, e.summary_en) summary, e.category, tr(p_lang, d.name_ar, d.name_en) place, tr(p_lang, p.name_ar, p.name_en) provider,
-    e.duration_min, e.price_halalas, e.price_unit, e.max_group, s.next_at
+    e.duration_min, e.price_halalas, e.price_unit, e.max_group, e.distance_m, e.climb_m, e.effort, s.next_at
   from search_experiences(p_text, p_destination, p_category, p_language, p_date, p_party, p_sort) with ordinality s(id, next_at, seats, n)
   join experiences e on e.id = s.id join destinations d on d.slug = e.destination join providers p on p.id = e.provider_id order by s.n limit least(p_limit, 100)
 ) t $$;
@@ -46,7 +46,7 @@ create or replace function provider_page(p_lang text, p_slug text, p_kind provid
 ) t $$;
 
 create or replace function provider_offers(p_lang text, p_provider uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
-  select e.id, e.slug, e.scene, tr(p_lang, e.title_ar, e.title_en) title, tr(p_lang, e.summary_ar, e.summary_en) summary, e.category, tr(p_lang, d.name_ar, d.name_en) place, '' provider, e.duration_min, e.price_halalas, e.price_unit, e.max_group,
+  select e.id, e.slug, e.scene, tr(p_lang, e.title_ar, e.title_en) title, tr(p_lang, e.summary_ar, e.summary_en) summary, e.category, tr(p_lang, d.name_ar, d.name_en) place, '' provider, e.duration_min, e.price_halalas, e.price_unit, e.max_group, e.distance_m, e.climb_m, e.effort,
     (select min(starts_at) from slots where experience_id = e.id and starts_at > now() and seats_left(id) > 0) next_at
   from experiences e join destinations d on d.slug = e.destination where e.provider_id = p_provider and e.status = 'published' order by e.slug
 ) t $$;

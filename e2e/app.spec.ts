@@ -93,7 +93,7 @@ test('data survives a reload, a second tab works, and erasing starts again', asy
   await expect(page.getByRole('heading', { name: 'زائر دائم' })).toBeVisible(); await page.waitForTimeout(1500);
   await page.reload(); await expect(page.getByRole('heading', { name: 'زائر دائم' })).toBeVisible();
   const second = await context.newPage(); await second.goto('./#/ar/account'); await expect(second.getByRole('heading', { name: 'زائر دائم' })).toBeVisible();
-  await page.close(); await second.goto('./#/ar/search'); await expect(second.getByText('عدد النتائج: 8')).toBeVisible();
+  await page.close(); await second.goto('./#/ar/search'); await expect(second.getByText('عدد النتائج: 10')).toBeVisible();
   await second.goto('./#/ar/trust'); await shot(second, '6-trust');
   await second.getByRole('button', { name: 'امسح بياناتي' }).click(); await second.getByRole('button', { name: 'نعم، امسح' }).click();
   await expect(second.getByRole('heading', { name: 'السودة', exact: true })).toBeVisible();

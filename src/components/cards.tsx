@@ -1,9 +1,11 @@
 import { useApp, Link } from '../router';
 import { useRead } from '../db';
 import { day, duration, list, money } from '../i18n';
+import { Photo, photoOf } from './photo';
 import { Scene } from './scene';
+import { isTrail, TrailBar } from './trail';
 
-export type Exp = { id: string; slug: string; scene: string; title: string; summary: string; category: string; place: string; provider: string; duration_min: number; price_halalas: number; price_unit: 'person' | 'group'; max_group: number; next_at: Date | null };
+export type Exp = { id: string; slug: string; scene: string; title: string; summary: string; category: string; place: string; provider: string; duration_min: number; price_halalas: number; price_unit: 'person' | 'group'; max_group: number; next_at: Date | null; distance_m: number | null; climb_m: number | null; effort: number };
 export type Args = { text?: string; dest?: string; category?: string; lang?: string; date?: string; party?: string; sort?: string };
 export function useExperiences(a: Args, limit = 60) {
   const { locale: l } = useApp();
@@ -19,10 +21,11 @@ export function ExperienceCard({ e, onDark }: { e: Exp; onDark?: boolean }) {
   const { t, locale: l } = useApp();
   return (
     <Link to={`experiences/${e.slug}`} className={`card group ${onDark ? 'card-dark' : ''}`}>
-      <Scene kind={e.scene} className="aspect-[400/240]" />
+      {photoOf(e.scene) ? <Photo name={photoOf(e.scene)} plain className="aspect-[400/240]" /> : <Scene kind={e.scene} className="aspect-[400/240]" />}
       <span className="grid content-start gap-1 px-2.5 pt-4">
         <span className="font-display text-xl leading-snug font-medium group-hover:underline group-hover:underline-offset-4">{e.title}</span>
         <span className="opacity-80">{[e.place, duration(e.duration_min, l), t.categories[e.category]].join(l === 'ar' ? '، ' : ', ')}</span>
+        {isTrail(e) && <span className="my-2"><TrailBar e={e} /></span>}
         <span><strong className="text-lg">{money(e.price_halalas, l)}</strong> {t.exp[e.price_unit]}</span>
         <span className={`dot mt-2 ${e.next_at ? '' : 'dot-warm'}`}>{e.next_at ? `${t.exp.next}: ${day(e.next_at, l)}` : t.exp.noDates}</span>
       </span>

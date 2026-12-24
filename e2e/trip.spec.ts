@@ -7,7 +7,8 @@ const leave = async (page: Page) => { await page.goto('./#/ar/account'); await p
 const problems: string[] = [];
 test.beforeEach(({ page }) => { problems.length = 0; page.on('console', (m) => { if (m.type() === 'error') problems.push(m.text()); }); page.on('pageerror', (e) => { if (e.name !== 'ErrnoError') problems.push(e.message); }); });
 test.afterEach(() => expect(problems).toEqual([]));
-const clean = async (page: Page) => { expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations.map((v) => `${page.url()} ${v.id} ${v.nodes.map((n) => n.html.slice(0, 160))}`)).toEqual([]); expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true); };
+// A tall window, so the floating bar covers nothing while targets are measured.
+const clean = async (page: Page) => { const size = page.viewportSize()!; await page.setViewportSize({ width: size.width, height: 3200 }); expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations.map((v) => `${page.url()} ${v.id} ${v.nodes.map((n) => n.html.slice(0, 160))}`)).toEqual([]); expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true); await page.setViewportSize(size); };
 
 test('a trip from booking to finish: date moved, messages, start with the code, finish, notices on both sides', async ({ page }) => {
   await enter(page, /James/); await page.goto('./#/ar/trips'); await page.getByRole('link', { name: /صباح في أبها القديمة/ }).click();
