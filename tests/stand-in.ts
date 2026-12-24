@@ -15,11 +15,11 @@ export async function database(name: string) {
   await run('db/migrations/0001_auth.local.sql');
   // What a new Supabase project looks like: a service role, and everything open to the browser roles.
   await pool.query(`do $$ begin if not exists (select from pg_roles where rolname = 'service_role') then create role service_role nologin bypassrls; end if; end $$;
-    create schema extensions; grant usage on schema extensions to public; alter database ${name} set search_path = public, extensions;
+    create schema extensions; create extension pgcrypto with schema extensions; grant usage on schema extensions to public; alter database ${name} set search_path = public, extensions;
     alter default privileges in schema public grant all on tables to anon, authenticated, service_role; alter default privileges in schema public grant all on functions to anon, authenticated, service_role;`);
   await pool.end();
   const db = new pg.Pool({ connectionString: u.href });
-  for (const f of ['db/server/1_before.sql', ...readdirSync('db/migrations').sort().slice(1).map((x) => `db/migrations/${x}`), 'db/server/2_after.sql', 'db/api.sql']) await db.query(readFileSync(f, 'utf8'));
+  for (const f of ['db/server/1_before.sql', ...readdirSync('db/migrations').sort().slice(1).map((x) => `db/migrations/${x}`), 'db/server/2_after.sql', 'db/server/4_trial_code.sql', 'db/api.sql']) await db.query(readFileSync(f, 'utf8'));
   await db.query('select roll_slots()');
   return db;
 }

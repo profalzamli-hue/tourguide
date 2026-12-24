@@ -8,7 +8,6 @@ const origins = ['https://profalzamli-hue.github.io', 'http://localhost:4173'];
 const uuid = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const hash = async (s: string) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)));
 const hex = (b: Uint8Array) => [...b].map((x) => x.toString(16).padStart(2, '0')).join('');
-const same = async (a: string, b: string) => { const [x, y] = await Promise.all([hash(a), hash(b)]); let d = 0; x.forEach((v, i) => { d |= v ^ y[i]; }); return d === 0; };
 class Refused extends Error {}
 async function db(name: string, args: Record<string, unknown>) {
   const { data, error } = await admin.rpc(name, args);
@@ -31,10 +30,9 @@ async function handle(req: Request) {
     return { ok: true };
   }
   if (v.action === 'demo') {
-    const code = Deno.env.get('TRIAL_CODE');
-    if (!code || code.length < 8) throw new Refused('demo_closed');
     await limit(`demo:${from}`, 30, 60); await limit('demo:all', 300, 60);
-    if (!(await same(String(v.code ?? ''), code))) throw new Refused('wrong_code');
+    const answer = await db('check_trial_code', { p_code: String(v.code ?? '').trim() });
+    if (answer !== 'ok') throw new Refused(String(answer));
     if (!uuid.test(v.id) || !(await db('is_demo_account', { p_id: v.id }))) throw new Refused('not_authorized');
     const email = `demo-${v.id}@trial.invalid`;
     const { error: made } = await admin.auth.admin.createUser({ id: v.id, email, email_confirm: true } as never);

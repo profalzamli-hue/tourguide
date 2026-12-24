@@ -37,7 +37,7 @@ test.runIf(on)('nothing is open to the browser roles beyond what the migrations 
       "tr",
     ]
   `);
-  const danger = (await db.query("select proname from pg_proc where pronamespace = 'public'::regnamespace and proname in ('receive_payment_event', 'open_account', 'close_account', 'may_try', 'demo_signup', 'roll_slots', 'expire_holds', 'rebuild_slots', 'log_event', 'log_booking', 'apply_content') and (has_function_privilege('anon', oid, 'execute') or has_function_privilege('authenticated', oid, 'execute'))")).rows;
+  const danger = (await db.query("select proname from pg_proc where pronamespace = 'public'::regnamespace and proname in ('receive_payment_event', 'open_account', 'check_trial_code', 'close_account', 'may_try', 'demo_signup', 'roll_slots', 'expire_holds', 'rebuild_slots', 'log_event', 'log_booking', 'apply_content') and (has_function_privilege('anon', oid, 'execute') or has_function_privilege('authenticated', oid, 'execute'))")).rows;
   expect(danger).toEqual([]);
   expect((await db.query("select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and (not relrowsecurity or has_table_privilege('anon', oid, 'insert') or has_table_privilege('anon', oid, 'update') or has_table_privilege('anon', oid, 'delete') or has_table_privilege('authenticated', oid, 'delete') or has_table_privilege('authenticated', oid, 'truncate'))")).rows).toEqual([]);
 });
@@ -57,4 +57,10 @@ test.runIf(on)('closing an account removes the name, and waits for coming bookin
   await expect(c.query('select start_booking($1, 1, gen_random_uuid())', [slot])).rejects.toThrow('not_authorized');
   await expect(c.query("select close_account('00000000-0000-4000-8000-000000000001')")).rejects.toThrow('not_authorized'); // demo people stay
   c.release();
+});
+test.runIf(on)('the trial code opens only when it is set and right', async () => {
+  const ask = async (c: string) => (await db.query('select check_trial_code($1) a', [c])).rows[0].a;
+  expect(await ask('')).toBe('demo_closed');
+  await db.query("insert into trial_code (hash) values (extensions.crypt('right-code', extensions.gen_salt('bf', 6)))");
+  expect([await ask('right-code'), await ask('wrong'), await ask('')]).toEqual(['ok', 'wrong_code', 'wrong_code']);
 });

@@ -29,7 +29,7 @@ erDiagram
 ## النسخة المشتركة
 
 المتصفح ← Supabase (دوال مسمّاة بصلاحية الجلسة) ← PostgreSQL. إنشاء الحساب وحذفه ودخول أدوار التجربة في `server/account`، ومفتاح الخدمة هناك وحده.
-ترتيب التركيب على مشروع جديد: `db/server/1_before.sql`، ثم `db/migrations` من 0002، ثم `db/server/2_after.sql` و`3_jobs.sql`، ثم `db/api.sql`. سجل ما رُكّب وبصمته في `migrations.applied`. لا تُركّب ملفات demo على الإنتاج.
+ترتيب التركيب على مشروع جديد: `db/server/1_before.sql`، ثم `db/migrations` من 0002، ثم `db/server/2_after.sql` و`3_jobs.sql` و`4_trial_code.sql`، ثم `db/api.sql`. سجل ما رُكّب وبصمته في `migrations.applied`. لا تُركّب ملفات demo على الإنتاج.
 يختار البناء النسخة: `vite build` للخاصة، و`vite build --mode trial` للمشتركة.
 
 ## حدود هذه النسخة
