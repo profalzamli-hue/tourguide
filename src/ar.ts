@@ -26,7 +26,7 @@ const ar = {
     party: 'عدد الأشخاص', sort: 'الترتيب', sorts: { soon: 'الأقرب موعدًا', price: 'الأقل سعرًا' }, party_: 'الأشخاص', removeFilter: 'أزل', altDate: 'لا شيء في هذا التاريخ، وهذه أقرب المواعيد بالخيارات نفسها', altDest: 'لا شيء في هذه الوجهة، وهذه تجارب مشابهة في وجهات أخرى', more: 'مزيد من خيارات البحث', clear: 'أزل خيارات البحث',
     count: 'عدد النتائج', none: 'لا نتائج بهذه الخيارات.', noneHint: 'جرّب تاريخًا آخر أو وجهة أخرى، أو أزل خيارات البحث.',
   },
-  categories: { heritage: 'تراث', nature: 'طبيعة', food: 'طعام', craft: 'حِرف', photo: 'تصوير' } as Record<string, string>,
+  categories: { heritage: 'تراث', nature: 'طبيعة', food: 'طعام', craft: 'حِرف', photo: 'تصوير', hiking: 'هايكنق', cycling: 'دراجات' } as Record<string, string>,
   exp: {
     from: 'من', person: 'للشخص', group: 'للمجموعة كاملة', next: 'أقرب موعد', noDates: 'لا مواعيد متاحة',
     duration: 'المدة', max: 'أقصى عدد', languages: 'اللغات', effort: 'الجهد', efforts: ['', 'خفيف', 'متوسط', 'مرتفع'],

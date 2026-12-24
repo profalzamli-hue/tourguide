@@ -27,7 +27,7 @@ const en: Dict = {
     party: 'Number of people', sort: 'Sort by', sorts: { soon: 'Soonest', price: 'Lowest price' }, party_: 'People', removeFilter: 'Remove', altDate: 'Nothing on this date. These are the nearest dates with the same options', altDest: 'Nothing in this destination. These are similar experiences elsewhere', more: 'More search options', clear: 'Clear search options',
     count: 'Results', none: 'Nothing matches these options.', noneHint: 'Try another date or destination, or clear the search options.',
   },
-  categories: { heritage: 'Heritage', nature: 'Nature', food: 'Food', craft: 'Craft', photo: 'Photography' },
+  categories: { heritage: 'Heritage', nature: 'Nature', food: 'Food', craft: 'Craft', photo: 'Photography', hiking: 'Hiking', cycling: 'Cycling' },
   exp: {
     from: 'From', person: 'per person', group: 'for the whole group', next: 'Next date', noDates: 'No dates available',
     duration: 'Duration', max: 'Group limit', languages: 'Languages', effort: 'Effort', efforts: ['', 'Easy', 'Moderate', 'Demanding'],
