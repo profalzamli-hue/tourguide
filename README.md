@@ -22,6 +22,8 @@ npx playwright install chromium && npm run build && npm run test:e2e
 
 لإعادة توليد البيانات التجريبية: `python3 scripts/gen-demo.py`. وبعد النشر لا يُعدّل ملف ترحيل قائم، بل يُضاف ملف جديد.
 
+اختبار النسخة المشتركة بأجهزة منفصلة: `npm run test:shared` (يحتاج PostgreSQL محليًا، ويقوم `tests/stand-in.ts` مقام الخادم).
+
 ## النشر
 
 ينشر GitHub Pages محتوى الفرع `gh-pages`، وهو ناتج `npm run build`: `bash scripts/publish.sh`
