@@ -17,7 +17,7 @@ async function fill(page: Page, title: string) {
 test('T05 guide creates an experience, schedules it without clashes, and it is published after review', async ({ page }) => {
   await enter(page, /سالم/); await page.getByRole('link', { name: 'افتح مكتبك' }).click();
   await expect(page.getByText('ملفك ظاهر للزوار')).toBeVisible(); await expect(page.getByText('شركة الحجر (تجريبية)').first()).toBeVisible(); await shot(page, 'm1-overview');
-  await page.getByRole('link', { name: 'التجارب', exact: true }).click(); await page.getByRole('link', { name: 'أنشئ تجربة' }).click();
+  await page.getByRole('navigation', { name: 'أقسام المكتب' }).getByRole('link', { name: 'التجارب', exact: true }).click(); await page.getByRole('link', { name: 'أنشئ تجربة' }).click();
   await page.getByRole('button', { name: 'احفظ المسودة' }).click(); await expect(page.getByText('اكتب سعرًا صحيحًا')).toBeVisible();
   await fill(page, 'مشي المساء'); await page.getByRole('button', { name: 'احفظ المسودة' }).click();
   await expect(page.getByRole('heading', { name: 'مشي المساء' })).toBeVisible(); await expect(page).toHaveURL(/experiences\/[0-9a-f-]{36}/); await shot(page, 'm1-editor');

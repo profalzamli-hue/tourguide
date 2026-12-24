@@ -1,45 +1,43 @@
-import { AdText, focus, FocusAd } from '../components/focus';
+import { NotFound } from '../app';
 import { ActionForm, Area, Choices, Select, Submit } from '../components/form';
-import { PhotoCredit } from '../components/photo';
-import green from '../green.webp';
+import { By, Photo, photos } from '../components/photo';
 import { Narrow } from '../components/ui';
 import { run, useRead, type Me } from '../db';
 import { day, list } from '../i18n';
-import { Link, useApp } from '../router';
+import { go, href, Link, useApp } from '../router';
 import { useDestinations } from './home';
 import { useAct } from './work';
 
+type Path = 'guide' | 'company' | 'service' | 'photographer' | 'storyteller' | 'support' | 'invest';
+const paths: [Path, string, 'kindPartner' | 'kindJob' | 'kindInvest'][] = [['guide', 'guide', 'kindPartner'], ['company', 'soudah', 'kindPartner'], ['service', 'resort', 'kindPartner'], ['photographer', 'photographer', 'kindPartner'], ['storyteller', 'samar', 'kindPartner'], ['support', 'village', 'kindJob'], ['invest', 'terraces', 'kindInvest']];
 export function Jobs() {
-  const { t, locale: l } = useApp(), j = t.jobs;
-  const rows = useRead<{ id: string; title: string; is_open: boolean }>('opening_list', { p_lang: l });
-  const open = (id: string) => rows?.find((r) => r.id === id)?.is_open;
+  const { t, locale: l, params } = useApp(), w = t.work2, at = paths.find(([k]) => k === params.get('path')) ?? paths[0], [k, picture] = at, p = w.paths[k];
+  const open = useRead<{ id: string; is_open: boolean }>('opening_list', { p_lang: l })?.find((r) => r.id === k)?.is_open;
+  const to = k === 'invest' ? 'invest' : k === 'guide' || k === 'company' ? 'apply' : `jobs/${k}`, closed = open === false;
   return (
     <div className="mx-auto max-w-6xl px-3 py-7 sm:py-12">
-      <h1 className="max-w-3xl px-2 text-5xl sm:text-6xl">{j.title}</h1><p className="mt-3 mb-6 max-w-2xl px-2 text-lg">{j.lead}</p>
-      <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
-        {(['guide', 'support'] as const).map((k) => <section key={k} className="panel p-2.5 sm:p-3">
-          <FocusAd of={focus[k]}><AdText small={j.seek} big={j[k].name} below={j[k].line} /></FocusAd>
-          <div className="grid gap-5 px-3 py-6 sm:px-6"><ul className="list-disc ps-5 marker:text-copper">{j[k].points.map((p) => <li key={p}>{p}</li>)}</ul>
-            {rows && (open(k) ? <Link to={k === 'guide' ? 'account' : 'jobs/support'} className="btn btn-lime justify-self-start">{j[k].cta}</Link> : <p className="note note-warm">{j.closed}</p>)}</div>
-        </section>)}
-        <section className="panel p-2.5 sm:p-3 md:col-span-2 md:grid md:grid-cols-2 md:items-center">
-          <div className="relative grid min-h-72 overflow-hidden rounded-[1.75rem] text-ivory"><img src={green} alt="" className="absolute inset-0 size-full object-cover" /><div aria-hidden className="absolute inset-0 bg-deep/60" /><div className="relative grid content-center gap-2 p-7"><p className="text-xl">{j.seekInvest}</p><h2 className="text-3xl font-light text-lime! sm:text-4xl">{j.invest.name}</h2><p className="text-lg">{j.invest.line}</p></div></div>
-          <div className="grid gap-5 px-3 py-6 sm:px-8"><ul className="list-disc ps-5 marker:text-copper">{j.invest.points.map((p) => <li key={p}>{p}</li>)}</ul><Link to="invest" className="btn btn-lime justify-self-start">{j.invest.cta}</Link></div></section>
+      <h1 className="max-w-4xl px-2 text-4xl sm:text-6xl">{w.title}</h1><p className="mt-3 mb-6 max-w-2xl px-2 text-lg">{w.lead}</p>
+      <div className="grid gap-3 sm:gap-4 lg:grid-cols-[19rem_1fr]">
+        <nav aria-label={t.nav2.jobs}><ul className="grid grid-cols-2 gap-2 lg:grid-cols-1">{paths.map(([x, , n]) => <li key={x} className="max-lg:last:col-span-2"><a href={href(l, 'jobs', { path: x })} onClick={(e) => { e.preventDefault(); go(href(l, 'jobs', { path: x }), true); }} aria-current={x === k ? 'true' : undefined} className="path"><span className="font-display text-lg leading-snug">{w.paths[x].name}</span><span className="text-sm opacity-80">{w[n]}</span></a></li>)}</ul></nav>
+        <article className="panel overflow-hidden" aria-live="polite">
+          <div className="relative isolate grid min-h-72 content-end text-ivory sm:min-h-96"><Photo key={picture} name={photos[picture] ? picture : 'ridge'} plain className="show-in absolute inset-0 -z-10 h-full" sizes="(min-width: 64rem) 62rem, 96vw" /><span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-[#0b1007]/95 via-[#0b1007]/40 to-transparent" /><div className="p-6 sm:p-9"><h2 className="text-3xl font-light text-ivory! sm:text-5xl">{p.name}</h2><p className="mt-2 max-w-2xl text-xl">{p.line}</p></div><By name={photos[picture] ? picture : 'ridge'} className="end-4 top-4" /></div>
+          <div className="grid gap-7 p-6 sm:p-9 md:grid-cols-3">{([[w.needs, p.needs], [w.papers, p.papers]] as [string, string[]][]).map(([h, xs]) => <section key={h}><h3 className="mb-2 text-xl">{h}</h3><ul className="list-disc ps-5 marker:text-copper">{xs.map((x) => <li key={x}>{x}</li>)}</ul></section>)}<section><h3 className="mb-2 text-xl">{w.next}</h3><ol className="list-decimal ps-5 marker:font-semibold marker:text-forest">{p.next.map((x) => <li key={x}>{x}</li>)}</ol></section></div>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 px-6 pb-7 sm:px-9">{closed ? <p className="note note-warm">{t.jobs.closed}</p> : <Link to={to} params={k === 'guide' || k === 'company' ? { kind: k } : undefined} className="btn btn-lime">{k === 'invest' ? t.jobs.invest.cta : w.apply}</Link>}<p className="flex-1 text-sm">{w.track} {w.demo}</p></div>
+        </article>
       </div>
-      <p className="note note-warm mt-4">{j.demo}</p>
-      <div className="mt-4 grid gap-1 px-2"><PhotoCredit name="ridge" /><PhotoCredit name="village" /></div>
     </div>
   );
 }
-export function JobForm({ me }: { me: Me }) {
-  const { t } = useApp(), j = t.jobs, act = useAct(), places = useDestinations();
-  const mine = useRead('my_job', { p_opening: 'support' }), last = mine?.[0];
+export function JobForm({ me, opening }: { me: Me; opening: string }) {
+  const { t } = useApp(), j = t.jobs, act = useAct(), places = useDestinations(), known = opening in t.work2.paths && !['guide', 'company', 'invest'].includes(opening);
+  const mine = useRead('my_job', { p_opening: opening }, known), last = mine?.[0];
+  if (!known) return <NotFound />;
   if (!mine || !places) return <Narrow><p role="status">{t.loading}</p></Narrow>;
   return (
-    <Narrow><p><Link to="jobs" className="link inline-grid min-h-11 content-center">{j.back}</Link></p><h1 className="text-4xl">{j.support.name}</h1>
+    <Narrow><p><Link to="jobs" params={{ path: opening }} className="link inline-grid min-h-11 content-center">{j.back}</Link></p><h1 className="text-4xl">{t.work2.paths[opening as Path].name}</h1>
       {last && <div className={`mt-5 note ${last.status === 'declined' ? 'note-bad' : ''}`}><p className="font-semibold">{j.status[last.status]}</p>{last.note && <p className="break-words">{t.account.reason}: <bdi>{last.note}</bdi></p>}</div>}
       {last?.status !== 'submitted' && last?.status !== 'shortlisted' && <><p className="mt-3 mb-7">{j.formText}</p>
-        <ActionForm action={act(async (f) => { const bad: Record<string, string> = {}; if (!f.languages?.length) bad.languages = 'languages'; if (f.about.length < 20) bad.about = 'about'; else if (f.about.length > 800) bad.about = 'too_long'; if (Object.keys(bad).length) return { fields: bad }; await run('send_job', { opening: 'support', base: f.base, langs: f.languages, about: f.about }); })} errors={t.errors}>
+        <ActionForm action={act(async (f) => { const bad: Record<string, string> = {}; if (!f.languages?.length) bad.languages = 'languages'; if (f.about.length < 20) bad.about = 'about'; else if (f.about.length > 800) bad.about = 'too_long'; if (Object.keys(bad).length) return { fields: bad }; await run('send_job', { opening, base: f.base, langs: f.languages, about: f.about }); })} errors={t.errors}>
           <Select name="base" label={j.base} initial={places[0].slug} options={places.map((p) => [p.slug, p.name])} /><Choices name="languages" label={j.langs} type="checkbox" options={Object.entries(t.languages)} initial={[me.locale]} /><Area name="about" label={j.about} hint={j.aboutHint} /><Submit>{j.send}</Submit>
         </ActionForm></>}
     </Narrow>

@@ -1,11 +1,11 @@
 import { useApp, Link } from '../router';
 import { useRead } from '../db';
 import { day, duration, list, money, num } from '../i18n';
-import { Photo, photoOf } from './photo';
-import { Scene } from './scene';
+import { ExpPhoto } from './photo';
+import { byDay, kindOf, perText } from '../unit';
 import { isTrail, TrailBar } from './trail';
 
-export type Exp = { id: string; slug: string; scene: string; title: string; summary: string; category: string; place: string; provider: string; duration_min: number; price_halalas: number; price_unit: 'person' | 'group'; max_group: number; next_at: Date | null; distance_m: number | null; climb_m: number | null; effort: number };
+export type Exp = { id: string; slug: string; scene: string; title: string; summary: string; category: string; place: string; provider: string; duration_min: number; price_halalas: number; price_unit: 'person' | 'group' | 'day' | 'night'; max_group: number; next_at: Date | null; distance_m: number | null; climb_m: number | null; effort: number; languages?: string[] };
 export type Args = { text?: string; dest?: string; category?: string; lang?: string; date?: string; party?: string; sort?: string };
 export function useExperiences(a: Args, limit = 60) {
   const { locale: l } = useApp();
@@ -17,17 +17,17 @@ export function useProviders(kind: 'guide' | 'company', a: Args = {}) {
   return useRead<Prov>('provider_cards', { p_lang: l, p_kind: kind, p_text: a.text || null, p_destination: a.dest || null, p_language: a.lang || null });
 }
 
-export function ExperienceCard({ e, onDark }: { e: Exp; onDark?: boolean }) {
-  const { t, locale: l } = useApp();
+export function ExperienceCard({ e, onDark, params }: { e: Exp; onDark?: boolean; params?: Record<string, string | undefined> }) {
+  const { t, locale: l } = useApp(), comma = l === 'ar' ? '، ' : ', ', kind = kindOf(e.category);
   return (
-    <Link to={`experiences/${e.slug}`} className={`card group ${onDark ? 'card-dark' : ''}`}>
-      {photoOf(e.scene) ? <Photo name={photoOf(e.scene)} plain className="aspect-[400/240] max-sm:aspect-auto max-sm:h-full max-sm:min-h-34" /> : <Scene kind={e.scene} className="aspect-[400/240] max-sm:aspect-auto max-sm:h-full max-sm:min-h-34" />}
+    <Link to={`experiences/${e.slug}`} params={params} className={`card group ${onDark ? 'card-dark' : ''}`}>
+      <span className="relative block overflow-hidden rounded-[1.25rem] max-sm:rounded-[1.05rem]"><ExpPhoto scene={e.scene} plain className="aspect-[400/250] max-sm:aspect-auto max-sm:h-full max-sm:min-h-34" sizes="(min-width: 64rem) 20rem, (min-width: 40rem) 45vw, 38vw" />{kind !== 'dated' && <span className="absolute start-2 top-2 rounded-full bg-ivory/92 px-2.5 text-xs font-medium text-stone">{t.svc.kinds[kind]}</span>}</span>
       <span className="grid content-start gap-1 px-2.5 pt-4 max-sm:content-center max-sm:gap-0.5 max-sm:py-2 max-sm:ps-3.5">
         <span className="font-display text-lg leading-snug font-medium sm:text-xl group-hover:underline group-hover:underline-offset-4">{e.title}</span>
-        <span className="opacity-80 max-sm:text-sm">{[e.place, duration(e.duration_min, l), t.categories[e.category]].join(l === 'ar' ? '، ' : ', ')}</span>
-        {isTrail(e) && <><span className="my-2 max-sm:hidden"><TrailBar e={e} /></span><span className="text-sm sm:hidden">{num(e.distance_m! / 1000)} {t.exp.km}{l === 'ar' ? '، ' : ', '}{t.exp.climb} {num(e.climb_m!)} {t.home.unit}{l === 'ar' ? '، ' : ', '}{t.exp.efforts[e.effort]}</span></>}
-        <span><strong className="text-lg">{money(e.price_halalas, l)}</strong> {t.exp[e.price_unit]}</span>
-        <span className={`dot mt-2 max-sm:mt-1 max-sm:px-2.5 max-sm:text-xs ${e.next_at ? '' : 'dot-warm'}`}>{e.next_at ? `${t.exp.next}: ${day(e.next_at, l)}` : t.exp.noDates}</span>
+        <span className="opacity-80 max-sm:text-sm">{[e.place, ...(byDay(e.price_unit) || e.category === 'gift' ? [] : [duration(e.duration_min, l)]), t.categories[e.category]].join(comma)}</span>
+        {isTrail(e) && <><span className="my-2 max-sm:hidden"><TrailBar e={e} /></span><span className="text-sm sm:hidden">{num(e.distance_m! / 1000)} {t.exp.km}{comma}{t.exp.climb} {num(e.climb_m!)} {t.home.unit}{comma}{t.exp.efforts[e.effort]}</span></>}
+        <span><strong className="text-lg">{money(e.price_halalas, l)}</strong> {perText(e, t)}</span>
+        <span className={`dot mt-2 max-sm:mt-1 max-sm:px-2.5 max-sm:text-xs ${e.next_at ? '' : 'dot-warm'}`}>{e.next_at ? `${t.exp.next}: ${day(e.next_at, l)}` : t.svc.soldOut}</span>
       </span>
     </Link>
   );

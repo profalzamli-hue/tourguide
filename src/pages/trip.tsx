@@ -2,6 +2,7 @@ import { useEffect, type ReactNode } from 'react';
 import { NotFound } from '../app';
 import { ActionForm, Area, Field, Select, Submit } from '../components/form';
 import { TripExtras } from '../components/extras';
+import { RequestSeen } from '../components/request';
 import { Facts, Narrow } from '../components/ui';
 import { changed, run, useRead } from '../db';
 import { day, people, time, weekday } from '../i18n';
@@ -56,6 +57,7 @@ export function OfficeBooking({ p, id }: { p: Office; id: string }) {
       {p.editor && r.status === 'confirmed' && <section className="mt-8"><h3 className="mb-1 text-xl">{m.start}</h3>{r.can_start ? <><p className="mb-4">{m.startText}</p><ActionForm action={start} errors={t.errors}><Field name="code" label={m.enterCode} inputMode="numeric" ltr autoComplete="off" /><Submit>{m.startGo}</Submit></ActionForm></> : <p>{m.startLater}</p>}
         {r.can_mark && <details className="mt-4"><summary className="link min-h-11 cursor-pointer content-center">{m.noShow}</summary><p className="my-3">{m.noShowText}</p><Button run={() => run('mark_no_show', { booking: id })}>{m.noShowGo}</Button></details>}</section>}
       {p.editor && r.status === 'in_progress' && <section className="mt-8"><p className="mb-4">{m.finishText}</p><ActionForm action={act(() => run('finish_trip', { booking: id }))} errors={t.errors}><Submit>{m.finishGo}</Submit></ActionForm></section>}
+      <RequestSeen value={r.request} title={t.req.seen} />
       <TripExtras id={id} office={p.editor && ['confirmed', 'in_progress', 'completed'].includes(r.status)} />
       <Messages id={id} open={r.can_message && p.editor} />
     </div>

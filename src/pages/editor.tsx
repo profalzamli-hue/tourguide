@@ -6,7 +6,7 @@ import { useDestinations } from './home';
 import { useAct, type Office } from './work';
 
 const lines = (v: string) => v.split('\n').map((x) => x.trim()).filter(Boolean);
-const scenes: Record<string, string> = { heritage: 'towers', nature: 'juniper', food: 'qatt', craft: 'qatt', photo: 'fog', hiking: 'ridge', cycling: 'valley' };
+const scenes: Record<string, string> = { heritage: 'towers', nature: 'juniper', food: 'dinner', craft: 'qatt', photo: 'fog', hiking: 'ridge', cycling: 'valley', museum: 'museum', market: 'souk', photographer: 'camera', car: 'car', transfer: 'driver', stay: 'resort', stories: 'fire', gift: 'gift' };
 const uuid = /^[0-9a-f-]{36}$/;
 
 export function Editor({ p, id }: { p: Office; id: string }) {
@@ -60,7 +60,7 @@ export function Editor({ p, id }: { p: Office; id: string }) {
             {guides && <Select name="lead_id" label={f.lead} hint={f.leadHint} initial={c.lead_id ?? ''} options={[['', f.leadNone], ...guides.map((g) => [g.id, g.name] as [string, string])]} />}
           </div>
           <div className={group}><h3 className={h}>{f.practical}</h3>
-            <div className={two}><Field name="price" label={f.price} hint={f.priceHint} initial={price} inputMode="numeric" ltr /><Select name="price_unit" label={f.unit} initial={c.price_unit ?? 'person'} options={[['person', f.units.person], ['group', f.units.group]]} /></div>
+            <div className={two}><Field name="price" label={f.price} hint={f.priceHint} initial={price} inputMode="numeric" ltr /><Select name="price_unit" label={f.unit} initial={c.price_unit ?? 'person'} options={Object.entries(t.svc.unit)} /></div>
             <div className="grid gap-5 sm:grid-cols-3"><Field name="duration_min" label={f.duration} hint={f.durationHint} type="number" min="30" inputMode="numeric" initial={String(c.duration_min ?? 120)} /><Field name="max_group" label={f.max} type="number" min="1" inputMode="numeric" initial={String(c.max_group ?? 6)} /><Select name="effort" label={f.effort} initial={String(c.effort ?? 1)} options={[1, 2, 3].map((n) => [String(n), t.exp.efforts[n]])} /></div>
             <div className={two}><Field name="distance_km" label={f.distance} hint={f.trailOnly} inputMode="numeric" ltr initial={c.distance_m ? String(c.distance_m / 1000) : ''} /><Field name="climb_m" label={f.climb} hint={f.trailOnly} inputMode="numeric" ltr initial={c.climb_m == null ? '' : String(c.climb_m)} /></div>
             <Choices name="languages" label={f.languages} type="checkbox" options={p.languages.map((x) => [x, t.languages[x]])} initial={c.languages ?? p.languages} />

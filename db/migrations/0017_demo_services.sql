@@ -120,7 +120,7 @@ insert into availability_rules (experience_id, weekday, start_time, capacity) va
 ('00000000-0000-4000-8000-000000000428', 5, '12:00', 1),
 ('00000000-0000-4000-8000-000000000428', 6, '12:00', 1);
 -- The photographs follow the activity, not the category.
-update experiences set scene = 'oldtown' where slug = 'old-abha-morning'; update experiences set scene = 'dinner' where slug = 'asiri-table'; update experiences set scene = 'summits' where slug = 'two-summits'; update experiences set scene = 'spices' where slug = 'khamis-market';
+update experiences set scene = 'oldtown' where slug = 'old-abha-morning'; update experiences set scene = 'feast' where slug = 'asiri-table'; update experiences set scene = 'summits' where slug = 'two-summits'; update experiences set scene = 'spices' where slug = 'khamis-market';
 update experience_versions v set content = v.content || jsonb_build_object('scene', e.scene) from experiences e where e.id = v.experience_id and e.slug in ('old-abha-morning', 'asiri-table', 'two-summits', 'khamis-market');
 select roll_slots();
 insert into openings values ('service', 3, 'مقدّم خدمة: سيارة أو إقامة أو ضيافة', 'Service provider: cars, stays or hospitality', true), ('photographer', 4, 'مصوّر فوتوغرافي أو فيديو', 'Photographer or filmmaker', true), ('storyteller', 5, 'راوٍ أو راوية من أهل المنطقة', 'Storyteller from the region', true);

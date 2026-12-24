@@ -9,7 +9,7 @@ import { useDestinations } from './home';
 
 function useArrive() {
   const { locale, parts, params } = useApp();
-  return () => { if (parts[0] !== 'login') return; const e = params.get('exp'); go(e && /^[\w-]+$/.test(e) ? href(locale, `experiences/${e}`, { slot: params.get('slot') ?? undefined, party: params.get('party') ?? undefined }) : href(locale, 'account')); };
+  return () => { if (parts[0] !== 'login') return; const e = params.get('exp'); if (params.get('back') === 'day') return go(href(locale, 'day')); go(e && /^[\w-]+$/.test(e) ? href(locale, `experiences/${e}`, Object.fromEntries(['slot', 'party', 'units', 'add'].map((k) => [k, params.get(k) ?? undefined]))) : href(locale, 'account')); };
 }
 type Ready = { id: string; full_name: string; role: string };
 export function Login() {
@@ -18,7 +18,7 @@ export function Login() {
     <Narrow>
       <h1 className="text-4xl">{a.title}</h1>
       <p className="mt-2 mb-8">{shared ? a.sharedText : a.text}</p>
-      {params.get('exp') && <p className="mb-8 note note-warm font-medium">{shared ? t.book.loginShared : t.book.loginWhy}</p>}
+      {(params.get('exp') || params.get('back')) && <p className="mb-8 note note-warm font-medium">{shared ? t.book.loginShared : t.book.loginWhy}</p>}
       {shared ? <SharedLogin /> : <DemoLogin />}
     </Narrow>
   );

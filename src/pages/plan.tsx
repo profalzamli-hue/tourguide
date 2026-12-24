@@ -1,184 +1,269 @@
-import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Gate } from '../components/gate';
 import { Narrow } from '../components/ui';
-import { closePlan, usePlan, type Phase, type Plan } from '../plan';
+import { closePlan, usePlan, type Plan, type Tag } from '../plan';
 import { go, href, useApp } from '../router';
+import './plan.css';
 
-const DAY = 86_400_000, week = 7 * DAY, ar = (d: number, o: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' }) => new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { ...o, timeZone: 'UTC' }).format(d);
-const fmt = (x: number) => Math.round(x).toLocaleString('en-US');
-const weeks = (n: number) => (n >= 3 && n <= 10 ? `${n} أسابيع` : `${n} أسبوعًا`);
+/* Layout and generic labels only. Every word and number of the study comes from the sealed file (see ../plan.ts). */
+const DAY = 86_400_000;
+const date = (d: string | number, o: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' }) => new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { ...o, timeZone: 'UTC' }).format(typeof d === 'string' ? Date.parse(d) : d);
+const fmt = (x: number, digits = 0) => { const s = Math.abs(x).toLocaleString('en-US', { maximumFractionDigits: digits, minimumFractionDigits: digits }); return x < 0 && Number(s.replace(/,/g, '')) ? `\u2066\u2212${s}\u2069` : s; };
 const Data = createContext<Plan>(null!);
-/** Marks a block once it has come into view, so its drawing starts when somebody is there to see it. */
-function Seen({ children, className = '', as: As = 'div', id }: { children: ReactNode; className?: string; as?: 'div' | 'section'; id?: string }) {
-  const box = useRef<HTMLDivElement>(null), [on, setOn] = useState(false);
-  useEffect(() => { const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setOn(true); o.disconnect(); } }, { threshold: 0.12 }); o.observe(box.current!); return () => o.disconnect(); }, []);
-  return <As ref={box as never} id={id} className={`${className} ${on ? 'seen' : ''}`}>{children}</As>;
+const read = <T,>(key: string, or: T): T => { try { return JSON.parse(localStorage.getItem(key) ?? '') ?? or; } catch { return or; } };
+/** State kept on this device only. */
+function useKept<T>(key: string, or: T) { const [v, set] = useState<T>(() => read(key, or)); return [v, (n: T) => { set(n); try { localStorage.setItem(key, JSON.stringify(n)); } catch { /* this visit only */ } }] as const; }
+
+/** Text with [n] turned into links to the sources. */
+function T({ children }: { children: string }) {
+  const { sources } = useContext(Data);
+  return <>{children.split(/(\[\d+\])/).map((p, i) => { const s = /^\[\d+\]$/.test(p) && sources.find((x) => `[${x.n}]` === p); return s ? <a key={i} href={s.url} target="_blank" rel="noreferrer" className="st-src" aria-label={`المصدر ${s.n}: ${s.title}`} title={`${s.title}، ${s.date}`}>{s.n}</a> : p; })}</>;
 }
-const saved = (): string[] => { try { return JSON.parse(localStorage.getItem('plan-ticks') ?? '[]'); } catch { return []; } };
-function useTicks() {
-  const [ticks, set] = useState(saved);
-  return { has: (k: string) => ticks.includes(k), flip: (k: string) => { const n = ticks.includes(k) ? ticks.filter((x) => x !== k) : [...ticks, k]; set(n); try { localStorage.setItem('plan-ticks', JSON.stringify(n)); } catch { /* this visit only */ } } };
+const tags: Record<Tag, [string, string]> = { src: ['مصدر', 'M5 12.5l4.500 4.500L19 7.500'], est: ['تقدير منّا', 'M4 14c3-6 5 4 8-1s5 2 8-3'], check: ['يحتاج تحققًا', 'M12 6v7M12 17.500v.5'] };
+const Chip = ({ tag }: { tag: Tag }) => <span className={`st-chip st-chip-${tag}`}><svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d={tags[tag][1]} /></svg>{tags[tag][0]}</span>;
+function Head({ n, title, children }: { n?: string; title: string; children?: ReactNode }) { return <div className="st-head">{n && <span aria-hidden className="st-num">{n}</span>}<div><h2 className="text-3xl font-light sm:text-5xl">{title}</h2>{children && <p className="mt-3 max-w-2xl text-lg">{children}</p>}</div></div>; }
+const H3 = ({ children, note }: { children: ReactNode; note?: ReactNode }) => <div className="st-h3 mt-12 mb-5 max-w-3xl first:mt-0"><h3 className="text-2xl sm:text-3xl">{children}</h3>{note && <p className="mt-1.5">{note}</p>}</div>;
+/** A table that becomes a list of cards on a phone. The roles stay, so a screen reader still hears a table. */
+function Table({ label, head, rows, className = '' }: { label: string; head: string[]; rows: ReactNode[][]; className?: string }) {
+  return <table role="table" aria-label={label} className={`st-table ${className}`}><thead role="rowgroup"><tr role="row">{head.map((h) => <th key={h} role="columnheader" scope="col">{h}</th>)}</tr></thead><tbody role="rowgroup">{rows.map((r, i) => <tr key={i} role="row">{r.map((c, j) => j ? <td key={j} role="cell" data-label={head[j]}><div>{c}</div></td> : <th key={j} role="rowheader" scope="row">{c}</th>)}</tr>)}</tbody></table>;
 }
-type Ticks = ReturnType<typeof useTicks>;
-function Src({ of }: { of: number[] }) { const { sources } = useContext(Data); return <>{of.map((n) => { const s = sources.find((x) => x.n === n); return s && <a key={n} href={s.url} target="_blank" rel="noreferrer" aria-label={`المصدر ${n}: ${s.title}`} title={s.title} className="ms-1 inline-grid min-h-6 min-w-6 place-items-center rounded-full border border-current/40 px-1 align-middle text-xs no-underline hover:border-current">{n}</a>; })}</>; }
-const cited = (text: string) => { const [, body, n] = /^(.*?)\s*(?:\[(\d+)\])?$/s.exec(text)!; return <>{body}{n && <Src of={[Number(n)]} />}</>; };
-function Head({ title, children }: { title: string; children?: ReactNode }) { return <div className="mb-6 max-w-3xl"><h2 className="text-3xl font-light sm:text-5xl">{title}</h2>{children && <p className="mt-2 text-lg">{children}</p>}</div>; }
+function Tick({ id, children }: { id: string; children: ReactNode }) {
+  const [on, set] = useKept(`plan-tick-${id}`, false);
+  return <label className="st-tick"><input type="checkbox" checked={on} onChange={() => set(!on)} /><span className={on ? 'opacity-75' : ''}>{children}</span></label>;
+}
 
 export function PlanPage() {
   const { locale } = useApp(), plan = usePlan();
   if (!plan) return <><Narrow><h1 className="text-4xl">إدارة المشروع</h1><p className="mt-2">هذه الصفحة لفريق المشروع.</p></Narrow><Gate onClose={() => { if (location.hash.includes('/plan')) go(href(locale, '')); }} /></>;
-  return <Data value={plan}><Board plan={plan} /></Data>;
+  if (plan.v !== 2) return <Narrow><h1 className="text-4xl">دراسة المشروع</h1><p className="note note-warm mt-4">ملف الدراسة من إصدار أقدم من هذه الصفحة. أعد ختمه ثم افتح الصفحة من جديد.</p></Narrow>;
+  return <Data value={plan}><Study plan={plan} /></Data>;
 }
-const parts: [string, string][] = [['insights', 'ما يغيّر القرار'], ['model', 'كيف نعمل'], ['phases', 'المراحل'], ['time', 'الجدول'], ['money', 'اقتصاد الرحلة'], ['others', 'المنصات'], ['needs', 'حاجات السائح'], ['risks', 'المخاطر'], ['rules', 'الأنظمة'], ['who', 'الأدوار'], ['sources', 'المصادر']];
-function Board({ plan }: { plan: Plan }) {
-  const ticks = useTicks(), start = Date.parse(plan.start), now = Date.now();
-  const spans = plan.phases.reduce<{ from: number; to: number }[]>((a, p) => { const from = a.at(-1)?.to ?? start; return [...a, { from, to: from + p.weeks * week }]; }, []);
-  const live = Math.max(0, spans.findIndex((s) => now < s.to)), [at, setAt] = useState(live), first = plan.phases[live], keys = first.gate.map((_, i) => `g${live}-${i}`), done = keys.filter(ticks.has).length;
-  const jump = (id: string) => document.getElementById(id)?.scrollIntoView();
+
+const parts: [string, string][] = [['decision', 'القرار'], ['customer', 'العميل الأول'], ['demand', 'الطلب'], ['model', 'النموذج المالي'], ['path', 'المسؤوليات'], ['test', 'خطة 90 يومًا'], ['sources', 'المصادر']];
+function Study({ plan }: { plan: Plan }) {
+  const [at, setAt] = useState('decision');
+  useEffect(() => {
+    const o = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) setAt(e.target.id); }), { rootMargin: '-30% 0px -60% 0px' });
+    parts.forEach(([id]) => { const el = document.getElementById(id); if (el) o.observe(el); });
+    let shut: HTMLDetailsElement[] = [];
+    const open = () => { shut = [...document.querySelectorAll<HTMLDetailsElement>('.st details:not([open])')]; shut.forEach((d) => { d.open = true; }); }, back = () => { shut.forEach((d) => { d.open = false; }); };
+    addEventListener('beforeprint', open); addEventListener('afterprint', back);
+    return () => { o.disconnect(); removeEventListener('beforeprint', open); removeEventListener('afterprint', back); };
+  }, []);
   return (
-    <div lang="ar" dir="rtl" className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-3 px-3 pt-4 pb-3 sm:gap-4">
-      <section className="plan-hero relative isolate overflow-hidden rounded-[1.75rem] bg-brand p-6 text-ivory sm:p-12">
-        <svg aria-hidden viewBox="0 0 1200 400" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 -z-10 h-2/3 w-full"><path d="M0 400V250L150 170 260 230 420 90 560 210 700 130 860 240 1010 120 1200 230V400Z" fill="#0c514b" /><path d="M0 400V320L200 240 330 300 520 190 690 300 850 220 1000 300 1200 210V400Z" fill="#052c29" /></svg>
-        <div className="flex flex-wrap items-start justify-between gap-4"><h1 className="max-w-3xl text-4xl leading-tight text-ivory! sm:text-6xl">{plan.title}</h1><button className="min-h-11 rounded-full border border-ivory/50 px-5 hover:bg-white/10" onClick={closePlan}>أقفل الصفحة</button></div>
-        <p className="mt-4 max-w-2xl text-lg">{plan.lead}</p>
-        <dl className="mt-9 grid gap-3 sm:grid-cols-3">{[
-          ['المرحلة الآن', first.name, now < start ? `تبدأ ${ar(start)}` : `المرحلة ${live + 1} من ${plan.phases.length}`],
-          ['حتى بوابتها', `${fmt(Math.max(0, Math.ceil((spans[live].to - now) / DAY)))} يومًا`, `الموعد المقدّر ${ar(spans[live].to)}`],
-          ['شروط العبور', `${done} من ${keys.length}`, 'علّمها في قسم المراحل']].map(([k, v, n]) => <div key={k} className="rounded-2xl bg-black/25 p-5"><dt>{k}</dt><dd className="mt-1 font-display text-3xl font-light text-lime">{v}</dd><dd className="text-sm">{n}</dd></div>)}</dl>
-        <p className="mt-8 max-w-3xl border-s-3 border-lime ps-5 font-display text-xl leading-relaxed sm:text-2xl">{plan.thesis}</p>
-      </section>
-      <nav aria-label="أقسام الخطة" className="tabs mx-auto">{parts.map(([id, name]) => <button key={id} onClick={() => jump(id)} className="min-h-11 flex-none rounded-full px-4 hover:bg-white">{name}</button>)}</nav>
-
-      <Seen as="section" id="insights" className="pt-6"><Head title="خمس نتائج تغيّر القرار" /><ol className="grid gap-3 sm:gap-4 md:grid-cols-6">{plan.insights.map((x, i) => <li key={x.title} className={`rise panel grid content-between gap-5 p-6 sm:p-7 ${i < 2 ? 'md:col-span-3' : 'md:col-span-2'}`} style={{ '--i': i } as never}><div><p aria-hidden dir="ltr" className="text-end font-display text-5xl font-light text-brand">{x.n}</p><h3 className="mt-3 text-xl sm:text-2xl">{x.title}</h3><p className="mt-2">{x.text}<Src of={x.src} /></p></div><p className="note"><strong className="font-semibold">القرار:</strong> {x.do}</p></li>)}</ol></Seen>
-
-      <Model plan={plan} />
-      <Phases plan={plan} spans={spans} at={at} setAt={setAt} ticks={ticks} live={live} />
-      <Time plan={plan} spans={spans} now={now} pick={(i) => { setAt(i); jump('phases'); }} />
-      <Money plan={plan} />
-      <Others plan={plan} />
-      <Needs plan={plan} />
-      <Risks plan={plan} />
-      <section id="rules" className="panel p-5 sm:p-10"><Head title="الأنظمة والتراخيص">ما يبدو لازمًا للمنصة. يؤكده محامٍ ومحاسب.</Head><ul className="grid gap-x-10 md:grid-cols-2">{plan.rules.map((r) => <li key={r.name} className="border-t border-stone/15 py-4"><h3 className="text-lg font-medium">{r.name}</h3><p className="text-sm text-stone/80">{r.who}</p><p className="mt-1">{r.need}<Src of={r.src} /></p></li>)}</ul>
-        <h3 className="mt-8 mb-3 text-2xl">ثمانية أسئلة للمحامي والمحاسب</h3><p className="mb-3">علّم ما أُجيب عنه كتابة.</p><Ticked items={plan.questions} prefix="q" ticks={ticks} /></section>
-      <Who plan={plan} />
-      <section id="sources" className="panel p-5 sm:p-10"><Head title="المصادر وما لم يُحسم" /><h3 className="mb-2 text-xl">لم يُحسم بعد</h3><ul className="mb-7 grid gap-2">{plan.open.map((x) => <li key={x} className="note note-warm">{x}</li>)}</ul><h3 className="mb-2 text-xl">المصادر</h3><ol className="grid gap-x-10 md:grid-cols-2">{plan.sources.map((s) => <li key={s.n} className="flex gap-3 border-t border-stone/12 py-1.5"><span className="w-6 shrink-0 pt-2 text-center text-sm">{s.n}</span><a className="link grid min-h-11 content-center" href={s.url} target="_blank" rel="noreferrer">{s.title}<span className="text-sm font-normal">{s.date}</span></a></li>)}</ol><p className="mt-6 text-sm">{plan.method} آخر تحديث: {ar(Date.parse(plan.updated))}.</p></section>
+    <div lang="ar" dir="rtl" className="st mx-auto max-w-6xl px-3 pt-4 pb-3">
+      <Decision plan={plan} />
+      <div className="st-body">
+        <nav aria-label="أقسام الدراسة" className="st-index">{parts.map(([id, name]) => <button key={id} aria-current={at === id || undefined} onClick={() => document.getElementById(id)?.scrollIntoView()}>{name}</button>)}<button className="st-print" onClick={() => print()}>اطبع أو احفظ PDF</button></nav>
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4"><Customer plan={plan} /><Demand plan={plan} /><Model plan={plan} /><Path plan={plan} /><Test plan={plan} /><Sources plan={plan} /></div>
+      </div>
     </div>
   );
 }
-function Ticked({ items, prefix, ticks }: { items: string[]; prefix: string; ticks: Ticks }) {
-  return <ul className="grid gap-1">{items.map((x, i) => { const k = `${prefix}-${i}`; return <li key={k}><label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-xl px-2 py-2 hover:bg-white"><input type="checkbox" checked={ticks.has(k)} onChange={() => ticks.flip(k)} className="mt-1 size-5 shrink-0 accent-[#073f3b]" /><span className={ticks.has(k) ? 'text-stone/75 line-through' : ''}>{x}</span></label></li>; })}</ul>;
-}
 
-/** Traveller, Sabr, guide: three things travel between them, one at a time. */
-function Model({ plan }: { plan: Plan }) {
-  const [k, setK] = useState<'money' | 'trust' | 'info'>('money'), names = { money: 'المال', trust: 'الثقة', info: 'المعلومة' }, who = ['السائح', 'سبر', 'المرشد'], back = k !== 'money';
+function Decision({ plan }: { plan: Plan }) {
+  const [say, setSay] = useKept('plan-decision', '');
   return (
-    <Seen as="section" id="model" className="panel-dark p-5 sm:p-10"><Head title="كيف تعمل الشركة الوسيطة؟">اختر ما ينتقل بين الأطراف، وشاهد طريقه.</Head>
-      <div role="group" aria-label="ما الذي ينتقل؟" className="mb-8 flex flex-wrap gap-2">{(Object.keys(names) as (keyof typeof names)[]).map((x) => <button key={x} aria-pressed={k === x} onClick={() => setK(x)} className="min-h-11 rounded-full border border-ivory/50 px-5 aria-pressed:border-lime aria-pressed:bg-lime aria-pressed:font-semibold aria-pressed:text-stone">{names[x]}</button>)}</div>
-      <ol key={k} className="grid gap-0 md:grid-cols-[1fr_5rem_1fr_5rem_1fr] md:items-center">{who.map((w, i) => [i > 0 && <li key={`${w}-`} aria-hidden className={`wire ${back ? 'wire-both' : ''}`}><i /><i /><i /></li>, <li key={w} className={`grid gap-1 rounded-3xl p-5 text-center md:min-h-44 md:content-center ${i === 1 ? 'bg-lime text-stone' : 'border border-ivory/40'}`}><strong className="font-display text-2xl font-normal">{w}</strong><span>{plan.flow[k][i]}</span></li>])}</ol>
-    </Seen>
-  );
-}
-
-const camps: [number, number][] = [[7, 84], [24, 66], [41, 71], [58, 45], [76, 33], [92, 14]];
-function Phases({ plan, spans, at, setAt, ticks, live }: { plan: Plan; spans: { from: number; to: number }[]; at: number; setAt: (i: number) => void; ticks: Ticks; live: number }) {
-  const p: Phase = plan.phases[at], box = 'rounded-3xl bg-white/70 p-5 sm:p-6', line = camps.map(([x, y]) => `${1000 - x * 10} ${y * 4}`).join('L');
-  return (
-    <Seen as="section" id="phases" className="pt-6"><Head title="ست مراحل إلى القمة">اضغط على مخيم لترى ما تحتاجه مرحلته. لا نغادر مخيمًا قبل شروط العبور.</Head>
-      <div className="panel overflow-hidden"><div className="relative h-72 bg-linear-to-b from-[#cfe3e6] to-[#eef1dc] sm:h-96">
-        <svg aria-hidden viewBox="0 0 1000 400" preserveAspectRatio="none" className="absolute inset-0 size-full"><path d="M0 400V20L80 56 160 110 240 130 330 150 420 180 505 200 590 284 680 262 760 264 850 320 930 336 1000 370V400Z" fill="#9dbb93" /><path d="M0 400V130L120 190 260 235 420 285 560 345 700 330 850 380 1000 395V400Z" fill="#5f8a62" /><path d="M0 400V250L200 300 380 350 600 392 1000 400Z" fill="#2f5b45" />
-          <path className="trail" d={`M${line}`} fill="none" stroke="#073f3b" strokeWidth="4" strokeLinejoin="round" vectorEffect="non-scaling-stroke" /></svg>
-        {plan.phases.map((x, i) => <button key={x.name} onClick={() => setAt(i)} aria-pressed={i === at} style={{ right: `${camps[i][0]}%`, top: `${camps[i][1]}%`, '--i': i } as never} className="camp group absolute grid size-12 translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-3 border-ivory bg-brand font-display text-xl text-ivory shadow-lg aria-pressed:bg-lime aria-pressed:text-stone sm:size-14">{i + 1}<span className="sr-only">: {x.name}</span>{i === live && <span aria-hidden className="pulse absolute -inset-1.5 rounded-full border-3 border-gold" />}
-          <span aria-hidden className={`absolute top-full mt-1.5 rounded-full bg-ivory px-2.5 text-sm whitespace-nowrap text-stone ${i === at ? '' : 'hidden sm:block'} ${i === 5 ? 'left-0' : i === 0 ? 'right-0' : ''}`}>{x.short}</span></button>)}
+    <section id="decision" className="st-cover">
+      <div className="st-cover-top"><p className="font-medium">دراسة المشروع، خاصة بصاحبه. آخر تحديث: {date(plan.updated)}</p><div className="no-print flex flex-wrap gap-2"><button className="st-ghost" onClick={() => print()}>اطبع أو احفظ PDF</button><button className="st-ghost" onClick={closePlan}>أقفل الصفحة</button></div></div>
+      <h1 className="font-display text-xl font-normal! text-lime! sm:text-2xl">{plan.title}</h1>
+      <p className="st-answer">{plan.answer}</p>
+      <p className="mt-5 max-w-2xl text-lg">{plan.lead}</p>
+      <ol className="st-reasons">{plan.reasons.map((r) => <li key={r.title}><p className="font-display text-4xl font-light text-lime sm:text-5xl"><bdi dir="rtl">{r.n}</bdi></p><h2 className="mt-2 text-xl text-ivory!">{r.title}</h2><p className="mt-1.5"><T>{r.text}</T></p></li>)}</ol>
+      <div className="st-sheet">
+        <div className="grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
+          <div><h2 className="mb-4 text-2xl">ما يجب أن يصحّ</h2><ul className="grid">{plan.must.map((m, i) => <li key={m.what} className="border-t border-stone/15 py-2 first:border-0 first:pt-0"><Tick id={`must-${i}`}><strong className="font-semibold">{m.what}</strong><span className="block">{m.how}. قبل {date(m.by, { day: 'numeric', month: 'long' })}.</span></Tick></li>)}</ul></div>
+          <div className="st-risk"><h2 className="text-lg font-medium!">أكبر مخاطرة</h2><p className="mt-1 font-display text-xl leading-relaxed">{plan.risk.title}</p><p className="mt-3"><T>{plan.risk.text}</T></p><p className="mt-3 border-t border-stone/20 pt-3"><strong className="font-semibold">كيف نتقيها:</strong> {plan.risk.do}</p></div>
+        </div>
+        <h2 className="mt-9 mb-4 text-2xl">مواعيد المراجعة</h2>
+        <ol className="st-reviews">{plan.reviews.map((r) => <li key={r.date}><time dateTime={r.date} className="font-display text-lg text-brand">{date(r.date)}</time><strong className="block font-semibold">{r.title}</strong><span>{r.look}</span></li>)}</ol>
+        <div className="mt-9 grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:gap-12">
+          <div><h2 className="mb-3 text-2xl">البدائل الثلاثة</h2><dl className="grid gap-3">{plan.options.map((o) => <div key={o.name}><dt className="font-semibold">{o.name}{o.pick && <span className="ms-2 rounded-full bg-lime px-2.5 py-0.5 text-sm">نوصي به</span>}</dt><dd>{o.why}</dd></div>)}</dl></div>
+          <div className="rounded-3xl border-2 border-brand p-5 sm:p-6"><h2 className="mb-3 text-2xl">القرار المطلوب منك</h2><ol className="mb-4 grid list-decimal gap-1.5 ps-5">{plan.ask.map((a) => <li key={a}>{a}</li>)}</ol>
+            <fieldset><legend className="sr-only">قرارك</legend><div className="flex flex-wrap gap-2">{['أوافق', 'أوافق بشرط', 'أؤجل'].map((x) => <label key={x} className="choice cursor-pointer"><input type="radio" name="decision" checked={say === x} onChange={() => setSay(x)} />{x}</label>)}</div></fieldset><p className="mt-3 text-sm">يُحفظ اختيارك على هذا الجهاز، ويظهر في النسخة المطبوعة.</p></div>
+        </div>
       </div>
-      <div key={at} className="appear grid gap-6 p-5 sm:p-9" aria-live="polite"><div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3"><div><h3 className="text-3xl sm:text-4xl">{at + 1}. {p.name}</h3><p className="mt-1 max-w-2xl text-lg">{p.goal}</p></div><p className="dot">{weeks(p.weeks)} تقديرًا: {ar(spans[at].from, { day: 'numeric', month: 'long' })} إلى {ar(spans[at].to)}</p></div>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-4 border-y border-stone/15 py-5 md:grid-cols-4">{p.kpis.map(([n, l]) => <div key={l} className="flex flex-col-reverse justify-end"><dt>{l}</dt><dd className="font-display text-2xl font-light text-brand sm:text-3xl">{n}</dd></div>)}</dl>
-        <div><h4 className="mb-3 font-display text-2xl">ما تحتاجه المرحلة</h4><div className="grid gap-3 md:grid-cols-2">
-          <div className={box}><h5 className="mb-3 font-medium">الناس</h5><ul className="grid gap-2.5">{p.people.map(([n, f]) => <li key={n} className="flex items-center justify-between gap-4"><span>{n}</span><span className="flex items-center gap-2 text-sm"><span aria-hidden className="flex">{f ? Array.from({ length: Math.ceil(f) }, (_, i) => <Person key={i} fill={Math.min(1, f - i)} />) : <Person fill={0} />}</span>{f ? (f === 1 ? 'متفرغ' : f < 1 ? `${f * 100}% من وقته` : `${f} متفرغين`) : 'بالمهمة'}</span></li>)}</ul></div>
-          <div className={box}><h5 className="mb-3 font-medium">الميزانية</h5><dl className="grid gap-3">{p.budget.map(([k, v]) => <div key={k}><dt className="text-sm text-stone/80">{k}</dt><dd>{cited(v)}</dd></div>)}</dl></div>
-          <div className={box}><h5 className="mb-3 font-medium">التقنية</h5><List items={p.tech} /></div><div className={box}><h5 className="mb-3 font-medium">النظام</h5><List items={p.legal} /></div></div></div>
-        <div className="grid gap-6 md:grid-cols-2"><div><h4 className="mb-3 font-display text-2xl">ما ينتج عنها</h4><List items={p.deliver} /></div><div><h4 className="mb-3 font-display text-2xl">أبرز المخاطر</h4><dl className="grid gap-3">{p.risks.map(([r, a]) => <div key={r}><dt className="font-medium">{r}</dt><dd>{a}</dd></div>)}</dl></div></div>
-        <div className="grid gap-3 md:grid-cols-2"><div className={box}><h4 className="mb-1 font-display text-2xl">أول خمسة أفعال</h4><Ticked items={p.first} prefix={`a${at}`} ticks={ticks} /></div><div className="rounded-3xl border-2 border-gold p-5 sm:p-6"><h4 className="mb-1 font-display text-2xl">شروط العبور</h4><Ticked items={p.gate} prefix={`g${at}`} ticks={ticks} /></div></div>
-        <p className="text-sm">تُحفظ العلامات على هذا الجهاز وحده.</p>
-        <div className="flex justify-between gap-3">{at > 0 ? <button className="btn btn-line" onClick={() => setAt(at - 1)}>المرحلة السابقة</button> : <span />}{at < 5 && <button className="btn" onClick={() => setAt(at + 1)}>المرحلة التالية</button>}</div>
-      </div></div>
-    </Seen>
-  );
-}
-const List = ({ items }: { items: string[] }) => <ul className="grid list-disc gap-1.5 ps-5 marker:text-gold">{items.map((x) => <li key={x}>{cited(x)}</li>)}</ul>;
-function Person({ fill }: { fill: number }) { const id = useId(); return <svg viewBox="0 0 20 24" className="h-6 w-5"><defs><clipPath id={id}><rect y={24 - 24 * fill} width="20" height="24" /></clipPath></defs>{[['#c9d2c4', ''], ['#073f3b', `url(#${id})`]].map(([c, clip]) => <g key={c} fill={c} clipPath={clip || undefined}><circle cx="10" cy="6" r="4.5" /><path d="M2 23c0-7 3-10.500 8-10.500S18 16 18 23Z" /></g>)}</svg>; }
-
-function Time({ plan, spans, now, pick }: { plan: Plan; spans: { from: number; to: number }[]; now: number; pick: (i: number) => void }) {
-  const a = spans[0].from, z = spans.at(-1)!.to, pos = (d: number) => Math.min(100, Math.max(0, ((d - a) / (z - a)) * 100)), summers = [2027, 2028].map((y) => [Date.UTC(y, 5, 1), Date.UTC(y, 8, 1)]), quarters: number[] = [];
-  for (let d = new Date(Date.UTC(2027, 0, 1)); d.getTime() < z; d.setUTCMonth(d.getUTCMonth() + 3)) quarters.push(d.getTime());
-  return (
-    <Seen as="section" id="time" className="panel p-5 sm:p-10"><Head title="الجدول الزمني">المدد تقديرات. الشريط المظلل موسم الصيف في عسير.</Head>
-      <div className="relative pt-8 pb-2">{quarters.map((q) => <span key={q} className="absolute inset-y-0 border-s border-stone/15 ps-1.5 text-xs whitespace-nowrap max-sm:nth-[even]:text-transparent" style={{ insetInlineStart: `${pos(q)}%` }}>{ar(q, { month: 'short', year: '2-digit' })}</span>)}
-        {summers.map(([f, t]) => <span key={f} aria-hidden className="absolute top-6 bottom-0 bg-[#e9c46a]/25" style={{ insetInlineStart: `${pos(f)}%`, width: `${pos(t) - pos(f)}%` }} />)}
-        <ol className="relative grid gap-2.5">{plan.phases.map((p, i) => { const w = pos(spans[i].to) - pos(spans[i].from), late = pos(spans[i].from) > 55; return <li key={p.name} className="relative h-11"><button onClick={() => pick(i)} className="bar-in absolute inset-y-0 rounded-lg bg-brand hover:bg-[#0c5a54]" style={{ insetInlineStart: `${pos(spans[i].from)}%`, width: `calc(${w}% - 2px)`, '--i': i } as never} aria-label={`${p.name}: ${ar(spans[i].from)} إلى ${ar(spans[i].to)}، ${weeks(p.weeks)}`} /><span aria-hidden className="pointer-events-none absolute inset-y-0 grid content-center px-2 text-sm font-medium whitespace-nowrap" style={late ? { insetInlineEnd: `${100 - pos(spans[i].from)}%` } : { insetInlineStart: `${pos(spans[i].to)}%` }}>{p.name}، {weeks(p.weeks)}</span></li>; })}</ol>
-        {now > a && now < z && <span aria-hidden className="absolute inset-y-6 border-s-2 border-gold" style={{ insetInlineStart: `${pos(now)}%` }} />}</div>
-      <h3 className="mt-9 mb-1 text-2xl">المسار الحرج</h3><p className="mb-4">تأخر أسبوع في أي حلقة يؤخر الإطلاق أسبوعًا. أما تأخر شاشة جديدة فلا يؤخره.</p>
-      <ol className="chain flex flex-wrap gap-y-3">{plan.critical.map((c, i) => <li key={c} style={{ '--i': i } as never} className="flex items-center"><span className="rounded-full bg-brand px-4 py-2 text-ivory">{c}</span>{i < plan.critical.length - 1 && <span aria-hidden className="h-0.5 w-5 bg-gold" />}</li>)}</ol>
-    </Seen>
+    </section>
   );
 }
 
-const tones = { guide: '#00897b', us: '#c06a12', tax: '#3f74c9', fee: '#a8418f' };
-function Money({ plan }: { plan: Plan }) {
-  const e = plan.economics, [v, set] = useState({ price: e.price, take: e.take, fee: e.fee, trips: e.trips, fixed: e.fixed }), [deemed, setDeemed] = useState(false);
-  const commission = (v.price * v.take) / 100, tax = ((deemed ? v.price : commission) * 15) / 115, fee = (v.price * v.fee) / 100, us = commission - tax - fee, guide = v.price - commission, month = us * v.trips - v.fixed, need = us > 0 ? Math.ceil(v.fixed / us) : 0;
-  const split = [['guide', 'المرشد', guide], ['us', 'سبر', Math.max(0, us)], ['tax', 'الضريبة', tax], ['fee', 'رسوم الدفع', fee]] as const, sum = split.reduce((a, x) => a + x[2], 0);
-  const slider = (k: keyof typeof v, label: string, min: number, max: number, step: number, unit: string) => <label className="grid gap-1"><span className="flex justify-between gap-3"><span>{label}</span><output className="font-semibold"><bdi>{v[k].toLocaleString('en-US')}</bdi> {unit}</output></span><input type="range" min={min} max={max} step={step} value={v[k]} onChange={(x) => set({ ...v, [k]: Number(x.target.value) })} className="h-8 w-full accent-[#073f3b]" /></label>;
+function Customer({ plan }: { plan: Plan }) {
+  const c = plan.customer;
   return (
-    <Seen as="section" id="money" className="panel p-5 sm:p-10"><Head title="كم يبقى لنا من الرحلة؟">حرّك الأرقام، وشاهد أثر الضريبة والعمولة فورًا.</Head>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-9 lg:grid-cols-[1fr_1.3fr]"><div className="grid content-start gap-4">{slider('price', 'سعر الرحلة شامل الضريبة', 100, 2000, 50, 'ر.س')}{slider('take', 'العمولة', 5, 35, 1, '%')}{slider('fee', 'رسوم الدفع', 0, 5, 0.5, '%')}{slider('trips', 'الرحلات في الشهر', 10, 1500, 10, 'رحلة')}{slider('fixed', 'تكاليف الشهر الثابتة', 5000, 200000, 5000, 'ر.س')}
-        <fieldset className="grid gap-2"><legend className="mb-1">كيف تُعامل المنصة ضريبيًا؟</legend>{([[false, 'وسيط: الضريبة على العمولة'], [true, 'مورد مفترض: الضريبة على السعر كله']] as const).map(([x, l]) => <label key={l} className="choice cursor-pointer"><input type="radio" name="deemed" checked={deemed === x} onChange={() => setDeemed(x)} />{l}</label>)}</fieldset></div>
-        <div className="grid content-start gap-7"><div role="img" aria-label={split.map(([, n, x]) => `${n} ${fmt(x)} ريال`).join('، ')} className="flex h-20 gap-0.5 overflow-hidden rounded-xl">{split.map(([k, n, x]) => <span key={k} title={`${n}: ${fmt(x)} ر.س`} className="slice" style={{ width: `${(x / sum) * 100}%`, background: tones[k] }} />)}</div>
-          <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">{split.map(([k, n, x]) => <div key={k}><dt className="flex items-center gap-2"><span aria-hidden className="size-3 rounded-sm" style={{ background: tones[k] }} />{n}</dt><dd className="font-display text-2xl font-light">{k === 'us' ? fmt(us) : fmt(x)} <span className="text-sm">ر.س</span></dd></div>)}</dl>
-          <div className={`note ${month >= 0 ? '' : 'note-warm'}`} role="status"><p className="font-display text-2xl">{month >= 0 ? `فائض الشهر ${fmt(month)} ر.س` : `عجز الشهر ${fmt(-month)} ر.س`}</p><p>{us > 0 ? `نقطة التعادل: ${fmt(need)} رحلة في الشهر.` : 'كل رحلة خاسرة بهذه الأرقام، ولا تعوّضها الكثرة.'}</p></div>
-          <p>{plan.scale}</p><p className="text-sm">{e.note}</p></div></div>
-    </Seen>
+    <section id="customer" className="panel st-sec"><Head n="1" title="من العميل الأول؟" />
+      <dl className="grid gap-x-10 gap-y-5 md:grid-cols-2">{c.who.map(([k, v]) => <div key={k}><dt className="font-display text-xl">{k}</dt><dd className="mt-1">{v}</dd></div>)}</dl>
+      <p className="note mt-7"><T>{c.later}</T></p>
+      <H3 note={c.steps_note}>خمس جهات قبل أن يبدأ اليوم</H3>
+      <ol className="st-steps">{c.steps.map((s, i) => <li key={s.step}><span aria-hidden className="st-dot">{i + 1}</span><h4 className="font-display text-xl">{s.step}</h4><p>{s.today}</p><p className="mt-1 border-s-2 border-[#c06a12] ps-3">{s.snag}</p></li>)}</ol>
+      <H3>المسار الأول: {c.route.name}</H3>
+      <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr]"><div><p><T>{c.route.why}</T></p><p className="mt-4"><strong className="font-semibold">الموردون:</strong> {c.route.suppliers}</p></div>
+        <ol className="st-day">{c.route.stops.map((s) => <li key={s.t}><time dir="ltr">{s.t}</time><span><strong className="font-semibold">{s.what}</strong><span className="block text-stone/80">{s.by}</span></span></li>)}</ol></div>
+      <H3 note={c.rivals_note}>أين نقف بين البدائل القائمة؟</H3>
+      <Table label="مقارنة البدائل" head={['البديل', 'يتفوق علينا في', 'ما لا يغطيه لعميلنا', 'موقفنا منه']} rows={c.rivals.map((r) => [<>{r.name}<span className="block text-sm font-normal">{r.who}</span></>, <T>{r.best}</T>, <T>{r.gap}</T>, <T>{r.us}</T>])} />
+      <p className="st-pull">{c.diff}</p>
+    </section>
   );
 }
 
-function Others({ plan }: { plan: Plan }) {
-  const max = 45;
+function Demand({ plan }: { plan: Plan }) {
+  const d = plan.demand, c = d.cap, h = d.chain, dates = Math.round(c.guides * c.days * c.weeks), nights = (h.hotels * h.rooms * h.occ) / 100, parties = Math.round((nights / h.stay) * h.days), [on, setOn] = useState<number | null>(null), max = 60;
+  const step = (n: string, l: string, last = false) => <li className={last ? 'st-last' : ''}><strong className="font-display text-3xl font-light"><bdi>{n}</bdi></strong><span>{l}</span></li>;
   return (
-    <Seen as="section" id="others" className="panel p-5 sm:p-10"><Head title="ماذا يأخذ الوسطاء؟">نسبة العمولة من سعر الرحلة بحسب ما نُشر، ومقترحنا للاختبار.</Head>
-      <ul className="grid gap-5">{plan.platforms.map((x, i) => { const one = x.lo === x.hi; return <li key={x.name} className="grid gap-1 sm:grid-cols-[11rem_1fr] sm:items-center sm:gap-5"><span className={x.us ? 'font-semibold' : ''}><bdi>{x.name}</bdi><span className="block text-sm font-normal text-stone/80">{x.tag}<Src of={x.src} /></span></span>
-        <span className="relative block h-9 rounded-lg bg-stone/6"><span aria-hidden className="bar-in absolute inset-y-2 rounded" style={{ insetInlineStart: `${(x.lo / max) * 100}%`, width: one ? '12px' : `${((x.hi - x.lo) / max) * 100}%`, background: x.us ? tones.us : '#5d7f7b', '--i': i } as never} /><span className="absolute inset-y-0 grid content-center px-2 text-sm font-medium" style={{ insetInlineStart: `calc(${(x.hi / max) * 100}% + ${one ? 12 : 0}px)` }}><bdi dir="ltr" className="whitespace-nowrap">{one ? `${x.lo}%` : `${x.lo}–${x.hi}%`}</bdi></span></span></li>; })}</ul>
-      <div tabIndex={0} role="region" aria-label="مقارنة المنصات" className="mt-8 overflow-x-auto"><table className="w-full min-w-[40rem] text-start"><thead><tr className="border-b border-stone/30">{['المنصة', 'متى يستلم المزوّد؟', 'الإلغاء', 'الدرس لنا'].map((h) => <th key={h} scope="col" className="py-2 pe-4 text-start font-medium">{h}</th>)}</tr></thead><tbody>{plan.platforms.map((x) => <tr key={x.name} className="border-b border-stone/12 align-top"><th scope="row" className="py-3 pe-4 text-start font-medium"><bdi>{x.name}</bdi></th><td className="py-3 pe-4">{x.payout}</td><td className="py-3 pe-4">{x.cancel}</td><td className="py-3">{x.lesson}</td></tr>)}</tbody></table></div><p className="mt-4 text-sm">{plan.gaps}</p>
-    </Seen>
+    <section id="demand" className="panel st-sec"><Head n="2" title="كم نستطيع أن نخدم؟ ومن أين يأتون؟">{d.lead}</Head>
+      <H3 note="من عدد المرشدين إلى عدد الضيوف، في مدة التجربة وحدها.">سعة التجربة</H3>
+      <ol className="st-chain">{step(String(c.guides), 'مرشدين')}{step(String(c.days), 'أيام لكل مرشد في الأسبوع')}{step(String(c.weeks), 'أسابيع متاحة للبيع')}{step(String(dates), 'موعدًا ممكنًا')}{step(String(c.target), `رحلة مستهدفة، ${Math.round((c.target / dates) * 100)}% من المواعيد`, true)}</ol>
+      <p className="mt-4">{c.target} رحلة بمتوسط {c.party} أشخاص تعني نحو {c.target * c.party} ضيفًا. ولو كانت الرحلات مشتركة بـ{c.seats} مقاعد لبلغت السعة {dates * c.seats} مقعدًا. {d.cap_note}</p>
+      <H3 note="نبدأ من نزلاء فنادق شريكة، ونحسب النسبة اللازمة لثلاثين رحلة.">كم نزيلًا يجب أن يقتنع؟</H3>
+      <ol className="st-chain">{step(`${h.hotels} × ${h.rooms}`, 'فنادق شريكة، وغرف كل فندق')}{step(`${h.occ}%`, 'إشغال الربع الأول')}{step(String(h.stay), 'ليالي الإقامة')}{step(String(parties), `مجموعة تصل في ${h.days} يومًا`)}{step(`${Math.round((c.target / parties) * 100)}%`, 'نسبة من يجب أن يحجز', true)}</ol>
+      <p className="mt-4"><T>{d.chain_note}</T></p>
+      <H3 note="نسبة إشغال الفنادق في منطقة عسير، وتحتها متوسط سعر الليلة.">الموسم يغيّر كل شيء</H3>
+      <figure className="m-0"><div className="st-cols" onPointerLeave={() => setOn(null)}>{d.season.map((s, i) => <button key={s.q} type="button" onPointerEnter={() => setOn(i)} onFocus={() => setOn(i)} onBlur={() => setOn(null)}><span className="sr-only">{s.hotel === null ? '' : 'إشغال الفنادق '}</span>
+          <span className="st-plot">{s.hotel === null ? <span className="st-none">يحتاج تحققًا</span> : <><b>{s.hotel}%</b><i style={{ height: `${(s.hotel / max) * 100}%` }} /></>}</span><span className="st-q">{s.q}</span><span className="text-sm">{s.rate ? `${s.rate} ر.س` : ''}</span></button>)}</div>
+        <p aria-hidden className="no-print mt-2 min-h-7 text-center">{on === null ? '' : d.season[on].hotel === null ? `${d.season[on].q}: لم نقرأ رقم عسير بعد.` : `${d.season[on].q}: فنادق ${d.season[on].hotel}%، وشقق مخدومة ${d.season[on].flat}%، وليلة الفندق ${d.season[on].rate} ر.س`}</p>
+        <figcaption><details className="st-more"><summary>الأرقام في جدول</summary><Table label="إشغال عسير" head={['الربع', 'الفنادق', 'الشقق المخدومة', 'ليلة الفندق']} rows={d.season.map((s) => [<T>{`${s.q} ${s.src}`}</T>, ...[s.hotel && `${s.hotel}%`, s.flat && `${s.flat}%`, s.rate && `${s.rate} ر.س`].map((x) => x ?? 'يحتاج تحققًا')])} /></details></figcaption></figure>
+      <p className="note note-warm mt-3">{d.season_note}</p>
+      <H3>سجل الأرقام العامة</H3>
+      <Table label="سجل الأرقام" head={['الرقم', 'ما هو', 'تاريخه', 'نطاقه وحدوده', 'حالته']} rows={d.log.map((l) => [<span className="font-display text-xl font-light whitespace-nowrap text-brand">{l.n}</span>, <T>{`${l.what} ${l.src}`}</T>, l.date, l.scope, <Chip tag={l.tag} />])} />
+      <H3>ما لا نعرفه بعد</H3><ul className="grid gap-x-10 md:grid-cols-2">{d.missing.map((m) => <li key={m} className="flex items-start justify-between gap-4 border-t border-stone/15 py-3">{m}<Chip tag="check" /></li>)}</ul>
+    </section>
   );
 }
 
-const states = { done: ['موجود في التطبيق', 'M5 12.500l4.500 4.500L19 7.500', '#1d6b3a'], part: ['موجود جزئيًا', 'M5 12h14', '#8a5a00'], todo: ['لم يُبنَ بعد', 'M7 7l10 10M17 7L7 17', '#9c2f1b'] } as const;
-function Needs({ plan }: { plan: Plan }) {
-  const count = (s: string) => plan.needs.filter((n) => n.state === s).length;
+type Nums = Record<string, number>;
+/** One booking, averaged over all confirmed bookings, and then the month. */
+function work(a: Nums) {
+  const gbv = a.main + (a.multi / 100) * a.extras, com = (gbv * a.take) / 100, svc = (gbv * a.svc) / 100, done = 1 - a.cancel / 100;
+  const vat = (a.vat / (100 + a.vat)) * ((1 - a.unreg / 100) * com + (a.unreg / 100) * gbv + svc) * done, lost = (com + svc) * (1 - done), pay = ((gbv + svc) * a.pay) / 100 + 1, reserve = (gbv * done * a.reserve) / 100;
+  const margin = com + svc - lost - vat - pay - reserve - a.support - a.mkt, cap = a.guides * a.days;
+  return { gbv, com, svc, lost, vat, pay, reserve, support: a.support, mkt: a.mkt, margin, cap, need: margin > 0 ? Math.ceil(a.fixed / margin) : null, use: cap ? a.bookings / cap : 0, month: margin * a.bookings - a.fixed, gross: gbv * done * a.bookings, comMonth: com * done * a.bookings, svcMonth: svc * done * a.bookings, vatMonth: vat * a.bookings, varMonth: (pay + reserve + a.support + a.mkt) * a.bookings, fixed: a.fixed };
+}
+type Out = ReturnType<typeof work>;
+function Model({ plan }: { plan: Plan }) {
+  const m = plan.model, [edits, setEdits] = useKept<Nums[]>('plan-model', [{}, {}, {}]), [at, setAt] = useState(1);
+  const values = m.scenarios.map((_, s) => Object.fromEntries(m.inputs.map((i) => [i.k, edits[s]?.[i.k] ?? i.v[s]])) as Nums), outs = values.map(work), a = values[at], o = outs[at], changed = Object.keys(edits[at] ?? {}).length;
+  const put = (k: string, v: number) => { const { [k]: _, ...rest } = edits[at] ?? {}; setEdits(edits.map((e, i) => (i === at ? (v === m.inputs.find((x) => x.k === k)!.v[at] ? rest : { ...rest, [k]: v }) : e))); };
+  const groups = [...new Set(m.inputs.map((i) => i.g))], max = 45;
   return (
-    <Seen as="section" id="needs" className="panel p-5 sm:p-10"><Head title="حاجات السائح، وأين التطبيق منها" /><dl className="mb-8 grid gap-6 sm:grid-cols-3">{plan.market.map(([n, l, s]) => <div key={l} className="flex flex-col-reverse justify-end"><dt>{l}{!!s && <Src of={[s]} />}</dt><dd className="font-display text-4xl font-light text-brand">{n}</dd></div>)}</dl>
-      <p className="mb-4 flex flex-wrap gap-x-6 gap-y-1">{(['done', 'part', 'todo'] as const).map((s) => <span key={s} className="flex items-center gap-2"><State s={s} />{states[s][0]}: {count(s)}</span>)}</p>
-      <ul className="grid gap-x-10 md:grid-cols-2">{plan.needs.map((n, i) => <li key={n.need} className="rise flex gap-4 border-t border-stone/15 py-4" style={{ '--i': i } as never}><State s={n.state} /><div><h3 className="text-lg font-medium">«{n.need}»</h3><p>{n.answer}</p><span className="sr-only">{states[n.state][0]}</span></div></li>)}</ul><p className="text-sm">الحاجات من خبرة عامة بالإرشاد، وتُراجع بعد 15 مقابلة مع سياح.</p></Seen>
+    <section id="model" className="panel st-sec"><Head n="3" title="متى تغطي الرحلات تكاليفها؟">{m.lead}</Head>
+      <div className="st-scenes"><div role="group" aria-label="السيناريو" className="flex flex-wrap gap-2">{m.scenarios.map((s, i) => <button key={s.id} aria-pressed={i === at} onClick={() => setAt(i)}>{s.name}{!!Object.keys(edits[i] ?? {}).length && <span className="text-sm font-normal"> (معدّل)</span>}</button>)}</div>{changed > 0 && <button className="link min-h-11" onClick={() => setEdits(edits.map((e, i) => (i === at ? {} : e)))}>أعد أرقام الدراسة</button>}</div>
+      <p className="mt-3 max-w-2xl">{m.scenarios[at].story}{changed > 0 && ` عدّلت فيه ${changed === 1 ? 'رقمًا واحدًا' : changed === 2 ? 'رقمين' : `${changed} ${changed < 11 ? 'أرقام' : 'رقمًا'}`}.`}</p>
+      <div className="st-model">
+        <div className="st-out"><Verdict o={o} a={a} /><Fall o={o} /></div>
+        <div className="st-in"><h3 className="mb-1 text-2xl">الافتراضات</h3>{groups.map((g) => <fieldset key={g}><legend>{g}</legend>{m.inputs.filter((i) => i.g === g).map((i) => <div key={i.k} className="st-row"><label htmlFor={`in-${i.k}`}>{i.label}</label><Chip tag={i.tag} /><span className="st-field"><Num id={`in-${i.k}`} value={a[i.k]} min={i.min} max={i.max} step={i.step} onChange={(v) => put(i.k, v)} /><span>{i.unit}</span></span><input type="range" aria-label={`${i.label}، شريط`} min={i.min} max={i.max} step={i.step} value={a[i.k]} onChange={(e) => put(i.k, Number(e.target.value))} /><p><T>{i.why}</T></p></div>)}</fieldset>)}
+          <div className="st-mini" aria-hidden><span>هامش الحجز <b>{fmt(o.margin)} ر.س</b></span><span>التعادل <b>{o.need === null ? 'لا يوجد' : `${fmt(o.need)} حجزًا`}</b></span></div></div>
+      </div>
+      <div className="mt-12"><Even o={o} a={a} /></div>
+      <H3 note={m.reading}>السيناريوهات الثلاثة</H3>
+      <Table label="مقارنة السيناريوهات" className="st-figs" head={['في الشهر', ...m.scenarios.map((s) => s.name)]} rows={([['حجوزات مؤكدة', (_, i) => fmt(values[i].bookings)], ['نسبة السعة المستعملة', (x) => `${fmt(x.use * 100)}%`], ['قيمة الحجوزات المنفّذة', (x) => fmt(x.gross)], ['إيراد العمولة', (x) => fmt(x.comMonth)], ['إيراد رسم الخدمة', (x) => fmt(x.svcMonth)], ['ضريبة القيمة المضافة', (x) => fmt(-x.vatMonth)], ['تكاليف متغيرة', (x) => fmt(-x.varMonth)], ['هامش المساهمة', (x, i) => fmt(x.margin * values[i].bookings)], ['تكاليف ثابتة', (x) => fmt(-x.fixed)], ['نتيجة الشهر', (x) => fmt(x.month)], ['هامش الحجز الواحد', (x) => fmt(x.margin)], ['حجوزات التعادل', (x) => (x.need === null ? 'لا يوجد' : fmt(x.need))], ['السعة', (x) => fmt(x.cap)]] as [string, (o: Out, i: number) => string][]).map(([l, f]) => [l, ...outs.map((x, i) => f(x, i))])} />
+      <p className="mt-2 text-sm">المبالغ بالريال. تتغير مع تعديلاتك. والتكاليف المتغيرة هي الدفع والتعويض والدعم والتسويق.</p>
+      <H3 note={m.levers_note}>ما الذي يرفع الهامش؟</H3>
+      <Levers a={a} o={o} name={m.scenarios[at].name} levers={m.levers} />
+      <H3 note="نسبة العمولة من سعر الرحلة. أكثر المنصات لا يعلنها، فالأرقام من مصادر ثانوية.">ماذا يأخذ الوسطاء الآخرون؟</H3>
+      <ul className="grid gap-4">{m.platforms.map((x) => { const one = x.lo === x.hi; return <li key={x.name} className="grid gap-1 sm:grid-cols-[15rem_1fr] sm:items-center sm:gap-5"><span className={x.us ? 'font-semibold' : ''}><bdi>{x.name}</bdi><span className="block text-sm font-normal"><T>{x.tag}</T></span></span><span className="relative block h-9 rounded-lg bg-stone/6"><span aria-hidden className="absolute inset-y-2.5 rounded" style={{ insetInlineStart: `${(x.lo / max) * 100}%`, width: one ? '12px' : `${((x.hi - x.lo) / max) * 100}%`, background: x.us ? '#c06a12' : '#5d7f7b' }} /><span className="absolute inset-y-0 grid content-center px-2 text-sm font-medium" style={{ insetInlineStart: `calc(${(x.hi / max) * 100}% + ${one ? 12 : 0}px)` }}><bdi dir="ltr" className="whitespace-nowrap">{one ? `${x.lo}%` : `${x.lo}–${x.hi}%`}</bdi></span></span></li>; })}</ul>
+      <div className="mt-12 grid gap-10 md:grid-cols-2"><div><h3 className="mb-3 text-2xl">التكاليف الثابتة</h3><Bill rows={m.fixed} total="المجموع في الشهر" /><p className="mt-3 text-sm">{m.fixed_note}</p></div><div><h3 className="mb-3 text-2xl">كيف نقرأ النموذج</h3><ul className="grid gap-3">{m.notes.map((n) => <li key={n} className="border-t border-stone/15 pt-3">{n}</li>)}</ul></div></div>
+    </section>
   );
 }
-const State = ({ s }: { s: keyof typeof states }) => <svg aria-hidden viewBox="0 0 24 24" className="size-7 shrink-0 rounded-full p-1.5" style={{ background: states[s][2] }} fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d={states[s][1]} /></svg>;
-
-function Risks({ plan }: { plan: Plan }) {
-  const [on, setOn] = useState(1), r = plan.risks[on], words = ['', 'ضعيف', 'متوسط', 'عالٍ'], tint = ['', '', '#eef0dc', '#f3e2b3', '#f0cf8d', '#eab072', '#e08e62'];
+const Bill = ({ rows, total }: { rows: [string, number][]; total: string }) => <dl className="grid">{rows.map(([l, v]) => <div key={l} className="flex justify-between gap-4 border-t border-stone/15 py-2"><dt>{l}</dt><dd className="tabular-nums whitespace-nowrap">{fmt(v)} ر.س</dd></div>)}<div className="flex justify-between gap-4 border-t-2 border-stone/60 py-2 font-semibold"><dt>{total}</dt><dd className="tabular-nums whitespace-nowrap">{fmt(rows.reduce((a, r) => a + r[1], 0))} ر.س</dd></div></dl>;
+/** A number box that lets a figure be cleared and typed again, and keeps it inside its limits. Arabic digits are accepted. */
+function Num({ id, value, min, max, step, onChange }: { id: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void }) {
+  const [text, set] = useState<string | null>(null), clamp = (v: number) => Math.min(max, Math.max(min, v));
+  return <input id={id} dir="ltr" inputMode="decimal" autoComplete="off" value={text ?? value} onFocus={(e) => e.target.select()} onBlur={() => set(null)}
+    onKeyDown={(e) => { const d = e.key === 'ArrowUp' ? step : e.key === 'ArrowDown' ? -step : 0; if (d) { e.preventDefault(); set(null); onChange(Number(clamp(value + d).toFixed(2))); } }}
+    onChange={(e) => { const s = e.target.value.replace(/[٠-٩]/g, (x) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(x))).replace('٫', '.').replace(/[^\d.]/g, ''); set(s); const v = Number(s); if (s && Number.isFinite(v)) onChange(clamp(v)); }} />;
+}
+function Verdict({ o, a }: { o: Out; a: Nums }) {
+  const state = o.need === null ? 'bad' : o.need > o.cap ? 'warm' : 'good';
+  return <div role="status" className={`st-verdict st-${state}`}><p className="font-display text-2xl leading-snug sm:text-3xl">{state === 'bad' ? 'كل حجز يخسر، فلا نقطة تعادل' : state === 'warm' ? `التعادل عند ${fmt(o.need!)} حجزًا، وهو فوق السعة` : `التعادل عند ${fmt(o.need!)} حجزًا، وهو ضمن السعة`}</p>
+    <dl><div><dt>هامش الحجز</dt><dd>{fmt(o.margin)} ر.س</dd></div><div><dt>السعة شهريًا</dt><dd>{fmt(o.cap)} حجزًا</dd></div><div><dt>{o.month < 0 ? 'عجز الشهر' : 'فائض الشهر'}</dt><dd>{fmt(Math.abs(o.month))} ر.س</dd></div></dl>
+    {a.bookings > o.cap && <p className="mt-3 font-medium">الحجوزات المفترضة أكبر من السعة. زد المرشدين أو أيامهم.</p>}</div>;
+}
+const IN = '#00897b', OUT = '#c06a12';
+/** From the whole price of a booking down to what is left of it. Our share is drawn again at its own scale, because most of the price is not ours. */
+function Fall({ o }: { o: Out }) {
+  const [on, setOn] = useState<number | null>(null), ours = o.com + o.svc, total = o.gbv + o.svc, share = (ours / total) * 100;
+  const rows: [string, number, string][] = [['عمولة من المزوّد', o.com, 'قيمة الحجز × نسبة العمولة'], ['رسم الخدمة', o.svc, 'قيمة الحجز × نسبة رسم الخدمة'], ['حجوزات ملغاة', -o.lost, 'إيراد لا نحصل عليه من الحجوزات التي رُد ثمنها'], ['ضريبة القيمة المضافة', -o.vat, 'على إيرادنا، وعلى كامل ثمن خدمات غير المسجلين'], ['رسوم الدفع', -o.pay, 'نسبة من المبلغ المدفوع كله، وريال لكل عملية'], ['احتياطي التعويض', -o.reserve, 'نسبة من قيمة الرحلات المنفّذة'], ['الدعم', -o.support, 'مبلغ ثابت لكل حجز'], ['التسويق المتغيّر', -o.mkt, 'مبلغ ثابت لكل حجز']];
+  let run = 0; const bars = rows.map(([l, v, how]) => { const from = run; run += v; return { l, v, how, lo: Math.min(from, run), hi: Math.max(from, run) }; }); bars.push({ l: 'هامش المساهمة', v: o.margin, how: 'ما يبقى من الحجز لتغطية التكاليف الثابتة', lo: Math.min(0, o.margin), hi: Math.max(0, o.margin) });
+  const lo = Math.min(0, ...bars.map((b) => b.lo)), hi = Math.max(1, ...bars.map((b) => b.hi)), pos = (x: number) => ((x - lo) / (hi - lo)) * 100, hint = on === null ? null : bars[on];
   return (
-    <Seen as="section" id="risks" className="panel p-5 sm:p-10"><Head title="خريطة المخاطر">اضغط على رقم لترى الاستجابة. كلما اقترب من الزاوية العليا اليسرى زاد خطره.</Head>
-      <div className="grid gap-8 lg:grid-cols-[1.2fr_1fr] lg:items-center"><div className="grid grid-cols-[auto_1fr] gap-2"><span className="grid place-items-center text-sm [writing-mode:vertical-rl]">الاحتمال</span><div className="grid grid-cols-3 gap-1">{[3, 2, 1].flatMap((p) => [1, 2, 3].map((i) => <div key={`${p}${i}`} className="flex min-h-24 flex-wrap content-center justify-center gap-1.5 rounded-xl p-2 sm:min-h-28" style={{ background: tint[p + i] }}>{plan.risks.map((x, n) => x.p === p && x.i === i && <button key={x.name} aria-pressed={n === on} aria-label={`${n + 1}: ${x.name}`} onClick={() => setOn(n)} className="camp grid size-11 place-items-center rounded-full bg-brand font-medium text-ivory aria-pressed:bg-ivory aria-pressed:text-stone aria-pressed:outline-3 aria-pressed:outline-brand" style={{ '--i': n } as never}>{n + 1}</button>)}</div>))}</div><span /><span className="text-center text-sm">الأثر</span></div>
-        <div key={on} className="appear" aria-live="polite"><p className="font-display text-6xl font-light text-brand">{on + 1}</p><h3 className="text-2xl">{r.name}</h3><p className="mt-1 text-sm">الاحتمال {words[r.p]}، والأثر {words[r.i]}</p><p className="note mt-4"><strong className="font-semibold">الاستجابة:</strong> {r.do}</p><p className="mt-3">المسؤول: {r.who}</p></div></div>
-    </Seen>
+    <figure className="st-fig"><figcaption><h3 className="text-2xl">من قيمة الحجز إلى هامشه</h3><p>متوسط الحجز الواحد بالريال. يدفع العميل {fmt(total)}، ولنا منها {fmt(ours)} قبل أي خصم.</p></figcaption>
+      <div className="st-whole" role="img" aria-label={`لمقدم الخدمة ${fmt(o.gbv - o.com)} ريالًا، ولنا ${fmt(ours)} ريالًا`}><span style={{ width: `${100 - share}%` }}>لمقدم الخدمة {fmt(o.gbv - o.com)}</span><span style={{ width: `${share}%`, background: IN }} /></div>
+      <svg aria-hidden viewBox="0 0 100 10" preserveAspectRatio="none" className="st-zoom"><path d={`M0 0H${share}L100 10H0Z`} fill={IN} opacity=".12" /></svg>
+      <ul onPointerLeave={() => setOn(null)} className="st-fall">{bars.map((b, i) => <li key={b.l}><button type="button" aria-pressed={on === i} onPointerEnter={() => setOn(i)} onFocus={() => setOn(i)} onBlur={() => setOn(null)} onClick={() => setOn(i)} className={i === 8 ? 'font-semibold' : ''}><span>{b.l}</span><span aria-hidden className="st-track">{lo < 0 && <span className="st-zero" style={{ insetInlineStart: `${pos(0)}%` }} />}<span className="st-bar" style={{ insetInlineStart: `${pos(b.lo)}%`, width: `max(${pos(b.hi) - pos(b.lo)}%, 2px)`, background: i === 8 ? (b.v < 0 ? '#9c2f1b' : '#073f3b') : b.v < 0 ? OUT : IN }} /></span><span className="text-end tabular-nums">{fmt(b.v, Math.abs(b.v) < 10 && b.v ? 1 : 0)}</span><span className="sr-only">{b.how}</span></button></li>)}</ul>
+      <p aria-hidden className="no-print min-h-14 text-sm sm:min-h-7">{hint ? `${hint.l}: ${hint.how}.` : 'مرّر على سطر أو اضغطه لترى كيف حُسب.'}</p></figure>
+  );
+}
+/** Money earned by bookings against the fixed costs. Reads right to left, like the page. */
+function Even({ o, a }: { o: Out; a: Nums }) {
+  const box = useRef<HTMLDivElement>(null), [w, setW] = useState(620), [pick, setPick] = useState<number | null>(null);
+  useEffect(() => { const r = new ResizeObserver(([e]) => setW(Math.max(260, e.contentRect.width))); r.observe(box.current!); return () => r.disconnect(); }, []);
+  const far = o.need !== null && o.need > o.cap * 12, top = Math.max(o.cap, a.bookings, o.need !== null && !far ? o.need : 0, 10) * 1.22, unit = 10 ** Math.floor(Math.log10(top / 4)), tick = [1, 2, 2.5, 5, 10].map((k) => k * unit).find((k) => top / k <= 5)!;
+  const H = 300, L = 14, R = 58, T0 = 30, B = 46, yMax = Math.max(o.fixed, o.margin * top) * 1.12, yMin = Math.min(0, o.margin * top), x = (n: number) => w - R - (n / top) * (w - R - L), y = (v: number) => T0 + ((yMax - v) / (yMax - yMin || 1)) * (H - T0 - B);
+  const at = Math.min(top, pick ?? a.bookings), got = o.margin * at, k = (v: number) => (Math.abs(v) >= 10000 ? `${fmt(v / 1000)} ألف` : fmt(v)), mid = (o.need ?? 0), inside = o.need !== null && !far;
+  return (
+    <figure className="st-fig"><figcaption><h3 className="text-2xl">خط التعادل</h3><p>كلما زادت الحجوزات زاد مجموع هوامشها. تتعادل حين يبلغ المجموع التكاليف الثابتة.</p></figcaption>
+      <div ref={box} className="st-chart"><svg viewBox={`0 0 ${w} ${H}`} role="img" aria-label={`مجموع الهامش عند ${fmt(a.bookings)} حجزًا ${fmt(o.margin * a.bookings)} ريالًا، والتكاليف الثابتة ${fmt(o.fixed)} ريالًا. ${o.need === null ? 'لا نقطة تعادل' : `التعادل عند ${fmt(o.need)} حجزًا`}، والسعة ${fmt(o.cap)}.`}
+        onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(), px = ((e.clientX - r.left) / r.width) * w; setPick(Math.round(Math.max(0, Math.min(1, (w - R - px) / (w - R - L))) * top)); }} onPointerLeave={(e) => { if (e.pointerType === 'mouse') setPick(null); }}>
+        <rect x={x(Math.min(top, o.cap))} y={T0} width={x(0) - x(Math.min(top, o.cap))} height={H - T0 - B} fill={IN} opacity=".08" /><text x={x(Math.min(top, o.cap)) + 4} y={T0 - 10} textAnchor={o.cap / top < 0.35 ? 'end' : 'middle'} direction="ltr" className="st-t">{`السعة ${fmt(o.cap)}`}</text>
+        {Array.from({ length: Math.floor(top / tick) + 1 }, (_, i) => i * tick).map((n) => <text key={n} x={x(n)} y={H - B + 20} textAnchor="middle" className="st-t">{fmt(n)}</text>)}
+        <text x={(w - R + L) / 2} y={H - 6} textAnchor="middle" className="st-t">حجوزات في الشهر</text>
+        <line x1={L} x2={w - R} y1={y(0)} y2={y(0)} stroke="#1a2016" strokeOpacity=".35" /><text x={w - R + 8} y={y(0) + 5} direction="ltr" className="st-t">0</text>
+        <line x1={L} x2={w - R} y1={y(o.fixed)} y2={y(o.fixed)} stroke="#1a2016" strokeWidth="1.5" strokeDasharray="6 4" /><text x={w - R + 6} y={y(o.fixed) + 5} direction="rtl" textAnchor="end" className="st-t">{k(o.fixed)}</text>
+        <path d={`M${x(0)} ${y(0)}L${x(top)} ${y(o.margin * top)}`} stroke={o.margin < 0 ? '#9c2f1b' : IN} strokeWidth="2" strokeLinecap="round" />
+        {inside && <><circle cx={x(mid)} cy={y(o.fixed)} r="6" fill="#073f3b" stroke="#fbfcf6" strokeWidth="2" /><text x={x(mid)} y={y(o.fixed) - 14} textAnchor="middle" className="st-t st-tb">{`التعادل ${fmt(mid)}`}</text></>}
+        <line x1={x(at)} x2={x(at)} y1={T0} y2={H - B} stroke="#1a2016" strokeWidth="1" /><circle cx={x(at)} cy={y(got)} r="5" fill={got < 0 ? '#9c2f1b' : IN} stroke="#fbfcf6" strokeWidth="2" /></svg></div>
+      <p className="st-key"><span><i style={{ background: o.margin < 0 ? '#9c2f1b' : IN }} />مجموع الهامش</span><span><i className="st-dash" />التكاليف الثابتة {fmt(o.fixed)}</span><span><i className="st-area" />داخل السعة</span></p>
+      <label className="no-print mt-3 grid gap-1"><span>جرّب عددًا آخر من الحجوزات: <strong>{fmt(at)}</strong></span><input type="range" min={0} max={Math.round(top)} value={Math.round(at)} onChange={(e) => setPick(Number(e.target.value))} className="h-8 w-full accent-[#073f3b]" /></label>
+      <p className="mt-1">عند {fmt(at)} حجزًا يبلغ مجموع الهامش {fmt(got)} ر.س، و{got >= o.fixed ? `يزيد على التكاليف الثابتة بـ${fmt(got - o.fixed)}` : `ينقص عن التكاليف الثابتة ${fmt(o.fixed - got)}`} ر.س.{far && ` ونقطة التعادل ${fmt(o.need!)} حجزًا، وهي خارج الرسم.`}</p></figure>
+  );
+}
+function Levers({ a, o, name, levers }: { a: Nums; o: Out; name: string; levers: Plan['model']['levers'] }) {
+  const rows = [{ name: `السيناريو ${name === 'أساسي' ? 'الأساسي' : name === 'قوي' ? 'القوي' : 'المتحفظ'} كما هو`, r: o }, ...levers.map((l) => ({ name: l.name, r: work({ ...a, ...l.patch }) }))], hi = Math.max(1, ...rows.map((x) => x.r.margin)), lo = Math.min(0, ...rows.map((x) => x.r.margin)), pos = (v: number) => ((v - lo) / (hi - lo)) * 100;
+  return <Table label="أثر كل رافعة" className="st-levers" head={['التغيير', 'هامش الحجز بالريال', 'التعادل', 'قياسًا إلى السعة']} rows={rows.map(({ name: n, r }) => [n, <span className="st-lever"><span aria-hidden className="st-track"><span className="st-bar" style={{ insetInlineStart: `${pos(Math.min(0, r.margin))}%`, width: `max(${pos(Math.abs(r.margin) + lo) }%, 2px)`, background: r.margin < 0 ? '#9c2f1b' : IN }} /></span><b className="tabular-nums">{fmt(r.margin)}</b></span>, r.need === null ? 'لا يوجد' : `${fmt(r.need)} حجزًا`, r.need === null ? 'يخسر في كل حجز' : r.need <= r.cap ? 'ضمن السعة' : `فوقها بـ${fmt(r.need - r.cap)}`])} />;
+}
+
+function Path({ plan }: { plan: Plan }) {
+  const p = plan.path;
+  return (
+    <section id="path" className="panel st-sec"><Head n="4" title="من المسؤول حين يتعثر الحجز؟">{p.lead}</Head>
+      <p className="st-legend"><span className="st-now">يعمل في النسخة التجريبية</span><span className="st-sim">محاكاة</span><span className="st-need">يحتاج اتفاقًا أو مراجعة مختصة</span><span>{p.asof}</span></p>
+      <ol className="st-stages">{p.stages.map((s, i) => <li key={s.name}><div className="st-stage"><h3 className="text-xl"><span aria-hidden className="text-gold">{i + 1}. </span>{s.name}</h3><p className="text-sm">المسؤول: {s.who}</p></div>{([...(s.now ? [['now', 'يعمل', s.now], ['sim', 'محاكاة', s.sim]] : [['gap', 'لا يعمل بعد', s.sim]]), ['need', 'يحتاج', s.need]]).map(([k, l, t]) => <div key={k} className={`st-${k}`}><b>{l}</b><p><T>{t}</T></p></div>)}</li>)}</ol>
+      <p className="note note-warm mt-4"><T>{p.stages_note}</T></p>
+      <H3>من يتحمل ماذا؟</H3>
+      <Table label="حالات الإلغاء والتعويض" head={['الحالة', 'من يتحمل', 'ما نفعله', 'سنده']} rows={p.cases.map((c) => [c.when, c.pays, c.do, <T>{c.basis}</T>])} />
+      <H3 note="لكل خدمة ترخيصها. وما كُتب أمامه «يحتاج تحققًا» يؤكده محامٍ قبل بيع الخدمة.">التراخيص بحسب نوع الخدمة</H3>
+      <Table label="التراخيص" head={['الخدمة', 'ما نعرفه', 'الجهة', 'سؤال للمحامي', 'الحالة']} rows={p.licences.map((l) => [l.name, <T>{l.need}</T>, l.by, l.ask, <Chip tag={l.tag} />])} />
+      <H3 note="علّم السؤال حين يصلك جوابه مكتوبًا.">سبعة أسئلة للمحامي والمحاسب</H3>
+      <ol className="grid gap-x-10 md:grid-cols-2">{p.questions.map((q, i) => <li key={q}><Tick id={`q-${i}`}>{q}</Tick></li>)}</ol>
+    </section>
   );
 }
 
-function Who({ plan }: { plan: Plan }) {
-  const means: Record<string, string> = { R: 'ينفّذ', A: 'يُحاسَب', C: 'يُستشار', I: 'يُبلَّغ', 'A/R': 'ينفّذ ويُحاسَب' };
+function Test({ plan }: { plan: Plan }) {
+  const t = plan.test, start = Date.parse(plan.start), end = t.phases.at(-1)!.days, pos = (d: string | number) => (((typeof d === 'string' ? Date.parse(d) : d) - start) / DAY / end) * 100, now = pos(Date.now());
   return (
-    <section id="who" className="panel p-5 sm:p-10"><Head title="من يقرر؟">لكل قرار شخص واحد يُحاسَب عنه.</Head>
-      <div tabIndex={0} role="region" aria-label="جدول المسؤوليات" className="overflow-x-auto"><table className="w-full min-w-[44rem]"><thead><tr className="border-b border-stone/30"><th scope="col" className="py-2 text-start font-medium">القرار</th>{plan.raci.roles.map((r) => <th key={r} scope="col" className="px-2 py-2 font-medium">{r}</th>)}</tr></thead><tbody>{plan.raci.rows.map(([d, ...c]) => <tr key={d} className="border-b border-stone/12"><th scope="row" className="py-2.5 pe-3 text-start font-normal">{d}</th>{c.map((x, i) => <td key={i} className="px-1 py-2 text-center"><span className={`inline-block rounded-full px-3 py-0.5 text-sm ${x.includes('A') ? 'bg-brand font-medium text-ivory' : x === 'R' ? 'bg-[#cfe0d8]' : ''}`}>{means[x]}</span></td>)}</tr>)}</tbody></table></div>
-      <h3 className="mt-9 mb-4 text-2xl">أصحاب المصلحة</h3><ul className="grid gap-x-10 sm:grid-cols-2">{plan.stakeholders.map(([n, how, p, i]) => <li key={n} className="flex items-center justify-between gap-4 border-t border-stone/15 py-3"><span><span className="block font-medium">{n}</span><span className="text-sm">{how}</span></span><span className="grid shrink-0 gap-1 text-xs">{([['التأثير', p], ['الاهتمام', i]] as const).map(([l, x]) => <span key={l} className="flex items-center justify-end gap-2">{l}<span role="img" aria-label={`${x} من 3`} className="flex gap-0.5">{[1, 2, 3].map((d) => <span key={d} className={`h-2 w-4 rounded-sm ${d <= x ? 'bg-brand' : 'bg-stone/15'}`} />)}</span></span>)}</span></li>)}</ul>
+    <section id="test" className="panel st-sec"><Head n="5" title="ماذا نفعل في 90 يومًا؟">{t.lead}</Head>
+      <div className="st-line" role="img" aria-label={`${t.phases.map((p) => `اليوم ${p.days}: ${date(start + p.days * DAY)}`).join('، ')}. رمضان من ${date(t.ramadan.from)} إلى ${date(t.ramadan.to)} تقديرًا.`}>
+        <span className="st-fast" style={{ insetInlineStart: `${pos(t.ramadan.from)}%`, width: `${pos(t.ramadan.to) - pos(t.ramadan.from)}%` }}><span>رمضان</span></span><span className="st-rail" />
+        {[0, ...t.phases.map((p) => p.days)].map((d) => <span key={d} className="st-stop" style={{ insetInlineStart: `${(d / end) * 100}%` }}><i /><b>{d ? `اليوم ${d}` : 'البداية'}</b><small>{date(start + d * DAY, { day: 'numeric', month: 'short' })}</small></span>)}{now > 0 && now < 100 && <span className="st-today" style={{ insetInlineStart: `${now}%` }} />}</div>
+      <p className="mb-8 text-sm">{t.ramadan_note}</p>
+      <div className="st-phases">{t.phases.map((p, i) => <article key={p.days}><p className="font-medium text-gold">الأيام {(t.phases[i - 1]?.days ?? 0) + 1} إلى {p.days}</p><h3 className="text-2xl">{p.name}</h3><p className="mb-4">{p.goal}</p><ul className="grid gap-1">{p.steps.map(([what, who, done], j) => <li key={what}><Tick id={`s${i}-${j}`}><strong className="font-medium">{what}</strong><span className="block text-sm">{who}. ينتهي بـ: {done}.</span></Tick></li>)}</ul><p className="mt-4 rounded-2xl bg-brand p-4 text-ivory"><strong className="block font-semibold text-lime">شرط العبور</strong>{p.gate}</p></article>)}</div>
+      <H3 note={t.measures_note}>ما نقيسه، وحدود القرار</H3>
+      <Table label="المؤشرات وحدودها" className="st-meas" head={['المؤشر', 'نستمر', 'نصحح', 'نتوقف', 'لماذا هذا الحد؟']} rows={t.measures.map((m) => [<>{m.name}<span className="block text-sm font-normal">{m.how}</span></>, m.go, m.fix, m.stop, m.why])} />
+      <dl className="st-rule">{t.rule.map(([k, v]) => <div key={k}><dt className="font-display text-2xl">{k}</dt><dd className="mt-1">{v}</dd></div>)}</dl>
+      <div className="mt-12 grid gap-10 md:grid-cols-2"><div><h3 className="mb-3 text-2xl">سقف الإنفاق</h3><Bill rows={t.budget} total="السقف" /><p className="mt-3 text-sm">{t.budget_note}</p></div><div><h3 className="mb-3 text-2xl">إن نجحت التجربة</h3><ol className="grid gap-3">{t.after.map(([k, v]) => <li key={k} className="border-t border-stone/15 pt-3"><strong className="font-semibold">{k}</strong><span className="block">{v}</span></li>)}</ol></div></div>
+      <H3>خمس مخاطر أخرى، وعلاماتها المبكرة</H3>
+      <Table label="المخاطر" head={['المخاطرة', 'العلامة المبكرة', 'ما نفعله', 'المسؤول']} rows={t.risks.map((r) => [r.name, r.sign, <T>{`${r.do}.`}</T>, r.who])} />
+    </section>
+  );
+}
+
+function Sources({ plan }: { plan: Plan }) {
+  return (
+    <section id="sources" className="panel st-sec"><Head title="المصادر وما لم يُحسم" />
+      <h3 className="mb-3 text-2xl">لم يُحسم بعد</h3><ul className="grid gap-2">{plan.open.map((x) => <li key={x} className="note note-warm"><T>{x}</T></li>)}</ul>
+      <H3>المصادر</H3><ol className="st-list">{plan.sources.map((s) => <li key={s.n}><span aria-hidden>{s.n}</span><div><a className="link" href={s.url} target="_blank" rel="noreferrer">{s.title}</a><p className="text-sm">{s.date}. {s.note}</p></div></li>)}</ol>
+      <p className="mt-8 border-t border-stone/20 pt-5">{plan.method}</p><p className="mt-2 font-semibold">آخر تحديث: {date(plan.updated)}</p>
     </section>
   );
 }

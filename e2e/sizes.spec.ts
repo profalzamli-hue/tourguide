@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test';
 /** Every public page, from the smallest phone to a large desktop: nothing leaves the screen, and no two fields or buttons cover each other. */
-const pages = ['', 'search', 'search?type=guides', 'choose', 'experiences/ridge-hike', 'guides/salem', 'aseer', 'studio', 'jobs', 'invest', 'trust', 'login'], widths = [320, 360, 397, 600, 768, 1024, 1280, 1440, 1920];
+const pages = ['', 'search', 'search?type=guides', 'choose', 'day', 'add/photographer', 'experiences/ridge-hike', 'experiences/mountain-car', 'experiences/asir-gift-box', 'guides/salem', 'aseer', 'studio', 'jobs', 'invest', 'trust', 'login'], widths = [320, 360, 397, 600, 768, 1024, 1280, 1440, 1920];
 test('pages fit every width', async ({ page }) => {
-  test.setTimeout(180_000); await page.emulateMedia({ reducedMotion: 'reduce' }); const bad: string[] = [];
+  test.setTimeout(300_000); await page.emulateMedia({ reducedMotion: 'reduce' }); const bad: string[] = [];
   for (const lang of ['ar', 'en']) for (const p of pages) {
-    await page.setViewportSize({ width: 1366, height: 800 }); await page.goto('./#/ar/credits'); await page.goto(`./#/${lang}/${p}`); await page.locator('h1').first().waitFor(); if (/^$|search|choose|aseer/.test(p)) await page.locator('.card, a[href*="guides/"]').first().waitFor();
+    await page.setViewportSize({ width: 1366, height: 800 }); await page.goto('./#/ar/credits'); await page.goto(`./#/${lang}/${p}`); await page.locator('h1').first().waitFor(); if (/^$|search|choose|aseer|add/.test(p)) await page.locator('.card, a[href*="guides/"]').first().waitFor();
     for (const width of widths) {
       await page.setViewportSize({ width, height: 800 }); await page.waitForTimeout(60);
       bad.push(...(await page.evaluate(() => {
@@ -20,7 +20,7 @@ test('pages fit every width', async ({ page }) => {
   expect(bad).toEqual([]);
 });
 test('a date field keeps our size and says what it is when empty', async ({ page }) => {
-  await page.goto('./#/ar'); const date = page.getByLabel('التاريخ'), people = page.getByLabel('الأشخاص'); await expect(date).toHaveCSS('appearance', 'none'); const [a, b] = [(await date.boundingBox())!, (await people.boundingBox())!];
+  await page.goto('./#/ar'); const date = page.getByRole('search').getByLabel('الموعد'), people = page.getByRole('search').getByLabel('الأشخاص'); await expect(date).toHaveCSS('appearance', 'none'); const [a, b] = [(await date.boundingBox())!, (await people.boundingBox())!];
   expect(Math.abs(a.y - b.y)).toBeLessThan(1); expect(Math.abs(a.height - b.height)).toBeLessThan(1); await expect(page.getByRole('search').getByText('أي يوم')).toBeVisible(); await date.fill('2027-02-05'); await expect(page.getByRole('search').getByText('أي يوم')).toBeHidden();
 });
 test('on a phone the booking bar replaces the tabs, and the tabs return beside the form', async ({ page }) => {

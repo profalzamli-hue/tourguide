@@ -1,0 +1,62 @@
+/* A travel magazine: ivory paper, wide margins, one photograph to a page, copper for the small voices. On paper every section is one A4 page. */
+.mag { --paper: #fbf9f0; --copper: #8f5a1e; --m: clamp(1.4rem, 7vw, 8rem); background: var(--paper); margin-bottom: 1.5rem; }
+.mag :is(h1, h2) { font-weight: 300; outline: none; }
+.mag-cover, .mag-end { position: relative; isolation: isolate; display: grid; align-content: space-between; min-height: min(100svh, 62rem); overflow: hidden; background: #22301d; color: #fff; }
+.mag-end { min-height: 34rem; align-content: end; }
+.mag-cover-photo { position: absolute; inset: 0; z-index: -2; height: 100%; } .mag-wide { display: none; }
+.mag-cover-shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(8 14 6 / .8), transparent 55%, rgb(8 14 6 / .45)); }
+.mag-mast { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.75rem var(--m) 0; font-weight: 500; }
+.mag-cover-text { padding: 3rem var(--m) 4rem; }
+.mag-cover-text :is(h1, h2) { color: #fff; font-size: clamp(3.4rem, 11vw, 9.5rem); line-height: 1.2; max-width: 12ch; text-wrap: balance; } .mag-cover-text h2 { font-size: clamp(2.2rem, 6vw, 5rem); max-width: 18ch; }
+.mag-cover-text > p { margin-top: .75rem; font-size: clamp(1.25rem, 2.2vw, 1.9rem); font-weight: 500; }
+.mag-page { max-width: 84rem; margin: 0 auto; padding: clamp(3.5rem, 9vw, 8rem) var(--m); }
+.mag-letter > div { max-width: 46rem; margin-inline-start: auto; } .mag-letter p { font-size: 1.2rem; line-height: 2; margin-top: 1.5rem; }
+.mag-letter .mag-lead { font-family: var(--font-display); font-weight: 300; font-size: clamp(1.55rem, 3vw, 2.5rem); line-height: 1.75; margin-top: 0; text-wrap: pretty; } html[lang='en'] .mag-letter .mag-lead { line-height: 1.45; }
+.mag-letter .mag-honest { border-inline-start: 2px solid var(--copper); padding-inline-start: 1.1rem; font-size: 1.05rem; color: #5a3b12; }
+.mag-contents { padding-top: 0; } .mag-contents h2 { color: var(--copper); font-size: 1.6rem; margin-bottom: 1rem; }
+.mag-contents a { display: flex; align-items: baseline; justify-content: space-between; gap: 1.5rem; border-top: 1px solid rgb(143 90 30 / .35); padding: .85rem 0; font-family: var(--font-display); font-weight: 300; font-size: clamp(1.35rem, 2.6vw, 2.1rem); line-height: 1.5; }
+.mag-contents a:hover > span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 8px; } .mag-contents small { flex: none; font-family: var(--font-sans); font-size: 1rem; font-weight: 400; color: var(--copper); }
+.mag-piece { position: relative; display: grid; scroll-margin-top: 4.5rem; }
+.mag-piece figure { position: relative; } .mag-piece figure > img { width: 100%; height: clamp(20rem, 68svh, 44rem); }
+.mag-top[data-shot] .by { inset-inline: 1rem auto; }
+.mag-text { padding: 2.5rem var(--m) 3.5rem; }
+.mag-time { color: var(--copper); font-size: 1.15rem; font-weight: 500; }
+.mag-text h2 { font-size: clamp(2.3rem, 5vw, 4.4rem); line-height: 1.3; } html[lang='en'] .mag-text h2 { line-height: 1.1; margin-top: .3rem; }
+.mag-scene { margin-top: 1.1rem; max-width: 38rem; font-size: clamp(1.2rem, 1.7vw, 1.45rem); line-height: 2; } html[lang='en'] .mag-scene { line-height: 1.7; }
+.mag-steps { counter-reset: s; display: grid; gap: 1.1rem; margin-top: 2rem; max-width: 38rem; }
+.mag-steps > li { counter-increment: s; position: relative; border-top: 1px solid rgb(143 90 30 / .35); padding-top: .9rem; padding-inline-start: 2.6rem; }
+.mag-steps > li::before { content: counter(s); position: absolute; inset-inline-start: 0; top: .55rem; font-family: var(--font-display); font-weight: 300; font-size: 1.7rem; color: var(--copper); }
+.mag-see { color: var(--copper); }
+.mag-alt { margin-top: 1.4rem; max-width: 38rem; border-inline-start: 2px solid var(--copper); padding-inline-start: 1.1rem; }
+.mag-foot { display: flex; align-items: center; justify-content: space-between; max-width: 38rem; margin-top: 1.4rem; } .mag-folio { display: grid; min-width: 2.75rem; min-height: 2.75rem; place-items: center; font-family: var(--font-display); font-weight: 300; font-size: 1.3rem; color: var(--copper); }
+.mag-shot { justify-self: center; width: 15.5rem; height: auto; margin-bottom: 4rem; border-radius: 1.9rem; border: .4rem solid #17210f; box-shadow: 0 30px 60px -30px rgb(23 33 15 / .55); }
+.mag-manners { border-top: 1px solid rgb(143 90 30 / .35); } .mag-page > h2, .mag-two h2 { font-size: clamp(2.1rem, 4.5vw, 3.8rem); scroll-margin-top: 6rem; } .mag-page { scroll-margin-top: 4.5rem; }
+.mag-band { height: clamp(16rem, 46vw, 34rem); margin-bottom: 2.5rem; border-radius: 1.5rem; }
+.mag-manners ul { display: grid; gap: 2rem 3.5rem; margin-top: 2rem; } .mag-manners h3 { font-size: 1.5rem; } .mag-manners p { font-size: 1.1rem; }
+.mag-sub { font-size: 1.2rem; margin-top: .5rem; } .mag dl { margin-top: 1.5rem; } .mag dl > div { border-top: 1px solid rgb(143 90 30 / .35); padding: .9rem 0; } .mag dt { font-weight: 600; } 
+.mag-two { display: grid; gap: 3rem; padding-top: 0; } .mag-two aside { align-self: start; border-radius: 1.5rem; background: #f2ead6; padding: 1.75rem; } .mag-two aside h3 { font-size: 1.4rem; margin-bottom: .6rem; } .mag-two aside li { padding: .3rem 0; }
+.mag-partners { background: #f2ead6; max-width: none; } .mag-partners > * { max-width: 60rem; margin-inline: auto; } .mag-partners > .link { display: grid; }
+.mag-colophon { font-size: .95rem; } .mag-colophon h3 { margin-top: 1.25rem; font-size: 1.15rem; } .mag-colophon ul { margin-top: .4rem; columns: 24rem; column-gap: 3rem; } .mag-colophon li { padding: .2rem 0; break-inside: avoid; } .mag-colophon a { text-decoration: underline; text-underline-offset: 4px; }
+@media (min-width: 48rem) { .mag-tall { display: none; } .mag-wide { display: block; } .mag > .mag-manners { padding-top: 0; border: 0; } .mag-manners > figure { margin-inline: calc(-1 * var(--m)); } .mag-band { height: 128mm; border-radius: 0; margin-bottom: 14mm; } .mag-page :is(p, dd, dt, li) { font-size: 16.5px; } .mag-letter p { font-size: 17px; } .mag-letter .mag-lead { font-size: 32px; } .mag-colophon :is(p, li) { font-size: 13.5px; } .mag-manners ul { grid-template-columns: 1fr 1fr; } .mag-two { grid-template-columns: 1.5fr 1fr; } .mag-shot { width: 17rem; } }
+@media (min-width: 64rem) {
+  .mag-top { grid-template-columns: minmax(0, 1fr) auto; } .mag-top figure { grid-column: 1 / -1; } .mag-top figure > img { height: 38rem; } .mag-top .mag-shot { margin: -9rem var(--m) 5rem 0; position: relative; align-self: start; } html[dir='rtl'] .mag-top .mag-shot { margin: -9rem 0 5rem var(--m); }
+  .mag-side { grid-template-columns: 1.02fr 1fr; align-items: stretch; } .mag-side figure > img { position: sticky; top: 4rem; height: min(calc(100svh - 4rem), 62rem); } .mag-side .mag-text { padding: 5rem clamp(3rem, 5vw, 6rem); } .mag-side .mag-shot { grid-column: 1; grid-row: 1; align-self: end; justify-self: end; z-index: 1; margin: 0 0 3.5rem; margin-inline-end: 2.5rem; width: 14rem; }
+  .mag-side .mag-text { grid-column: 2; grid-row: 1; } .mag-side figure { grid-column: 1; grid-row: 1; } .mag-side .by { inset-inline: 1rem auto; }
+}
+@page mag { size: A4; margin: 0; }
+@media print {
+  html[data-mag] { font-size: 14px; background: #fbf9f0; print-color-adjust: exact; -webkit-print-color-adjust: exact; } html[data-mag] body { background: #fbf9f0; }
+  .mag { page: mag; margin: 0; --m: 17mm; } .mag * { animation: none !important; }
+  .mag-cover, .mag-end, .mag-piece, .mag > .mag-page { height: 297mm; min-height: 0; break-after: page; overflow: hidden; max-width: none; } .mag > .mag-page { padding: 24mm var(--m); }
+  .mag > .mag-letter { display: grid; align-content: center; } .mag-letter > div { max-width: none; padding-inline-start: 24mm; }
+  .mag-cover-text :is(h1) { font-size: 86px; } .mag-cover-text h2 { font-size: 54px; } .mag-cover-text > p { font-size: 22px; } .mag-cover-text { padding-bottom: 24mm; }
+  .mag-tall { display: block; } .mag-wide { display: none; }
+  .mag-contents a { font-size: 23px; padding: 3mm 0; } .mag-contents h2 { font-size: 34px; }
+  .mag-top { grid-template: 128mm 1fr / minmax(0, 1fr) auto; } .mag-top figure { grid-column: 1 / -1; } .mag-top figure > img { height: 128mm; } .mag-top .mag-text { padding: 11mm var(--m) 0; }
+  .mag-top .mag-shot, html[dir='rtl'] .mag-top .mag-shot { width: 50mm; margin: -16mm 0 0; margin-inline-end: var(--m); align-self: start; position: relative; } .mag-top[data-shot] .mag-text { padding-inline-end: 8mm; }
+  html[lang='en'] .mag-top[data-shot] { grid-template-rows: 96mm 1fr; } html[lang='en'] .mag-top[data-shot] figure > img { height: 96mm; }
+  .mag-side { grid-template: 1fr / 82mm minmax(0, 1fr); } .mag-side figure { grid-area: 1 / 1; } .mag-side figure > img { position: static; height: 297mm; } .mag-side .mag-text { grid-area: 1 / 2; padding: 24mm 15mm 0 14mm; } .mag-side .mag-shot { grid-area: 1 / 1; width: 46mm; align-self: end; justify-self: end; z-index: 1; margin: 0 0 18mm; margin-inline-end: 8mm; } .mag-side .by { inset-inline: 1rem auto; }
+  .mag-text h2 { font-size: 40px; } .mag-scene { font-size: 18px; line-height: 1.95; margin-top: 3mm; } .mag-steps { margin-top: 6mm; gap: 3.4mm; } .mag-steps, .mag-alt, .mag-text { font-size: 15px; } .mag-steps > li { padding-top: 2.6mm; }
+  .mag > .mag-manners { padding-top: 0; border: 0; } .mag-manners > figure { margin-inline: calc(-1 * var(--m)); } .mag-band { height: 128mm; border-radius: 0; margin-bottom: 14mm; } .mag-page :is(p, dd, dt, li) { font-size: 16.5px; } .mag-letter p { font-size: 17px; } .mag-letter .mag-lead { font-size: 32px; } .mag-colophon :is(p, li) { font-size: 13.5px; } .mag-manners ul { grid-template-columns: 1fr 1fr; } .mag-two { grid-template-columns: 1.4fr 1fr; align-content: start; } .mag-page > h2, .mag-two h2 { font-size: 38px; }
+  .mag .btn { min-height: 2.6rem; } .mag > .mag-colophon { break-after: auto; } .mag-shot { box-shadow: none; }
+}

@@ -1,40 +1,49 @@
 import { useEffect, useRef, useState } from 'react';
-import { Photo } from './photo';
-import green from '../green.webp';
+import { photos } from './photo';
 import { useApp } from '../router';
-/** Videos published on X by their owners. They play in X's own embedded post, with the owner's name on it; we copy nothing,
- *  and nothing is loaded from X until the visitor asks for it. The picture behind the button is ours, not a frame of the video. */
+/** Videos published on X by their owners. The full video plays in X's own player, with the owner's name on it; we copy nothing and load nothing
+ *  from X until the visitor asks for it. What moves on the page before that is our own: three licensed photographs of the same subject. */
 export const clips = {
-  world: { id: '2134936561989071047', by: 'ardara_sa', photo: '' }, market: { id: '2130050415060541666', by: 'ardara_sa', photo: 'coffee' },
-  winter: { id: '2126280588885991665', by: 'Discoveraseer', photo: 'fog' }, village: { id: '2100897194643497382', by: 'asda_aseer', photo: 'ridge' },
+  world: { id: '2134936561989071047', by: 'ardara_sa', shots: ['abha', 'dusk', 'hero'] }, market: { id: '2130050415060541666', by: 'ardara_sa', shots: ['souk', 'honey', 'museum'] },
+  winter: { id: '2126280588885991665', by: 'Discoveraseer', shots: ['dawn', 'fog', 'two'] }, village: { id: '2100897194643497382', by: 'asda_aseer', shots: ['namas', 'tanomah', 'ardah'] },
 } as const;
-const X = 'https://platform.twitter.com';
-export function Clip({ name, className = '' }: { name: keyof typeof clips; className?: string }) {
-  const { t, locale } = useApp(), c = clips[name], text = t.clips[name], [on, setOn] = useState(false), [height, setHeight] = useState(760), frame = useRef<HTMLIFrameElement>(null);
-  useEffect(() => {
-    if (!on) return;
-    frame.current?.focus();
-    const hear = (e: MessageEvent) => { if (e.origin !== X || e.source !== frame.current?.contentWindow) return; const h = Number(e.data?.['twttr.embed']?.params?.[0]?.height); if (h > 100 && h < 3000) setHeight(Math.ceil(h)); };
-    addEventListener('message', hear); return () => removeEventListener('message', hear);
-  }, [on]);
-  if (on) return <section aria-label={text.title} className={`grid justify-items-center ${className}`}><iframe ref={frame} title={`${text.title} (X)`} src={`${X}/embed/Tweet.html?id=${c.id}&lang=${locale}&dnt=true&hideThread=true&theme=light`} style={{ height }} className="w-full max-w-[550px]" allow="fullscreen; picture-in-picture" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation" referrerPolicy="strict-origin-when-cross-origin" /></section>;
+type Name = keyof typeof clips;
+const all = Object.keys(clips) as Name[], X = 'https://platform.twitter.com';
+const shotsOf = (n: Name) => { const s = clips[n].shots.filter((x) => photos[x]); return s.length ? s : ['slopes']; };
+const saving = () => (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true;
+/** One frame in the light, the next one waiting at its edge. Resting the pointer or one tap sets the scene moving; only one moves at a time, and it stops when it leaves the screen. */
+export function Cinema({ start = 'world' }: { start?: Name }) {
+  const { t, locale: l } = useApp(), c = t.cinema, [at, setAt] = useState(0), names = [start, ...all.filter((n) => n !== start)], [on, setOn] = useState(false), [full, setFull] = useState<Name>();
+  const rail = useRef<HTMLUListElement>(null), rest = useRef<ReturnType<typeof setTimeout>>(undefined), box = useRef<HTMLElement>(null);
+  useEffect(() => { const o = new IntersectionObserver(([e]) => { if (!e.isIntersecting) setOn(false); }, { threshold: 0.25 }); o.observe(box.current!); return () => { o.disconnect(); clearTimeout(rest.current); }; }, []);
+  const go = (i: number) => { const n = (i + names.length) % names.length, el = rail.current!.children[n] as HTMLElement; setOn(false); setAt(n); el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', inline: 'start', block: 'nearest' }); };
+  const settle = () => { const r = rail.current!, edge = r.getBoundingClientRect(); let best = 0, near = Infinity; [...r.children].forEach((e, i) => { const b = e.getBoundingClientRect(), d = Math.abs(l === 'ar' ? b.right - edge.right : b.left - edge.left); if (d < near) { near = d; best = i; } }); if (best !== at) { setAt(best); setOn(false); } };
   return (
-    <section className={`relative isolate grid min-h-80 overflow-hidden rounded-[1.75rem] text-ivory ${className}`}>
-      {c.photo ? <Photo name={c.photo} plain className="absolute inset-0 -z-10 h-full" /> : <img src={green} alt="" loading="lazy" className="absolute inset-0 -z-10 size-full object-cover" />}
-      <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-[#10180a]/95 via-[#10180a]/60 to-[#10180a]/25" />
-      <div className="grid content-end gap-2 p-6 sm:p-9"><h2 className="max-w-2xl text-3xl font-light text-ivory! sm:text-4xl">{text.title}</h2><p className="max-w-xl">{text.text}</p>
-        <button className="btn btn-lime mt-2 w-fit gap-2.5" onClick={() => setOn(true)}><svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden><path d="M7 4l13 8-13 8Z" /></svg>{t.clips.play}<span className="sr-only">: {text.title}</span></button>
-        <p className="text-sm text-ivory/85">{t.clips.from} <bdi dir="ltr">@{c.by}</bdi></p></div>
+    <section ref={box} className="cinema panel-dark overflow-hidden py-7 sm:py-10" aria-labelledby="cinema">
+      <div className="mb-5 flex flex-wrap items-end justify-between gap-4 px-5 sm:px-10"><div><h2 id="cinema" className="text-3xl font-light sm:text-5xl">{c.title}</h2><p className="mt-1">{c.text}</p></div>
+        <div className="flex gap-2"><button className="round" aria-label={c.prev} onClick={() => go(at - 1)}><Arrow className="ltr:rotate-180" /></button><button className="round" aria-label={c.next} onClick={() => go(at + 1)}><Arrow className="rtl:rotate-180" /></button></div></div>
+      <ul ref={rail} className="rail" onScroll={() => { clearTimeout(rest.current); rest.current = setTimeout(settle, 120); }}>{names.map((n, i) => { const live = i === at && on; return (
+        <li key={n} className="frame group" data-live={live || undefined} data-at={i === at || undefined}
+          onPointerEnter={(e) => { if (e.pointerType !== 'mouse' || saving()) return; clearTimeout(rest.current); rest.current = setTimeout(() => { setAt(i); setOn(true); }, 200); }} onPointerLeave={(e) => { if (e.pointerType === 'mouse') { clearTimeout(rest.current); setOn(false); } }}>
+          {shotsOf(n).map((s, k) => (k === 0 || live ? <img key={s} src={`photos/${s}.webp`} alt="" loading="lazy" style={{ objectPosition: photos[s].focus, '--k': k } as React.CSSProperties} className="shot" /> : null))}
+          <button className="absolute inset-0 z-1 cursor-pointer rounded-[inherit] outline-offset-[-6px]" aria-label={`${live ? c.stop : c.preview}. ${c.alts[n]}`} aria-pressed={live} onClick={() => { if (i !== at) { go(i); setOn(true); } else setOn(!live); }} />
+          <span aria-hidden className="reel z-1">{shotsOf(n).map((s, k) => <i key={s} style={{ '--k': k } as React.CSSProperties} />)}</span>
+          {i === at && <button className="btn btn-lime absolute start-5 bottom-5 z-2 gap-2.5 sm:start-8 sm:bottom-8" onClick={() => { setOn(false); setFull(n); }}><Play />{c.play}<span className="sr-only">: {c.alts[n]}</span></button>}
+        </li>); })}</ul>
+      {full && <Theatre name={full} onClose={() => setFull(undefined)} />}
     </section>
   );
 }
-/** All the videos in one place: one large, the others a tap away. */
-export function Clips() {
-  const { t } = useApp(), [at, setAt] = useState<keyof typeof clips>('world');
+function Theatre({ name, onClose }: { name: Name; onClose: () => void }) {
+  const { t, locale } = useApp(), c = t.cinema, box = useRef<HTMLDialogElement>(null), frame = useRef<HTMLIFrameElement>(null), [height, setHeight] = useState(680), k = clips[name];
+  useEffect(() => { const d = box.current!; d.showModal(); document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = ''; d.close(); }; }, []);
+  useEffect(() => { const hear = (e: MessageEvent) => { if (e.origin !== X || e.source !== frame.current?.contentWindow) return; const h = Number(e.data?.['twttr.embed']?.params?.[0]?.height); if (h > 100 && h < 3000) setHeight(Math.ceil(h)); }; addEventListener('message', hear); return () => removeEventListener('message', hear); }, []);
   return (
-    <section className="grid gap-3 sm:gap-4 lg:grid-cols-[1.9fr_1fr]" aria-label={t.home.watch}>
-      <Clip key={at} name={at} className="lg:min-h-[27rem]" />
-      <div className="panel p-4 sm:p-5"><h2 className="px-1 text-2xl font-light">{t.home.watch}</h2><p className="mb-3 px-1">{t.home.watchText}</p><ul className="grid gap-1" aria-label={t.clips.pick}>{(Object.keys(clips) as (keyof typeof clips)[]).map((k) => <li key={k}><button aria-pressed={k === at} onClick={() => setAt(k)} className="flex min-h-12 w-full items-center gap-3 rounded-2xl px-3 text-start hover:bg-white aria-pressed:bg-deep aria-pressed:text-ivory"><span aria-hidden className="grid size-8 shrink-0 place-items-center rounded-full bg-lime text-stone"><svg viewBox="0 0 24 24" className="size-3.5" fill="currentColor"><path d="M7 4l13 8-13 8Z" /></svg></span>{t.clips[k].title}</button></li>)}</ul></div>
-    </section>
+    <dialog ref={box} aria-label={c.alts[name]} onCancel={(e) => { e.preventDefault(); onClose(); }} onClick={(e) => { if (e.target === box.current) onClose(); }} className="m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto bg-[#0b1007]/94 text-ivory">
+      <div className="mx-auto grid w-full max-w-[36rem] gap-3 px-3 py-4"><div className="flex items-center justify-between gap-4"><p className="text-sm">{c.source} <a href={`https://x.com/${k.by}/status/${k.id}`} target="_blank" rel="noreferrer" className="underline underline-offset-4">{c.open}</a></p><button className="round shrink-0" aria-label={c.close} onClick={onClose}><svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
+        <iframe ref={frame} title={`${c.alts[name]} (X)`} src={`${X}/embed/Tweet.html?id=${k.id}&lang=${locale}&dnt=true&hideThread=true&theme=dark`} style={{ height }} className="w-full" allow="autoplay; fullscreen; picture-in-picture" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation" referrerPolicy="strict-origin-when-cross-origin" /></div>
+    </dialog>
   );
 }
+const Play = () => <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden><path d="M7 4l13 8-13 8Z" /></svg>;
+export const Arrow = ({ className }: { className: string }) => <svg viewBox="0 0 24 24" className={`size-5 ${className}`} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg>;

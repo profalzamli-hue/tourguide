@@ -1,0 +1,819 @@
+{
+ "two": {
+  "ar": "شخصان أمام بحر السحاب عند قمة جبل السودة",
+  "en": "Two people above a sea of clouds, Mount Al-Soudah summit",
+  "place": true,
+  "author": "وكالة الأنباء السعودية (واس)",
+  "author_en": "Saudi Press Agency (SPA)",
+  "page": "https://cc.spa.gov.sa/en/news/2693024",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "w": 1328,
+  "h": 881,
+  "location": "Mount Al-Soudah Summit, Aseer",
+  "focus": "50% 60%",
+  "group": "mountains",
+  "trip": "hiking",
+  "head": {
+   "ar": "اجلس، ودع الغيم يمرّ تحتك",
+   "en": "Sit, and let the clouds pass below"
+  },
+  "note": {
+   "ar": "في الصباحات الرطبة يعلو الغيم من تهامة حتى حافة السراة. اسأل مرشدك عن مكان آمن للجلوس قبل أن تقترب من الحافة.",
+   "en": "On damp mornings cloud climbs from Tihama to the edge of the highlands. Ask your guide for a safe place to sit before you go near the edge."
+  }
+ },
+ "dinner": {
+  "ar": "المشغوثة، طبق تقليدي من منطقة عسير",
+  "en": "Al-Mashghoutha, a traditional dish from Aseer Region",
+  "place": true,
+  "author": "وكالة الأنباء السعودية (واس)",
+  "author_en": "Saudi Press Agency (SPA)",
+  "page": "https://cc.spa.gov.sa/en/keyword?key=Aseer%20region",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "w": 1344,
+  "h": 896,
+  "location": "Aseer Region",
+  "focus": "50% 50%",
+  "group": "homes",
+  "trip": "food",
+  "head": {
+   "ar": "المشغوثة: طبق واحد يجمع الأيدي",
+   "en": "Al-Mashghoutha: one dish, many hands"
+  },
+  "note": {
+   "ar": "المشغوثة من أطباق عسير. تُقدَّم في إناء واحد يلتف حوله الضيوف.",
+   "en": "Al-Mashghoutha is one of Asir’s dishes. It is served in a single bowl with the guests around it."
+  }
+ },
+ "aseer": {
+  "ar": "بيوت طينية في عسير",
+  "en": "Mud houses in Aseer",
+  "place": true,
+  "author": "وكالة الأنباء السعودية (واس)",
+  "author_en": "Saudi Press Agency (SPA)",
+  "page": "https://cc.spa.gov.sa/en/keyword?key=Aseer",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "w": 1048,
+  "h": 696,
+  "location": "Aseer",
+  "focus": "50% 50%",
+  "group": "villages",
+  "trip": "heritage",
+  "head": {
+   "ar": "بيوت بلون الأرض التي بُنيت منها",
+   "en": "Houses the colour of the ground they rose from"
+  },
+  "note": {
+   "ar": "بيوت من الطين بين النخل والحقول، وخلفها الجبل.",
+   "en": "Mud houses among palms and fields, with the mountain behind."
+  }
+ },
+ "falls": {
+  "ar": "شلالان على جرف صخري في مرتفعات عسير بعد المطر",
+  "en": "Two waterfalls on a cliff in the Aseer highlands after rain",
+  "place": true,
+  "author": "وكالة الأنباء السعودية (واس)",
+  "author_en": "Saudi Press Agency (SPA)",
+  "page": "https://cc.spa.gov.sa/en/news/2591705",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "w": 1347,
+  "h": 871,
+  "location": "Aseer",
+  "focus": "28% 50%",
+  "group": "mountains",
+  "trip": "nature",
+  "head": {
+   "ar": "بعد المطر، يتكلم الجبل",
+   "en": "After rain, the mountain speaks"
+  },
+  "note": {
+   "ar": "تجري هذه الشلالات بعد المطر. ابتعد عن مجاري السيول، ولا تنزل واديًا والسماء تمطر.",
+   "en": "These falls run after rain. Keep away from flood channels, and never go down into a valley while it rains."
+  }
+ },
+ "hero": {
+  "ar": "جروف أبها تعلو بحرًا من السحاب",
+  "en": "Ridge above a sea of clouds in the highlands of Abha",
+  "place": true,
+  "author": "وكالة الأنباء السعودية (واس)",
+  "author_en": "Saudi Press Agency (SPA)",
+  "page": "https://cc.spa.gov.sa/en/news/2554889",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "w": 1920,
+  "h": 1250,
+  "location": "Abha",
+  "focus": "55% 50%",
+  "group": "mountains",
+  "trip": "hiking",
+  "head": {
+   "ar": "أبها فوق الغيم",
+   "en": "Abha above the clouds"
+  },
+  "note": {
+   "ar": "من الجو تبدو مرتفعات أبها شاطئًا على بحر من الغيم.",
+   "en": "From the air the highlands of Abha look like a shore on a sea of cloud."
+  }
+ },
+ "ardah": {
+  "ar": "فرقة شعبية تؤدي عرضها في قصور أبو سراح بعسير",
+  "en": "Folk dance group performing at Abu Sarrah Palaces, Aseer",
+  "place": true,
+  "author": "وكالة الأنباء السعودية (واس)",
+  "author_en": "Saudi Press Agency (SPA)",
+  "page": "https://cc.spa.gov.sa/en/news/2650296",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "w": 1347,
+  "h": 827,
+  "location": "Abu Sarrah Palaces, Aseer",
+  "focus": "0% 50%",
+  "group": "homes",
+  "trip": "heritage",
+  "head": {
+   "ar": "صفّ واحد، وصوت واحد",
+   "en": "One line, one voice"
+  },
+  "note": {
+   "ar": "رجال يؤدون فنًّا شعبيًا في عسير. إن حضرت، فاستأذن قبل أن تصوّر.",
+   "en": "Men performing a folk art in Asir. If you are there, ask before you take a picture."
+  }
+ },
+ "dawn": {
+  "ar": "الفجر على المدرجات الزراعية في مرتفعات أبها فوق السحاب",
+  "en": "Dawn over farm terraces and clouds in the highlands of Abha",
+  "place": true,
+  "author": "وكالة الأنباء السعودية (واس)",
+  "author_en": "Saudi Press Agency (SPA)",
+  "page": "https://cc.spa.gov.sa/en/keyword?key=Clouds",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "w": 1272,
+  "h": 785,
+  "location": "Abha",
+  "focus": "80% 50%",
+  "group": "mountains",
+  "trip": "nature",
+  "head": {
+   "ar": "المدرجات أول من يستيقظ",
+   "en": "The terraces wake first"
+  },
+  "note": {
+   "ar": "حقول مدرّجة في مرتفعات أبها، والغيم تحتها عند الشروق.",
+   "en": "Terraced fields in the highlands of Abha, with cloud below them at sunrise."
+  }
+ },
+ "village": {
+  "ar": "قرية رجال ألمع الحجرية",
+  "en": "Stone buildings of Rijal Almaa village",
+  "place": true,
+  "author": "وكالة الأنباء السعودية (واس)",
+  "author_en": "Saudi Press Agency (SPA)",
+  "page": "https://cc.spa.gov.sa/en/keyword?key=Rijal%20Almaa",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "w": 1344,
+  "h": 896,
+  "location": "Rijal Almaa",
+  "focus": "80% 50%",
+  "group": "villages",
+  "trip": "heritage",
+  "head": {
+   "ar": "حصون من حجر، وزينتها من المرو",
+   "en": "Stone towers trimmed with white quartz"
+  },
+  "note": {
+   "ar": "في قرية رُجال بمحافظة رجال ألمع حصون يبلغ بعضها ستة طوابق، زُخرفت من الخارج بحجر المرو الأبيض. والقرية في القائمة التمهيدية لليونسكو.",
+   "en": "In Rijal village some of the towers rise six storeys, decorated outside with white quartz. The village is on UNESCO’s tentative list."
+  }
+ },
+ "habala": {
+  "ar": "جروف متنزه الحبلة في منطقة عسير",
+  "en": "Cliffs of Al-Habala Park, Aseer Region",
+  "place": true,
+  "author": "وكالة الأنباء السعودية (واس)",
+  "author_en": "Saudi Press Agency (SPA)",
+  "page": "https://cc.spa.gov.sa/en/news/2644750",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "w": 1347,
+  "h": 822,
+  "location": "Al-Habala Park, Aseer Region",
+  "focus": "60% 50%",
+  "group": "mountains",
+  "trip": "nature",
+  "head": {
+   "ar": "الحبلة، حيث ينتهي السهل فجأة",
+   "en": "Al-Habala, where the plain ends at once"
+  },
+  "note": {
+   "ar": "متنزه الحبلة على حافة جرف صخري. قف خلف الحواجز، وأمسك بيد الصغار.",
+   "en": "Al-Habala park stands on the edge of a rock cliff. Stay behind the barriers and hold children by the hand."
+  }
+ },
+ "feast": {
+  "ar": "رجال حول طبق تقليدي في عسير",
+  "en": "Men gathered around a traditional dish in Aseer",
+  "place": true,
+  "author": "وكالة الأنباء السعودية (واس)",
+  "author_en": "Saudi Press Agency (SPA)",
+  "page": "https://cc.spa.gov.sa/en/news/2545892",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "w": 1337,
+  "h": 890,
+  "location": "Aseer",
+  "focus": "50% 50%",
+  "group": "homes",
+  "trip": "food",
+  "head": {
+   "ar": "المائدة حديث طويل",
+   "en": "A meal is a long conversation"
+  },
+  "note": {
+   "ar": "يجلس الضيوف حول الطبق، ويبدأ المضيف بهم.",
+   "en": "Guests sit around the dish, and the host serves them first."
+  }
+ },
+ "trail": {
+  "ar": "طريق ترابي بين الأشجار في رجال ألمع",
+  "en": "Dirt track through greenery in Rijal Almaa",
+  "place": true,
+  "author": "وكالة الأنباء السعودية (واس)",
+  "author_en": "Saudi Press Agency (SPA)",
+  "page": "https://cc.spa.gov.sa/en/keyword?key=Aseer%20region",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "w": 1230,
+  "h": 779,
+  "location": "Rijal Almaa, Aseer region",
+  "focus": "60% 50%",
+  "group": "mountains",
+  "trip": "nature",
+  "head": {
+   "ar": "الأخضر الذي لا يتوقعه الزائر",
+   "en": "The green nobody expects"
+  },
+  "note": {
+   "ar": "درب بين الأشجار في رجال ألمع.",
+   "en": "A track between the trees in Rijal Almaa."
+  }
+ },
+ "tanomah": {
+  "ar": "جبال تنومة",
+  "en": "Tanomah mountains under clouds",
+  "place": false,
+  "author": "وكالة الأنباء السعودية (واس)",
+  "author_en": "Saudi Press Agency (SPA)",
+  "page": "https://cc.spa.gov.sa/ar/keyword?key=%D8%AA%D9%86%D9%88%D9%85%D8%A9",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "w": 1400,
+  "h": 761,
+  "location": "Tanomah, southwestern Saudi Arabia",
+  "focus": "50% 60%",
+  "group": "mountains",
+  "trip": "hiking",
+  "head": {
+   "ar": "تنومة تحمل الغيم على كتفيها",
+   "en": "Tanomah carries the cloud on its shoulders"
+  },
+  "note": {
+   "ar": "جبال تنومة في شمال منطقة عسير.",
+   "en": "The mountains of Tanomah, in the north of Asir."
+  }
+ },
+ "dusk": {
+  "ar": "سحب آخر النهار فوق أضواء عسير",
+  "en": "Clouds at day's end above town lights in Aseer",
+  "place": true,
+  "author": "وكالة الأنباء السعودية (واس)",
+  "author_en": "Saudi Press Agency (SPA)",
+  "page": "https://cc.spa.gov.sa/en/keyword?key=Clouds",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "w": 1389,
+  "h": 785,
+  "location": "Aseer",
+  "focus": "75% 50%"
+ },
+ "abha": {
+  "ar": "أبها والضباب يلفّ أطرافها",
+  "en": "Abha wrapped in cloud",
+  "place": true,
+  "author": "وكالة الأنباء السعودية (واس)",
+  "author_en": "Saudi Press Agency (SPA)",
+  "page": "https://cc.spa.gov.sa/en",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "w": 1361,
+  "h": 789,
+  "location": "Abha",
+  "focus": "50% 60%"
+ },
+ "coffeeman": {
+  "ar": "إعداد القهوة السعودية على الجمر",
+  "en": "Man preparing Saudi coffee beside brass pots",
+  "place": false,
+  "author": "وكالة الأنباء السعودية (واس)",
+  "author_en": "Saudi Press Agency (SPA)",
+  "page": "https://cc.spa.gov.sa/en/news/2545960",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "w": 1337,
+  "h": 890,
+  "focus": "48% 50%"
+ },
+ "hiking": {
+  "ar": "مجموعة تسير في وادٍ جبلي أخضر",
+  "en": "Hikers walking through a green mountain valley",
+  "place": false,
+  "author": "nika tchokhonelidze",
+  "author_en": "nika tchokhonelidze",
+  "page": "https://unsplash.com/photos/people-hiking-on-green-grass-field-during-daytime-Ms_p0I5DQSM",
+  "licence": "Unsplash License",
+  "licence_url": "https://unsplash.com/license",
+  "w": 1339,
+  "h": 891,
+  "location": "Udziro Lake, Georgia",
+  "focus": "80% 50%"
+ },
+ "car": {
+  "ar": "سيارة على طريق جبلي متعرج",
+  "en": "Car on a winding mountain road",
+  "place": false,
+  "author": "Jack White",
+  "author_en": "Jack White",
+  "page": "https://unsplash.com/photos/a-car-driving-down-a-winding-mountain-road-l37vZUyjLhg",
+  "licence": "Unsplash License",
+  "licence_url": "https://unsplash.com/license",
+  "w": 1400,
+  "h": 788,
+  "location": "Madeira, Portugal",
+  "focus": "68% 50%"
+ },
+ "samar": {
+  "ar": "جلسة حول النار ليلًا",
+  "en": "People around a campfire at night",
+  "place": false,
+  "author": "Joris Voeten",
+  "author_en": "Joris Voeten",
+  "page": "https://unsplash.com/photos/people-gathered-around-camp-fire-at-nighttime-gL84ogFsV6s",
+  "licence": "Unsplash License",
+  "licence_url": "https://unsplash.com/license",
+  "w": 1340,
+  "h": 886,
+  "location": "Entrevaux, France",
+  "focus": "45% 80%"
+ },
+ "cycling": {
+  "ar": "راكبة دراجة على طريق جبلي حصوي",
+  "en": "Cyclist on a gravel mountain path",
+  "place": false,
+  "author": "Axel Brunst",
+  "author_en": "Axel Brunst",
+  "page": "https://unsplash.com/photos/a-man-riding-a-bike-down-a-dirt-road-px7Yo1PUPvk",
+  "licence": "Unsplash License",
+  "licence_url": "https://unsplash.com/license",
+  "w": 887,
+  "h": 1109,
+  "location": "Karwendelgebirge, Österreich",
+  "focus": "50% 70%"
+ },
+ "gift": {
+  "ar": "هدية بورق بني وخيط قطني",
+  "en": "Kraft gift box tied with cotton twine and a green sprig",
+  "place": false,
+  "author": "Raymond Petrik",
+  "author_en": "Raymond Petrik",
+  "page": "https://unsplash.com/photos/gift-box-wrapped-with-twine-and-festive-greenery-l6A1CggyaS4",
+  "licence": "Unsplash License",
+  "licence_url": "https://unsplash.com/license",
+  "w": 909,
+  "h": 1302,
+  "focus": "50% 50%"
+ },
+ "juniper": {
+  "ar": "شجرة عرعر في أبها",
+  "en": "Gnarled tree on a hillside in Abha",
+  "place": true,
+  "author": "Dr Muhammad Amer",
+  "author_en": "Dr Muhammad Amer",
+  "page": "https://unsplash.com/photos/people-walking-on-dirt-road-near-green-trees-during-daytime-EI5zRS2JMSI",
+  "licence": "Unsplash License",
+  "licence_url": "https://unsplash.com/license",
+  "w": 748,
+  "h": 1133,
+  "location": "Abha Saudi Arabia",
+  "focus": "50% 40%"
+ },
+ "photographer": {
+  "ar": "مصور على قمة صخرية فوق الضباب",
+  "en": "Photographer on a rocky peak above mist",
+  "place": false,
+  "author": "Alif Ngoylung",
+  "author_en": "Alif Ngoylung",
+  "page": "https://unsplash.com/photos/man-on-top-of-mountain-taking-pictures-jg-6ARMiaPM",
+  "licence": "Unsplash License",
+  "licence_url": "https://unsplash.com/license",
+  "w": 1340,
+  "h": 892,
+  "location": "บ้านจ่าโบ่, ตำบล ปางมะผ้า, Thailand",
+  "focus": "33% 60%"
+ },
+ "resort": {
+  "ar": "مسبح منتجع يطل على جبل أخضر",
+  "en": "Resort pool overlooking a green mountain",
+  "place": false,
+  "author": "Datingscout",
+  "author_en": "Datingscout",
+  "page": "https://unsplash.com/photos/a-swimming-pool-in-a-valley-with-trees-and-mountains-in-the-background-QbykjGXteyY",
+  "licence": "Unsplash License",
+  "licence_url": "https://unsplash.com/license",
+  "w": 1267,
+  "h": 951,
+  "location": "Newberg, Sri Lanka",
+  "focus": "85% 50%"
+ },
+ "souk": {
+  "ar": "أوعية بهارات وأعشاب في سوق",
+  "en": "Bowls of spices and dried herbs",
+  "place": false,
+  "author": "Agnieszka Stankiewicz",
+  "author_en": "Agnieszka Stankiewicz",
+  "page": "https://unsplash.com/photos/bowl-of-food-lot-obMdrL5pFWI",
+  "licence": "Unsplash License",
+  "licence_url": "https://unsplash.com/license",
+  "w": 892,
+  "h": 1339,
+  "location": "Petra, Jordan",
+  "focus": "50% 70%"
+ },
+ "museum": {
+  "ar": "دلال عربية عتيقة مصفوفة في خزانة زجاجية مضاءة",
+  "en": "Antique Arabic coffee pots displayed in a lit glass cabinet",
+  "place": false,
+  "author": "Andrey Strizhkov",
+  "author_en": "Andrey Strizhkov",
+  "page": "https://unsplash.com/photos/antique-coffee-pots-displayed-in-a-glass-cabinet-qwUms7Wv1jA",
+  "licence": "Unsplash License",
+  "licence_url": "https://unsplash.com/license",
+  "w": 1396,
+  "h": 928,
+  "focus": "60% 60%"
+ },
+ "breakfast": {
+  "ar": "سفرة فطور على مفرش منقوش: خبز رقيق وشاي وتمر وجبن وبيض ومربى",
+  "en": "Breakfast spread on a patterned cloth: flatbread, tea, dates, cheese, a fried egg and jam",
+  "place": false,
+  "author": "AmirHadi Manavi Moghadam",
+  "author_en": "AmirHadi Manavi Moghadam",
+  "page": "https://unsplash.com/photos/breakfast-spread-with-fried-eggs-keLdyUPumck",
+  "licence": "Unsplash License",
+  "licence_url": "https://unsplash.com/license",
+  "w": 1396,
+  "h": 928,
+  "focus": "50% 50%"
+ },
+ "cooking": {
+  "ar": "يدان تعجنان عجين الخبز على لوح منثور بالدقيق",
+  "en": "Hands shaping bread dough over a floured board",
+  "place": false,
+  "author": "Skyler Ewing",
+  "author_en": "Skyler Ewing",
+  "page": "https://unsplash.com/photos/hands-holding-a-rock-8Fled6qer2Q",
+  "licence": "Unsplash License",
+  "licence_url": "https://unsplash.com/license",
+  "w": 1396,
+  "h": 928,
+  "focus": "55% 35%"
+ },
+ "video": {
+  "ar": "مصوّر فيديو يحمل كاميرا على مثبّت فوق صخرة تطل على جبل مشجّر",
+  "en": "Videographer holding a stabilised camera on a rock facing a forested mountain",
+  "place": false,
+  "author": "Bradley Dunn",
+  "author_en": "Bradley Dunn",
+  "page": "https://unsplash.com/photos/man-in-black-jacket-and-black-pants-holding-camera-standing-on-rocky-mountain-during-daytime-Hm2nfU0cSZk",
+  "licence": "Unsplash License",
+  "licence_url": "https://unsplash.com/license",
+  "w": 1396,
+  "h": 928,
+  "location": "Yosemite Valley, CA, USA",
+  "focus": "42% 55%"
+ },
+ "fourwheel": {
+  "ar": "سيارة دفع رباعي على طريق جبلي حجري عند الغروب",
+  "en": "Off-road vehicle on a stony mountain track at sunset",
+  "place": false,
+  "author": "Thomas Tucker",
+  "author_en": "Thomas Tucker",
+  "page": "https://unsplash.com/photos/off-road-jeep-on-a-mountain-path-at-sunset-40svlpII5zU",
+  "licence": "Unsplash License",
+  "licence_url": "https://unsplash.com/license",
+  "w": 1396,
+  "h": 928,
+  "focus": "52% 55%"
+ },
+ "driver": {
+  "ar": "طريق جبلي متعرج بين الأشجار كما يُرى من داخل السيارة",
+  "en": "Winding road through forested mountains seen from inside a car",
+  "place": false,
+  "author": "Todd Jiang",
+  "author_en": "Todd Jiang",
+  "page": "https://unsplash.com/photos/person-driving-car-on-mountain-road-NS9VF0meRDQ",
+  "licence": "Unsplash License",
+  "licence_url": "https://unsplash.com/license",
+  "w": 1396,
+  "h": 928,
+  "focus": "45% 65%"
+ },
+ "airport": {
+  "ar": "مسافر مع حقيبته أمام نافذة مطار تطل على الطائرات",
+  "en": "Traveller with a suitcase at an airport window overlooking aircraft",
+  "place": false,
+  "author": "Ashim D’Silva",
+  "author_en": "Ashim D’Silva",
+  "page": "https://unsplash.com/photos/silhouette-of-person-standing-in-front-of-glass-while-taking-photo-of-plane-sXeV4NySLWc",
+  "licence": "Unsplash License",
+  "licence_url": "https://unsplash.com/license",
+  "w": 1396,
+  "h": 928,
+  "location": "Ronald Reagan Washington National Airport, Arlington, United States",
+  "focus": "55% 60%"
+ },
+ "farmstay": {
+  "ar": "بيت ريفي حجري أمام جبال خضراء وضباب خفيف",
+  "en": "Stone country house facing green mountains and light mist",
+  "place": false,
+  "author": "snap wander",
+  "author_en": "snap wander",
+  "page": "https://unsplash.com/photos/stone-houses-nestled-in-a-lush-green-valley-GUQaRrvBTLI",
+  "licence": "Unsplash License",
+  "licence_url": "https://unsplash.com/license",
+  "w": 1300,
+  "h": 864,
+  "location": "Mont Lozère, le chemin de Stevenson, GR70.",
+  "focus": "40% 65%"
+ },
+ "majlis": {
+  "ar": "جلسة عربية أرضية بنسيج السدو ودلة ذهبية وسلة تمر",
+  "en": "Arabian floor seating in woven Sadu-style fabric with a golden dallah and a basket of dates",
+  "place": false,
+  "author": "L Photography",
+  "author_en": "L Photography",
+  "page": "https://unsplash.com/photos/traditional-seating-area-with-woven-baskets-and-arabic-coffee-pot-RxS_x5GMT4A",
+  "licence": "Unsplash License",
+  "licence_url": "https://unsplash.com/license",
+  "w": 1396,
+  "h": 928,
+  "focus": "40% 60%"
+ },
+ "flowers": {
+  "ar": "باقة ورد بألوان وردية وعاجية على قماش دانتيل",
+  "en": "Bouquet of pink and ivory flowers on lace fabric",
+  "place": false,
+  "author": "Olga Shashkina",
+  "author_en": "Olga Shashkina",
+  "page": "https://unsplash.com/photos/a-bouquet-of-pink-and-white-flowers-laying-on-a-lace-covered-surface-Zk453U_xIuA",
+  "licence": "Unsplash License",
+  "licence_url": "https://unsplash.com/license",
+  "w": 1396,
+  "h": 928,
+  "focus": "55% 50%"
+ },
+ "honey": {
+  "ar": "عسل يقطر من ملعقة خشبية فوق مرطبان زجاجي",
+  "en": "Honey dripping from a wooden dipper over a glass jar",
+  "place": false,
+  "author": "Arwin Neil Baichoo",
+  "author_en": "Arwin Neil Baichoo",
+  "page": "https://unsplash.com/photos/honey-jar-with-honey-comb-yQzrDgU-KAI",
+  "licence": "Unsplash License",
+  "licence_url": "https://unsplash.com/license",
+  "w": 1396,
+  "h": 928,
+  "focus": "48% 45%"
+ },
+ "qahwa": {
+  "ar": "دلة ذهبية وفناجين وسلة تمر",
+  "en": "Golden dallah with cups and a basket of dates",
+  "place": false,
+  "author": "L Photography",
+  "author_en": "L Photography",
+  "page": "https://unsplash.com/photos/dates-in-a-woven-basket-with-arabic-coffee-pot-URncnSvN6Kw",
+  "licence": "Unsplash License",
+  "licence_url": "https://unsplash.com/license",
+  "w": 1396,
+  "h": 928,
+  "focus": "45% 50%"
+ },
+ "ridge": {
+  "group": "mountains",
+  "trip": "hiking",
+  "ar": "حافة في جبال السروات في عسير",
+  "en": "A ridge in the Sarawat Mountains, Asir",
+  "page": "https://commons.wikimedia.org/wiki/File:Sarawat_Mountains,_Asir_Region,_Saudi_Arabia_(9).jpg",
+  "head": {
+   "ar": "جبال خلفها جبال",
+   "en": "Mountains behind mountains"
+  },
+  "note": {
+   "ar": "من الحافة ترى سلاسل السروات طبقة خلف طبقة. ودروب الحواف تحتاج حذاءً ثابتًا ومرشدًا يعرف الطريق.",
+   "en": "From the ridge the Sarawat ranges stand layer behind layer. Ridge paths need firm shoes and a guide who knows the way."
+  },
+  "w": 1080,
+  "h": 809,
+  "place": true,
+  "author": "Richard Mortel",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+  "focus": "50% 50%"
+ },
+ "pillar": {
+  "group": "homes",
+  "trip": "craft",
+  "ar": "عمود منقوش داخل بيت في رجال ألمع",
+  "en": "A painted pillar in a house in Rijal Almaa",
+  "page": "https://commons.wikimedia.org/wiki/File:Rijal_Alma_village_from_the_inside,_2021.jpg",
+  "head": {
+   "ar": "القَط، فنّ نساء عسير",
+   "en": "Al-Qatt, the art of Asir’s women"
+  },
+  "note": {
+   "ar": "القَط العسيري زخرفة هندسية ملوّنة تزيّن بها النساء جدران البيوت من الداخل. أدرجته اليونسكو في قائمة التراث غير المادي عام 2017.",
+   "en": "Al-Qatt Al-Asiri is the coloured geometric decoration women paint on the inside walls of houses. UNESCO listed it as intangible heritage in 2017."
+  },
+  "w": 588,
+  "h": 784,
+  "place": true,
+  "author": "Richard Mortel",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+  "focus": "50% 50%"
+ },
+ "dhahran": {
+  "group": "villages",
+  "trip": "heritage",
+  "ar": "القرية التراثية في ظهران الجنوب",
+  "en": "Heritage village, Dhahran al-Janub",
+  "page": "https://commons.wikimedia.org/wiki/File:Heritage_village_of_Dhahran_al-Janub_2021.jpg",
+  "head": {
+   "ar": "بيوت طين عند ملتقى القوافل",
+   "en": "Mud houses where caravans met"
+  },
+  "note": {
+   "ar": "عُرفت بلدة ظهران الجنوب القديمة بسوقها التاريخي الذي كانت القوافل تلتقي فيه. وحول بيوت الطين أحواض مزروعة.",
+   "en": "Old Dhahran al-Janub was known for its historic market, a meeting point for caravans. Planted beds lie around the mud houses."
+  },
+  "w": 1049,
+  "h": 784,
+  "place": true,
+  "author": "Richard Mortel",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+  "focus": "50% 50%"
+ },
+ "fog": {
+  "group": "mountains",
+  "trip": "photo",
+  "ar": "ضباب على جبال السروات في عسير",
+  "en": "Fog on the Sarawat Mountains, Asir",
+  "page": "https://commons.wikimedia.org/wiki/File:Sarawat_Mountains,_Asir_Region,_Saudi_Arabia_(2).jpg",
+  "head": {
+   "ar": "حين تغيب القمم",
+   "en": "When the peaks disappear"
+  },
+  "note": {
+   "ar": "يلفّ الضباب سفوح السروات ويحجب قممها. منظر يستحق الصورة، وسبب لتأجيل الدرب إن ضعفت الرؤية.",
+   "en": "Fog wraps the Sarawat slopes and hides the summits. Worth a photo, and a reason to postpone a hike when you cannot see far."
+  },
+  "w": 1080,
+  "h": 753,
+  "place": true,
+  "author": "Richard Mortel",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+  "focus": "50% 50%"
+ },
+ "namas": {
+  "group": "villages",
+  "trip": "heritage",
+  "ar": "بلدة النماص القديمة",
+  "en": "Al-Namas old town",
+  "page": "https://commons.wikimedia.org/wiki/File:Al-Namas_old_town,_Asir_Region,_Saudi_Arabia.jpg",
+  "head": {
+   "ar": "حصون تراقب الطريق",
+   "en": "Towers that watched the road"
+  },
+  "note": {
+   "ar": "بُنيت حصون النماص القديمة من حجر البيئة وخشب العرعر، بجدران سميكة ونوافذ ضيقة، في مواقع تكشف القادم من بعيد.",
+   "en": "The old towers of Al-Namas were built of local stone and juniper wood, with thick walls and narrow windows, where anyone approaching could be seen."
+  },
+  "w": 1080,
+  "h": 717,
+  "place": true,
+  "author": "Richard Mortel",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+  "focus": "50% 50%"
+ },
+ "slopes": {
+  "group": "mountains",
+  "trip": "hiking",
+  "ar": "سفوح السروات في عسير",
+  "en": "Slopes of the Sarawat Mountains, Asir",
+  "page": "https://commons.wikimedia.org/wiki/File:Sarawat_Mountains,_Asir_Region,_Saudi_Arabia_(6).jpg",
+  "head": {
+   "ar": "سفوح يرسمها الظل",
+   "en": "Slopes drawn by shadow"
+  },
+  "note": {
+   "ar": "تظهر تضاريس السفوح أوضح حين تميل الشمس، فأول النهار وآخره أنسب للتصوير.",
+   "en": "The folds of the land show best when the sun is low, so early and late are the hours for photographs."
+  },
+  "w": 1080,
+  "h": 809,
+  "place": true,
+  "author": "Richard Mortel",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+  "focus": "50% 50%"
+ },
+ "valley": {
+  "group": "mountains",
+  "trip": "cycling",
+  "ar": "وادٍ وطرق بين جبال السروات في عسير",
+  "en": "A valley and roads in the Sarawat Mountains, Asir",
+  "page": "https://commons.wikimedia.org/wiki/File:Sarawat_Mountains,_Asir_Region,_Saudi_Arabia_(8).jpg",
+  "head": {
+   "ar": "طريق يتبع الوادي",
+   "en": "A road that follows the valley"
+  },
+  "note": {
+   "ar": "تنعطف الطرق مع بطن الوادي بين السفوح. ومن الأعلى ترى مسارها قبل أن تنزل إليه.",
+   "en": "The roads bend with the valley floor between the slopes. From above you see the route before you go down to it."
+  },
+  "w": 1080,
+  "h": 604,
+  "place": true,
+  "author": "Richard Mortel",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+  "focus": "50% 50%"
+ },
+ "baboons": {
+  "group": "mountains",
+  "trip": "hiking",
+  "ar": "قردة البابون في جبال السروات",
+  "en": "Baboons in the Sarawat Mountains",
+  "page": "https://commons.wikimedia.org/wiki/File:Baboons_in_the_Sarawat_Mountains,_Asir_Region,_Saudi_Arabia.jpg",
+  "head": {
+   "ar": "شاهدها ولا تطعمها",
+   "en": "Watch them, never feed them"
+  },
+  "note": {
+   "ar": "تعيش قرود البابون في جبال عسير. إطعامها مخالفة أعلن المركز الوطني لتنمية الحياة الفطرية أن غرامتها 500 ريال.",
+   "en": "Baboons live in the mountains of Asir. Feeding them is an offence, with a fine of 500 riyals announced by the National Center for Wildlife."
+  },
+  "w": 949,
+  "h": 784,
+  "place": true,
+  "author": "Richard Mortel",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+  "focus": "50% 50%"
+ },
+ "hero-tall": {
+  "ar": "جروف أبها تعلو بحرًا من السحاب",
+  "en": "Ridge above a sea of clouds in the highlands of Abha",
+  "place": true,
+  "author": "وكالة الأنباء السعودية (واس)",
+  "author_en": "Saudi Press Agency (SPA)",
+  "page": "https://cc.spa.gov.sa/en/news/2554889",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "w": 775,
+  "h": 1250,
+  "location": "Abha",
+  "focus": "55% 50%"
+ },
+ "aseer-tall": {
+  "ar": "بيوت طينية في عسير",
+  "en": "Mud houses in Aseer",
+  "place": true,
+  "author": "وكالة الأنباء السعودية (واس)",
+  "author_en": "Saudi Press Agency (SPA)",
+  "page": "https://cc.spa.gov.sa/en/keyword?key=Aseer",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "w": 431,
+  "h": 696,
+  "location": "Aseer",
+  "focus": "50% 50%"
+ }
+}

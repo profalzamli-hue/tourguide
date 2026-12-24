@@ -3,16 +3,18 @@ import { NotFound } from '../app';
 import { ActionForm, Field, Submit } from '../components/form';
 import { Facts, Narrow } from '../components/ui';
 import { run, useRead } from '../db';
-import { day, money, num, people, time, weekday } from '../i18n';
+import { day, money, num, people, time, today, weekday } from '../i18n';
 import { go, href, Link, useApp } from '../router';
 import { TripExtras } from '../components/extras';
+import { RequestSeen, type Request } from '../components/request';
+import { byDay, riyadhDay, units } from '../unit';
 import { BeforeTrip, Messages } from './trip';
 import { Button, ul, useAct, type Office } from './work';
 
 export type Tier = { hours: number; percent: number };
 const uuid = /^[0-9a-f-]{36}$/;
 type Party = { name_ar: string; name_en: string; license_number: string };
-type Booked = { id: string; reference: string; status: string; starts_at: Date; ends_at: Date; party: number; total_halalas: number; hold_expires_at: Date; server_now: Date; terms_accepted_at: Date | null; cancelled_by: string | null; cancel_reason: string | null; slug: string; start_code: string | null; can_message: boolean; can_move: boolean; changes: number; refund_cap: number;
+type Booked = { id: string; reference: string; status: string; starts_at: Date; ends_at: Date; party: number; total_halalas: number; hold_expires_at: Date; server_now: Date; terms_accepted_at: Date | null; cancelled_by: string | null; cancel_reason: string | null; slug: string; start_code: string | null; can_message: boolean; can_move: boolean; changes: number; refund_cap: number; units: number; request: Request;
   snapshot: { experience: Record<string, any>; version: number; policy: { tiers: Tier[]; approved: boolean }; seller: Party & { kind: string; checked_at: string }; lead: Party | null } };
 
 export function Policy({ tiers, approved }: { tiers: Tier[]; approved: boolean }) {
@@ -27,6 +29,7 @@ export function Checkout({ id }: { id: string }) {
   const b = t.book, act = useAct();
   const rows = useBooking(id);
   const failed = useRead<{ status: string }>('booking_payments', { p_booking: id }, uuid.test(id))?.filter((x) => x.status !== 'not_started');
+  const clashes = useRead<{ id: string; title: string }>('my_clashes', { p_lang: l, p_booking: id }, uuid.test(id));
   const [now, setNow] = useState(Date.now());
   const ahead = useRef(0); // the server's clock minus this phone's
   const server = rows?.[0]?.server_now.getTime();
@@ -43,9 +46,10 @@ export function Checkout({ id }: { id: string }) {
     <Narrow>
       <h1 className="text-4xl">{b.checkout}</h1>
       <p className="mt-4 flex items-baseline justify-between gap-4 note note-warm"><span>{b.left}</span><bdi className="text-2xl font-semibold tabular-nums" role="timer">{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</bdi></p>
+      {!!clashes?.length && <p className="note note-warm mt-3">{t.svc.clashes} {clashes.map((c) => c.title).join(l === 'ar' ? '، ' : ', ')}.</p>}
       <h2 className="mt-8 mb-3 text-2xl">{e[`title_${l}`]}</h2>
-      <Facts rows={[[b.when, `${weekday(k.starts_at, l)} ${time(k.starts_at, l)}`], [b.party, people(k.party, l)], [b.seller, k.snapshot.seller[`name_${l}`]], ...(k.snapshot.lead ? [[b.lead, k.snapshot.lead[`name_${l}`]] as [string, string]] : []), [b.total, money(k.total_halalas, l)]]} />
-      <TripExtras id={id} />
+      <Facts rows={[[b.when, `${weekday(k.starts_at, l)} ${time(k.starts_at, l)}`], [b.party, people(k.party, l)], ...(byDay(e.price_unit) ? [[e.price_unit === 'night' ? t.svc.nights : t.svc.days, units(k.units, e.price_unit, t, l)] as [string, string]] : []), [b.seller, k.snapshot.seller[`name_${l}`]], ...(k.snapshot.lead ? [[b.lead, k.snapshot.lead[`name_${l}`]] as [string, string]] : []), [b.total, money(k.total_halalas, l)]]} />
+      <TripExtras id={id} /><RequestSeen value={k.request} />
       <h2 className="mt-8 mb-1 text-xl">{b.policy}</h2><Policy {...k.snapshot.policy} />
       {failed?.at(-1)?.status === 'failed' && <p role="alert" className="mt-6 note note-bad text-danger">{b.failed}</p>}
       <section className="mt-8 border-t border-stone/12 pt-6"><h2 className="text-2xl">{b.payTitle}</h2><p className="mt-1 mb-4">{b.payText}</p>
@@ -62,14 +66,14 @@ export function Checkout({ id }: { id: string }) {
 export function Trips() {
   const { t, locale: l } = useApp();
   const b = t.book;
-  const rows = useRead<{ id: string; status: string; reference: string; starts_at: Date; title: string; party: number; past: boolean }>('my_trips', { p_lang: l });
+  const rows = useRead<{ id: string; status: string; reference: string; starts_at: Date; title: string; party: number; past: boolean; seller: string; total_halalas: number; cancelled_by: string | null }>('my_trips', { p_lang: l });
   if (!rows) return <Wait />;
   const live = rows.filter((r) => !r.past && ['pending_payment', 'confirmed', 'in_progress'].includes(r.status)), rest = rows.filter((r) => !live.includes(r)).reverse();
   const list = (xs: typeof rows) => <ul className={ul}>{xs.map((r) => <li key={r.id}><Link to={r.status === 'pending_payment' ? `checkout/${r.id}` : `trips/${r.id}`} className="grid min-h-16 grid-cols-[1fr_auto] items-center gap-4 px-2 py-3 rounded-2xl hover:bg-white"><span><span className="block font-semibold">{r.title}</span><span className="text-sm text-stone/75">{weekday(r.starts_at, l)} {time(r.starts_at, l)} <span className="ms-3">{people(r.party, l)}</span></span></span><span className={r.status === 'confirmed' ? 'font-medium text-forest' : r.status === 'pending_payment' ? 'link' : 'text-stone/75'}>{r.status === 'pending_payment' ? b.finish : b.status[r.status]}</span></Link></li>)}</ul>;
   return (
     <Narrow><h1 className="mb-7 text-4xl">{b.trips}</h1>
       {!rows.length && <div className="note note-warm"><p className="text-xl font-medium">{b.noTrips}</p><p className="mb-4">{b.noTripsText}</p><Link to="search" className="btn">{b.find}</Link></div>}
-      {!!live.length && <section className="mb-10"><h2 className="mb-3 text-2xl">{b.upcoming}</h2>{list(live)}</section>}
+      {!!live.length && <section className="mb-10 grid gap-5"><h2 className="text-2xl">{b.upcoming}</h2>{[...live.reduce((m, r) => m.set(riyadhDay(r.starts_at), [...(m.get(riyadhDay(r.starts_at)) ?? []), r]), new Map<string, typeof rows>())].map(([d, xs]) => <div key={d}>{xs.length > 1 && <p className="mb-2 flex flex-wrap justify-between gap-x-4 px-2"><span className="font-medium">{t.day.group}: {weekday(xs[0].starts_at, l)}</span><bdi>{money(xs.reduce((n, r) => n + r.total_halalas, 0), l)}</bdi></p>}{list(xs)}</div>)}</section>}
       {!!rest.length && <section><h2 className="mb-3 text-2xl">{b.past}</h2>{list(rest)}</section>}
     </Narrow>
   );
@@ -99,10 +103,11 @@ export function Trip({ id }: { id: string }) {
       <p className={`mt-4 note ${k.status === 'confirmed' ? '' : 'note-warm'}`}><span className="font-semibold">{b.status[k.status]}</span>{k.cancelled_by && <span className="block">{b.by[k.cancelled_by]}{k.cancel_reason !== '-' && <>. {t.account.reason}: <bdi>{k.cancel_reason}</bdi></>}</span>}</p>
       {k.status === 'confirmed' && <BeforeTrip id={id} code={k.start_code} canMove={k.can_move} changes={k.changes} />}
       {k.status === 'in_progress' && <p className="mt-4">{t.trip.running}</p>}
-      <TripExtras id={id} />
+      {k.status === 'cancelled' && k.cancelled_by === 'provider' && <p className="mt-3">{t.day.declined} <Link to="search" params={{ category: e.category, date: riyadhDay(k.starts_at) >= today() ? riyadhDay(k.starts_at) : undefined }} className="link">{t.day.replace}</Link></p>}
+      <TripExtras id={id} /><RequestSeen value={k.request} />
       <Messages id={id} open={k.can_message} />
       <h2 className="mt-9 text-2xl">{b.passport}</h2><p className="mt-1 mb-4 text-stone/80">{b.passportText}</p>
-      <Facts rows={[[t.work.experience, e[`title_${l}`]], [b.when, `${weekday(k.starts_at, l)} ${time(k.starts_at, l)}`], [b.party, people(k.party, l)], [x.meeting, e[`meeting_${l}`]], [b.seller, s.seller[`name_${l}`]], [b.licence, s.seller.license_number], [b.checked, day(new Date(s.seller.checked_at), l)],
+      <Facts rows={[[t.work.experience, e[`title_${l}`]], [b.when, `${weekday(k.starts_at, l)} ${time(k.starts_at, l)}`], [b.party, people(k.party, l)], ...(byDay(e.price_unit) ? [[e.price_unit === 'night' ? t.svc.nights : t.svc.days, units(k.units, e.price_unit, t, l)] as [string, string]] : []), [x.meeting, e[`meeting_${l}`]], [b.seller, s.seller[`name_${l}`]], [b.licence, s.seller.license_number], [b.checked, day(new Date(s.seller.checked_at), l)],
         ...(s.lead ? [[b.lead, s.lead[`name_${l}`]] as [string, string]] : []), [b.version, num(s.version)], [x.includes, e[`includes_${l}`].join(l === 'ar' ? '، ' : ', ') || '—'], [x.excludes, e[`excludes_${l}`].join(l === 'ar' ? '، ' : ', ') || '—'], [x.safety, e[`safety_${l}`]], [b.total, money(k.total_halalas, l)]]} />
       <h3 className="mt-6 mb-1 text-xl">{b.policy}</h3><Policy {...s.policy} />{k.refund_cap < 100 && <p className="mt-2 font-medium">{t.trip.cap.replace('{p}', String(k.refund_cap))}</p>}
       {(!!pays?.length || !!backs?.length) && <section className="mt-9"><h2 className="mb-3 text-2xl">{b.money}</h2><ul className={ul}>

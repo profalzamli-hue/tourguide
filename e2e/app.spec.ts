@@ -15,10 +15,10 @@ test('T01 Arabic visitor searches by destination and date, opens an experience a
   await expect(page.getByRole('heading', { name: 'السودة', exact: true })).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   await shot(page, '1-home', false); await shot(page, '1-home-full');
-  await page.getByLabel('إلى أين تريد أن تذهب؟').selectOption('abha');
-  await page.getByRole('button', { name: 'ابحث' }).click();
+  await page.getByRole('search').getByLabel('الوجهة').selectOption('abha');
+  await page.getByRole('button', { name: 'اعرض المتاح' }).click();
   await expect(page).toHaveURL(/dest=abha/);
-  await expect(page.getByText('عدد النتائج: 3')).toBeVisible();
+  await expect(page.getByText('عدد النتائج: 13')).toBeVisible();
   await shot(page, '2-search', false);
   await page.getByRole('link', { name: /صباح في أبها القديمة/ }).click();
   await expect(page.getByText('360 ر.س').first()).toBeVisible();
@@ -29,10 +29,9 @@ test('T01 Arabic visitor searches by destination and date, opens an experience a
   await shot(page, '3-experience');
   await page.goBack();
   await expect(page.getByLabel('الوجهة')).toHaveValue('abha');
-  await page.getByText('مزيد من خيارات البحث').click();
-  await page.locator('select[name=category]').selectOption('food');
+  await page.getByRole('list', { name: 'أقسام التجارب والخدمات' }).getByRole('link', { name: 'المائدة والضيافة' }).click();
   await expect(page.getByText('عدد النتائج: 2')).toBeVisible();
-  await page.getByLabel('كلمة البحث').fill('لا يوجد');
+  await page.getByText('مزيد من خيارات البحث').click(); await page.getByLabel('كلمة البحث').fill('لا يوجد');
   await expect(page.getByText('لا نتائج بهذه الخيارات.')).toBeVisible();
 });
 
@@ -77,7 +76,7 @@ test('T04 a new user applies, compliance approves, visitors see the guide, then 
   await page.goto('./#/ar/admin'); await page.getByRole('link', { name: /مرشد جديد/ }).click();
   await page.getByLabel('سبب الإجراء').fill('تجربة'); await page.getByRole('button', { name: 'علّق الرخصة' }).click();
   await expect(page.getByRole('button', { name: 'أعد تفعيل الرخصة' })).toBeVisible();
-  await page.goto('./#/ar/search?type=guides&dest=tanomah'); await expect(page.getByText('عدد النتائج: 0')).toBeVisible();
+  await page.goto('./#/ar/search?type=guides&dest=tanomah'); await expect(page.getByText(/عدد النتائج/)).toBeVisible(); await expect(page.getByRole('link', { name: /مرشد جديد/ })).toHaveCount(0);
 });
 
 test('accounts see only their own workspace; admin can view but not decide', async ({ page }) => {
@@ -93,7 +92,7 @@ test('data survives a reload, a second tab works, and erasing starts again', asy
   await expect(page.getByRole('heading', { name: 'زائر دائم' })).toBeVisible(); await page.waitForTimeout(1500);
   await page.reload(); await expect(page.getByRole('heading', { name: 'زائر دائم' })).toBeVisible();
   const second = await context.newPage(); await second.goto('./#/ar/account'); await expect(second.getByRole('heading', { name: 'زائر دائم' })).toBeVisible();
-  await page.close(); await second.goto('./#/ar/search'); await expect(second.getByText('عدد النتائج: 11')).toBeVisible();
+  await page.close(); await second.goto('./#/ar/search'); await expect(second.getByText('عدد النتائج: 27')).toBeVisible();
   await second.goto('./#/ar/trust'); await shot(second, '6-trust');
   await second.getByRole('button', { name: 'امسح بياناتي' }).click(); await second.getByRole('button', { name: 'نعم، امسح' }).click();
   await expect(second.getByRole('heading', { name: 'السودة', exact: true })).toBeVisible();

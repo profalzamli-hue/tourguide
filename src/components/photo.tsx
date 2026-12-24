@@ -1,46 +1,36 @@
 import { useApp } from '../router';
-/** Photographs of Asir by Richard Mortel, CC BY 2.0. They may be used commercially when he is named, which the caption and the credits page do. */
-const base = 'https://commons.wikimedia.org/wiki/File:';
+import { Scene } from './scene';
+import data from '../photos.json';
+/** Every photograph, with its photographer, its page and its licence (docs/PHOTOS.md is written from the same file).
+ *  `place` is true only when the photo was taken in Asir. `head` and `note` belong to the pictures shown in the studio. */
 export type PhotoGroup = 'mountains' | 'villages' | 'homes';
 type Both = { ar: string; en: string };
-/** `page` is empty for the four illustrations the owner made with an image generator: they show no real place, and always say so. */
-export const photos: Record<string, Both & { group: PhotoGroup; size: [number, number]; trip: string; page: string; head: Both; note: Both }> = {
-  village: { group: 'villages', size: [1080, 809], trip: 'heritage', ar: 'قرية رجال ألمع التراثية', en: 'Rijal Almaa heritage village', page: `${base}Rijal_Almaa_village_2021.jpg`,
-    head: { ar: 'حصون من حجر، وزينتها من المرو', en: 'Stone towers trimmed with white quartz' }, note: { ar: 'في قرية رُجال بمحافظة رجال ألمع حصون يبلغ بعضها ستة طوابق، زُخرفت من الخارج بحجر المرو الأبيض. والقرية في القائمة التمهيدية لليونسكو.', en: 'In Rijal village some of the towers rise six storeys, decorated outside with white quartz. The village is on UNESCO’s tentative list.' } },
-  coffee: { group: 'homes', size: [766, 510], trip: 'food', ar: 'قهوة سعودية وتمر', en: 'Saudi coffee and dates', page: '', head: { ar: 'القهوة أول الضيافة', en: 'Coffee comes first' }, note: { ar: 'تُصبّ القهوة السعودية من الدلّة في فنجان صغير، ومعها التمر. واسأل مضيفك عن حكاية المكان.', en: 'Saudi coffee is poured from the dallah into a small cup, with dates beside it. Ask your host for the story of the place.' } },
-  ridge: { group: 'mountains', size: [1080, 809], trip: 'hiking', ar: 'حافة في جبال السروات في عسير', en: 'A ridge in the Sarawat Mountains, Asir', page: `${base}Sarawat_Mountains,_Asir_Region,_Saudi_Arabia_(9).jpg`,
-    head: { ar: 'جبال خلفها جبال', en: 'Mountains behind mountains' }, note: { ar: 'من الحافة ترى سلاسل السروات طبقة خلف طبقة. ودروب الحواف تحتاج حذاءً ثابتًا ومرشدًا يعرف الطريق.', en: 'From the ridge the Sarawat ranges stand layer behind layer. Ridge paths need firm shoes and a guide who knows the way.' } },
-  pillar: { group: 'homes', size: [588, 784], trip: 'craft', ar: 'عمود منقوش داخل بيت في رجال ألمع', en: 'A painted pillar in a house in Rijal Almaa', page: `${base}Rijal_Alma_village_from_the_inside,_2021.jpg`,
-    head: { ar: 'القَط، فنّ نساء عسير', en: 'Al-Qatt, the art of Asir’s women' }, note: { ar: 'القَط العسيري زخرفة هندسية ملوّنة تزيّن بها النساء جدران البيوت من الداخل. أدرجته اليونسكو في قائمة التراث غير المادي عام 2017.', en: 'Al-Qatt Al-Asiri is the coloured geometric decoration women paint on the inside walls of houses. UNESCO listed it as intangible heritage in 2017.' } },
-  juniper: { group: 'mountains', size: [766, 510], trip: 'hiking', ar: 'درب بين أشجار العرعر', en: 'A path among junipers', page: '', head: { ar: 'الدرب يبدأ بخطوة تعرفها', en: 'Know the path before you walk it' }, note: { ar: 'قبل أن تحجز ترى مسافة الدرب وصعوده ومستواه، وتعرف متى تُلغى الرحلة بسبب الطقس.', en: 'Before you book you see the distance, the climb and the level, and when weather would cancel the trip.' } },
-  dhahran: { group: 'villages', size: [1049, 784], trip: 'heritage', ar: 'القرية التراثية في ظهران الجنوب', en: 'Heritage village, Dhahran al-Janub', page: `${base}Heritage_village_of_Dhahran_al-Janub_2021.jpg`,
-    head: { ar: 'بيوت طين عند ملتقى القوافل', en: 'Mud houses where caravans met' }, note: { ar: 'عُرفت بلدة ظهران الجنوب القديمة بسوقها التاريخي الذي كانت القوافل تلتقي فيه. وحول بيوت الطين أحواض مزروعة.', en: 'Old Dhahran al-Janub was known for its historic market, a meeting point for caravans. Planted beds lie around the mud houses.' } },
-  fog: { group: 'mountains', size: [1080, 753], trip: 'photo', ar: 'ضباب على جبال السروات في عسير', en: 'Fog on the Sarawat Mountains, Asir', page: `${base}Sarawat_Mountains,_Asir_Region,_Saudi_Arabia_(2).jpg`,
-    head: { ar: 'حين تغيب القمم', en: 'When the peaks disappear' }, note: { ar: 'يلفّ الضباب سفوح السروات ويحجب قممها. منظر يستحق الصورة، وسبب لتأجيل الدرب إن ضعفت الرؤية.', en: 'Fog wraps the Sarawat slopes and hides the summits. Worth a photo, and a reason to postpone a hike when you cannot see far.' } },
-  houses: { group: 'villages', size: [766, 510], trip: 'heritage', ar: 'بيوت حجرية على سفح أخضر', en: 'Stone houses on a green slope', page: '', head: { ar: 'حجر داكن ونوافذ مزيّنة', en: 'Dark stone, decorated windows' }, note: { ar: 'مشهد مستوحى من عمارة القرى الجبلية في عسير: حجر داكن، وحليات بيضاء حول النوافذ.', en: 'A scene inspired by Asir’s mountain villages: dark stone with white trim around the windows.' } },
-  namas: { group: 'villages', size: [1080, 717], trip: 'heritage', ar: 'بلدة النماص القديمة', en: 'Al-Namas old town', page: `${base}Al-Namas_old_town,_Asir_Region,_Saudi_Arabia.jpg`,
-    head: { ar: 'حصون تراقب الطريق', en: 'Towers that watched the road' }, note: { ar: 'بُنيت حصون النماص القديمة من حجر البيئة وخشب العرعر، بجدران سميكة ونوافذ ضيقة، في مواقع تكشف القادم من بعيد.', en: 'The old towers of Al-Namas were built of local stone and juniper wood, with thick walls and narrow windows, where anyone approaching could be seen.' } },
-  slopes: { group: 'mountains', size: [1080, 809], trip: 'hiking', ar: 'سفوح السروات في عسير', en: 'Slopes of the Sarawat Mountains, Asir', page: `${base}Sarawat_Mountains,_Asir_Region,_Saudi_Arabia_(6).jpg`,
-    head: { ar: 'سفوح يرسمها الظل', en: 'Slopes drawn by shadow' }, note: { ar: 'تظهر تضاريس السفوح أوضح حين تميل الشمس، فأول النهار وآخره أنسب للتصوير.', en: 'The folds of the land show best when the sun is low, so early and late are the hours for photographs.' } },
-  steps: { group: 'homes', size: [1080, 809], trip: 'craft', ar: 'درج بيت في رجال ألمع بخطوط ملوّنة', en: 'Painted steps in a house in Rijal Almaa', page: `${base}A_house_interior_in_Rijal_Alma_village,_Asir_Region,_Saudi_Arabia_(2).jpg`,
-    head: { ar: 'خطوط ترافق الدرج', en: 'Lines that climb the stairs' }, note: { ar: 'داخل بيت في رجال ألمع يصعد اللون الأخضر مع الدرج، وتحدّه خطوط سوداء وحمراء وبيضاء.', en: 'Inside a house in Rijal Almaa the green climbs with the steps, edged by black, red and white lines.' } },
-  sunrise: { group: 'mountains', size: [766, 510], trip: 'hiking', ar: 'عرعر فوق الغيم', en: 'Juniper above the clouds', page: '', head: { ar: 'العرعر فوق الغيم', en: 'Juniper above the clouds' }, note: { ar: 'ينبت العرعر في جبال عسير العالية، ومن خشبه بُنيت الحصون القديمة.', en: 'Juniper grows high in the mountains of Asir. The old towers were built with its wood.' } },
-  valley: { group: 'mountains', size: [1080, 604], trip: 'cycling', ar: 'وادٍ وطرق بين جبال السروات في عسير', en: 'A valley and roads in the Sarawat Mountains, Asir', page: `${base}Sarawat_Mountains,_Asir_Region,_Saudi_Arabia_(8).jpg`,
-    head: { ar: 'طريق يتبع الوادي', en: 'A road that follows the valley' }, note: { ar: 'تنعطف الطرق مع بطن الوادي بين السفوح. ومن الأعلى ترى مسارها قبل أن تنزل إليه.', en: 'The roads bend with the valley floor between the slopes. From above you see the route before you go down to it.' } },
-  road: { group: 'mountains', size: [1080, 696], trip: 'photo', ar: 'طريق جبلي في ضباب السروات', en: 'A mountain road in the Sarawat fog', page: `${base}Sarawat_Mountains,_Asir_Region,_Saudi_Arabia.jpg`,
-    head: { ar: 'منعطف يختفي في الضباب', en: 'A bend that vanishes in fog' }, note: { ar: 'طريق جبلي يصعد بين الصخر. إن دخلت الضباب فخفّف السرعة واستعمل الأنوار المنخفضة.', en: 'A mountain road climbing between rocks. If you drive into fog, slow down and use low beams.' } },
-  baboons: { group: 'mountains', size: [949, 784], trip: 'hiking', ar: 'قردة البابون في جبال السروات', en: 'Baboons in the Sarawat Mountains', page: `${base}Baboons_in_the_Sarawat_Mountains,_Asir_Region,_Saudi_Arabia.jpg`,
-    head: { ar: 'شاهدها ولا تطعمها', en: 'Watch them, never feed them' }, note: { ar: 'تعيش قرود البابون في جبال عسير. إطعامها مخالفة أعلن المركز الوطني لتنمية الحياة الفطرية أن غرامتها 500 ريال.', en: 'Baboons live in the mountains of Asir. Feeding them is an offence, with a fine of 500 riyals announced by the National Center for Wildlife.' } },
+export type PhotoInfo = Both & { w: number; h: number; place: boolean; author: string; author_en?: string; page: string; licence: string; licence_url: string; focus: string; group?: PhotoGroup; trip?: string; head?: Both; note?: Both };
+export const photos = data as unknown as Record<string, PhotoInfo>;
+/** Which photograph stands for a trip or a service. The picture follows the activity. */
+const forScene: Record<string, string> = {
+  towers: 'village', qatt: 'pillar', juniper: 'juniper', fog: 'fog', ridge: 'two', valley: 'cycling', souk: 'souk', dinner: 'dinner', feast: 'feast', oldtown: 'abha', summits: 'habala', spices: 'honey', terraces: 'dawn', trails: 'hiking',
+  museum: 'museum', breakfast: 'breakfast', cooking: 'cooking', camera: 'photographer', film: 'video', car: 'car', fourwheel: 'fourwheel', driver: 'driver', airport: 'airport', resort: 'resort', house: 'farmstay', fire: 'samar', majlis: 'majlis', gift: 'gift', flowers: 'flowers',
 };
-/** Which photograph stands for a drawing. The rest stay drawn. */
-const forScene: Record<string, string> = { towers: 'village', fog: 'fog', ridge: 'ridge', valley: 'valley' };
-export const photoOf = (scene: string) => forScene[scene];
-export function Photo({ name, className = '', plain, eager }: { name: string; className?: string; plain?: boolean; eager?: boolean }) {
-  const { locale: l } = useApp();
-  return <img src={`photos/${name}.webp`} alt={plain ? '' : photos[name][l]} loading={eager ? 'eager' : 'lazy'} width="1172" height="878" className={`block w-full object-cover ${className}`} />;
+export const authorOf = (p: PhotoInfo, l: 'ar' | 'en') => (l === 'en' && p.author_en) || p.author;
+export const photoOf = (scene: string): string | undefined => (photos[forScene[scene]] ? forScene[scene] : undefined);
+export function Photo({ name, className = '', plain, eager, sizes = '(min-width: 64rem) 30rem, 92vw', focus }: { name: string; className?: string; plain?: boolean; eager?: boolean; sizes?: string; focus?: string }) {
+  const { locale: l } = useApp(), p = photos[name];
+  return <img src={`photos/${name}.webp`} srcSet={`photos/s/${name}.webp ${Math.min(640, p.w)}w, photos/${name}.webp ${p.w}w`} sizes={sizes} alt={plain ? '' : p[l]} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} width={p.w} height={p.h} className={`block w-full object-cover ${className}`} style={{ objectPosition: focus ?? p.focus }} />;
+}
+/** The picture of a trip or a service: its photograph, or our own drawing when there is none. */
+export function ExpPhoto({ scene, className = '', plain, label, sizes, eager }: { scene: string; className?: string; plain?: boolean; label?: string; sizes?: string; eager?: boolean }) {
+  const name = photoOf(scene);
+  return name ? <Photo name={name} plain={plain} className={className} sizes={sizes} eager={eager} /> : <Scene kind={scene} label={label} className={className} />;
+}
+/** The photographer's name, quietly on the picture. */
+export function By({ name, className = '' }: { name: string; className?: string }) {
+  const { t, locale: l } = useApp(), p = photos[name];
+  if (!p.author) return null;
+  return <a href={p.page} target="_blank" rel="noreferrer" className={`by ${className}`}>{t.hero.by}: <bdi>{authorOf(p, l)}</bdi></a>;
 }
 export function PhotoCredit({ name, className = '', short }: { name: string; className?: string; short?: boolean }) {
   const { t, locale: l } = useApp(), p = photos[name];
   if (!p.page) return <p className={`text-sm ${className}`}>{!short && `${p[l]}. `}{t.studio.made}</p>;
-  return <p className={`text-sm ${className}`}>{!short && `${p[l]}. `}{t.aseer.photo}: <a className="underline underline-offset-4" href={p.page} target="_blank" rel="noreferrer"><bdi>Richard Mortel</bdi></a>{l === 'ar' ? '، ' : ', '}<a className="underline underline-offset-4" href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noreferrer"><bdi>CC BY 2.0</bdi></a></p>;
+  return <p className={`text-sm ${className}`}>{!short && `${p[l]}. `}{t.aseer.photo}: <a className="underline underline-offset-4" href={p.page} target="_blank" rel="noreferrer"><bdi>{authorOf(p, l)}</bdi></a>{l === 'ar' ? '، ' : ', '}<a className="underline underline-offset-4" href={p.licence_url} target="_blank" rel="noreferrer"><bdi>{p.licence}</bdi></a>{!p.place && <span className="block">{t.hero.elsewhere}</span>}</p>;
 }

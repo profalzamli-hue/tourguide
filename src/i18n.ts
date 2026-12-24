@@ -19,8 +19,9 @@ export const money = (halalas: number, l: Locale) => {
   return l === 'ar' ? `${v} ر.س` : `SAR ${v}`;
 };
 export const list = (items: string[], l: Locale) => new Intl.ListFormat(l).format(items);
-export function duration(min: number, l: Locale) {
+export function duration(min: number, l: Locale): string {
   const h = min / 60;
+  if (min > 60 && min % 30) { const m = min % 60, w = Math.floor(h); return l === 'ar' ? `${duration(w * 60, l)} و${m} دقيقة` : `${duration(w * 60, l)} ${m} minutes`; }
   if (min < 60) return l === 'ar' ? `${min} دقيقة` : `${min} minutes`;
   if (l === 'en') return `${h} ${h === 1 ? 'hour' : 'hours'}`;
   if (h === 1) return 'ساعة'; if (h === 1.5) return 'ساعة ونصف'; if (h === 2) return 'ساعتان'; if (h === 2.5) return 'ساعتان ونصف';

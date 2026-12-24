@@ -1,0 +1,151 @@
+{
+ "two": {
+  "group": "mountains",
+  "trip": "hiking",
+  "head": {
+   "ar": "اجلس، ودع الغيم يمرّ تحتك",
+   "en": "Sit, and let the clouds pass below"
+  },
+  "note": {
+   "ar": "في الصباحات الرطبة يعلو الغيم من تهامة حتى حافة السراة. اسأل مرشدك عن مكان آمن للجلوس قبل أن تقترب من الحافة.",
+   "en": "On damp mornings cloud climbs from Tihama to the edge of the highlands. Ask your guide for a safe place to sit before you go near the edge."
+  }
+ },
+ "hero": {
+  "group": "mountains",
+  "trip": "hiking",
+  "head": {
+   "ar": "أبها فوق الغيم",
+   "en": "Abha above the clouds"
+  },
+  "note": {
+   "ar": "من الجو تبدو مرتفعات أبها شاطئًا على بحر من الغيم.",
+   "en": "From the air the highlands of Abha look like a shore on a sea of cloud."
+  }
+ },
+ "aseer": {
+  "group": "villages",
+  "trip": "heritage",
+  "head": {
+   "ar": "بيوت بلون الأرض التي بُنيت منها",
+   "en": "Houses the colour of the ground they rose from"
+  },
+  "note": {
+   "ar": "بيوت من الطين بين النخل والحقول، وخلفها الجبل.",
+   "en": "Mud houses among palms and fields, with the mountain behind."
+  }
+ },
+ "dinner": {
+  "group": "homes",
+  "trip": "food",
+  "head": {
+   "ar": "المشغوثة: طبق واحد يجمع الأيدي",
+   "en": "Al-Mashghoutha: one dish, many hands"
+  },
+  "note": {
+   "ar": "المشغوثة من أطباق عسير. تُقدَّم في إناء واحد يلتف حوله الضيوف.",
+   "en": "Al-Mashghoutha is one of Asir’s dishes. It is served in a single bowl with the guests around it."
+  }
+ },
+ "falls": {
+  "group": "mountains",
+  "trip": "nature",
+  "head": {
+   "ar": "بعد المطر، يتكلم الجبل",
+   "en": "After rain, the mountain speaks"
+  },
+  "note": {
+   "ar": "تجري هذه الشلالات بعد المطر. ابتعد عن مجاري السيول، ولا تنزل واديًا والسماء تمطر.",
+   "en": "These falls run after rain. Keep away from flood channels, and never go down into a valley while it rains."
+  }
+ },
+ "habala": {
+  "group": "mountains",
+  "trip": "nature",
+  "head": {
+   "ar": "الحبلة، حيث ينتهي السهل فجأة",
+   "en": "Al-Habala, where the plain ends at once"
+  },
+  "note": {
+   "ar": "متنزه الحبلة على حافة جرف صخري. قف خلف الحواجز، وأمسك بيد الصغار.",
+   "en": "Al-Habala park stands on the edge of a rock cliff. Stay behind the barriers and hold children by the hand."
+  }
+ },
+ "trail": {
+  "group": "mountains",
+  "trip": "nature",
+  "head": {
+   "ar": "الأخضر الذي لا يتوقعه الزائر",
+   "en": "The green nobody expects"
+  },
+  "note": {
+   "ar": "درب بين الأشجار في رجال ألمع.",
+   "en": "A track between the trees in Rijal Almaa."
+  }
+ },
+ "dawn": {
+  "group": "mountains",
+  "trip": "nature",
+  "head": {
+   "ar": "المدرجات أول من يستيقظ",
+   "en": "The terraces wake first"
+  },
+  "note": {
+   "ar": "حقول مدرّجة في مرتفعات أبها، والغيم تحتها عند الشروق.",
+   "en": "Terraced fields in the highlands of Abha, with cloud below them at sunrise."
+  }
+ },
+ "ardah": {
+  "group": "homes",
+  "trip": "heritage",
+  "head": {
+   "ar": "صفّ واحد، وصوت واحد",
+   "en": "One line, one voice"
+  },
+  "note": {
+   "ar": "رجال يؤدون فنًّا شعبيًا في عسير. إن حضرت، فاستأذن قبل أن تصوّر.",
+   "en": "Men performing a folk art in Asir. If you are there, ask before you take a picture."
+  }
+ },
+ "tanomah": {
+  "group": "mountains",
+  "trip": "hiking",
+  "head": {
+   "ar": "تنومة تحمل الغيم على كتفيها",
+   "en": "Tanomah carries the cloud on its shoulders"
+  },
+  "note": {
+   "ar": "جبال تنومة في شمال منطقة عسير.",
+   "en": "The mountains of Tanomah, in the north of Asir."
+  }
+ },
+ "feast": {
+  "group": "homes",
+  "trip": "food",
+  "head": {
+   "ar": "المائدة حديث طويل",
+   "en": "A meal is a long conversation"
+  },
+  "note": {
+   "ar": "يجلس الضيوف حول الطبق، ويبدأ المضيف بهم.",
+   "en": "Guests sit around the dish, and the host serves them first."
+  }
+ },
+ "coffee": "drop",
+ "sunrise": "drop",
+ "houses": "drop",
+ "steps": "drop",
+ "road": "drop",
+ "village": {
+  "group": "villages",
+  "trip": "heritage",
+  "head": {
+   "ar": "حصون من حجر، وزينتها من المرو",
+   "en": "Stone towers trimmed with white quartz"
+  },
+  "note": {
+   "ar": "في قرية رُجال بمحافظة رجال ألمع حصون يبلغ بعضها ستة طوابق، زُخرفت من الخارج بحجر المرو الأبيض. والقرية في القائمة التمهيدية لليونسكو.",
+   "en": "In Rijal village some of the towers rise six storeys, decorated outside with white quartz. The village is on UNESCO’s tentative list."
+  }
+ }
+}
