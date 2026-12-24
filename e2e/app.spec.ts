@@ -31,7 +31,7 @@ test('T01 Arabic visitor searches by destination and date, opens an experience a
   await expect(page.getByLabel('الوجهة')).toHaveValue('abha');
   await page.getByText('مزيد من خيارات البحث').click();
   await page.locator('select[name=category]').selectOption('food');
-  await expect(page.getByText('عدد النتائج: 1')).toBeVisible();
+  await expect(page.getByText('عدد النتائج: 2')).toBeVisible();
   await page.getByLabel('كلمة البحث').fill('لا يوجد');
   await expect(page.getByText('لا نتائج بهذه الخيارات.')).toBeVisible();
 });
