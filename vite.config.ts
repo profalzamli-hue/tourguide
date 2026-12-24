@@ -13,12 +13,12 @@ const finish = (server: string): Plugin => ({
   generateBundle(_, bundle) {
     const files = Object.keys(bundle).filter((f) => /\.(js|css|wasm|data|woff2|webp|gz)$/.test(f)).sort().concat(readdirSync('public/photos').map((f) => `photos/${f}`));
     const version = createHash('sha256').update(files.join() + JSON.stringify(bundle['index.html'] ?? '')).digest('hex').slice(0, 12);
-    const source = readFileSync('src/sw.js', 'utf8').replace('__NAME__', server ? 'tgtrial-' : 'tourguide-').replace('__VERSION__', version).replace('__FILES__', JSON.stringify(files));
+    const source = readFileSync('src/sw.js', 'utf8').replace('__NAME__', 'tourguide-').replace('__VERSION__', version).replace('__FILES__', JSON.stringify(files));
     this.emitFile({ type: 'asset', fileName: 'sw.js', source });
   },
 });
 
-/** `vite build --mode trial` makes the version that talks to the shared server (see .env.trial). */
+/** `vite build --mode trial` makes the site, which talks to the shared server (see .env.trial). Without it: the version whose database lives in the browser, for development and tests. */
 export default defineConfig(({ mode }) => {
  const server = loadEnv(mode, '.').VITE_SERVER_URL ?? '';
  return {

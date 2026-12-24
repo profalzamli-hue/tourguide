@@ -88,8 +88,10 @@
   .pin[aria-current] .pin-name { min-height: 0; margin-bottom: .3rem; padding: .3rem .8rem; border-radius: 999px; background: var(--color-ivory); color: var(--color-stone); max-width: none; }
   .pin[aria-current]::after { background: var(--color-lime); box-shadow: 0 0 0 6px rgb(207 217 68 / .28); }
   .pin[aria-current] { z-index: 1; }
+  .show-in { animation: show-in .7s ease-out; }
   .path-line { animation: draw 1.8s ease-out; }
   @keyframes draw { from { clip-path: inset(-20px 100% -20px 0); } to { clip-path: inset(-20px 0 -20px 0); } }
   @media (min-width: 40rem) { .pin { --chart: 23rem; } .pin-name { max-width: none; font-size: 1rem; } }
-  @media (prefers-reduced-motion: reduce) { .path-line { animation: none; } * { transition: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .path-line, .show-in { animation: none; } * { transition: none !important; } }
 }
+@keyframes show-in { from { opacity: 0; } }

@@ -4,7 +4,7 @@
 
 نسخة تجريبية (DEMO): الأشخاص والشركات والأسعار والرخص فيها مختلقة، ولا حجز ولا دفع حقيقي. وهي غير جاهزة للإنتاج.
 
-تعمل قاعدة PostgreSQL داخل متصفح الزائر، فبيانات كل زائر على جهازه وحده ولا يراها غيره.
+الموقع على خادم تجربة مشترك. الروابط السابقة (`trial/` و`design/`) تحوّل إليه، و`demo/` يفتح «استديو عسير». أما البناء الذي تعمل قاعدته داخل المتصفح فللتطوير والاختبار، ولا يُنشر.
 
 ## التشغيل
 
@@ -13,7 +13,7 @@
 ```bash
 npm ci
 npm run dev        # للتطوير
-npm run build      # النسخة المنشورة في dist
+npm run build      # نسخة التطوير والاختبار في dist
 npm test           # قواعد البيانات والصلاحيات
 npx playwright install chromium && npm run build && npm run test:e2e
 ```
@@ -26,7 +26,7 @@ npx playwright install chromium && npm run build && npm run test:e2e
 
 ## النشر
 
-ينشر GitHub Pages محتوى الفرع `gh-pages`، وهو ناتج `npm run build`: `bash scripts/publish.sh`
+ينشر GitHub Pages محتوى الفرع `gh-pages`، ويجمعه `scripts/site.sh`: الموقع في الجذر، والتحويلات من الروابط السابقة. للنشر: `bash scripts/publish.sh`
 
 ## التوثيق
 

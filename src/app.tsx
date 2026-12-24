@@ -1,6 +1,7 @@
 import { Component, useEffect, useRef, type ReactNode } from 'react';
 import { JobForm, Jobs } from './pages/jobs';
 import { Aseer, Credits } from './pages/aseer';
+import { Studio } from './pages/studio';
 import { Bell, Notices } from './pages/trip';
 import { changed, run, shared, useDown, useMe, type Me } from './db';
 import { dict, type Locale } from './i18n';
@@ -32,7 +33,7 @@ export function App() {
     if (first.current) { first.current = false; return; }
     scrollTo(0, 0); document.getElementById('main')?.focus({ preventScroll: true });
   }, [path]);
-  const titles: Record<string, string> = { search: t.search.title, login: t.auth.title, account: t.account.title, apply: t.account.applyTitle, admin: t.admin.title, trips: t.book.trips, checkout: t.book.checkout, trust: t.trust.title, notices: t.trip.notices, aseer: t.aseer.title, credits: t.aseer.credits, jobs: t.jobs.title, work: t.work.nav };
+  const titles: Record<string, string> = { search: t.search.title, login: t.auth.title, account: t.account.title, apply: t.account.applyTitle, admin: t.admin.title, trips: t.book.trips, checkout: t.book.checkout, trust: t.trust.title, notices: t.trip.notices, aseer: t.aseer.title, studio: t.studio.title, credits: t.aseer.credits, jobs: t.jobs.title, work: t.work.nav };
   useEffect(() => { document.title = titles[parts[0]] ? `${titles[parts[0]]} | ${t.brand}` : `${t.brand} | ${t.tagline}`; }, [path, locale]);
   return <RouteCtx value={route}><Guard key={path} t={t}><Shell /></Guard></RouteCtx>;
 }
@@ -57,6 +58,7 @@ function Page({ me }: { me: Me | null | undefined }) {
   if ((a === 'guides' || a === 'companies') && b) return <Provider slug={b} />;
   if (a === 'trust') return <Trust />;
   if (a === 'aseer') return <Aseer />;
+  if (a === 'studio') return <Studio />;
   if (a === 'credits') return <Credits />;
   if (a === 'jobs' && !b) return <Jobs />;
   if (a === 'login') return <Login />;
@@ -126,7 +128,7 @@ function Footer() {
     <footer className="px-3 pb-24 md:pb-3"><div className="panel-dark mx-auto max-w-6xl">
       <div className="grid items-center gap-6 px-6 py-8 sm:grid-cols-[auto_1fr_auto] sm:gap-10">
         <a href="https://sabrconsult.com" target="_blank" rel="noreferrer" aria-label={t.footer.site}><img src="sabr-logo.svg" alt="Sabr | سبر" width="322" height="145" className="h-auto w-36" /></a>
-        <div className="grid max-w-md gap-1"><p>{t.footer.product}</p><p><Link to="trust" className="inline-grid min-h-11 content-center underline underline-offset-4">{t.footer.trust}</Link> <Link to="jobs" className="ms-5 inline-grid min-h-11 content-center underline underline-offset-4">{t.jobs.nav}</Link> <Link to="credits" className="ms-5 inline-grid min-h-11 content-center underline underline-offset-4">{t.aseer.credits}</Link></p></div>
+        <div className="grid max-w-md gap-1"><p>{t.footer.product}</p><p className="flex flex-wrap gap-x-5">{([['studio', t.studio.title], ['trust', t.footer.trust], ['jobs', t.jobs.nav], ['credits', t.aseer.credits]] as const).map(([to, label]) => <Link key={to} to={to} className="inline-grid min-h-11 content-center underline underline-offset-4">{label}</Link>)}</p></div>
         <a href="https://x.com/sabrconsults" target="_blank" rel="noreferrer" aria-label={t.footer.x} className="grid size-12 place-items-center rounded-full border border-ivory/40 hover:border-ivory">
           <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden><path d="M18.244 2.250h3.308l-7.227 8.260 8.502 11.240H16.170l-5.214-6.817L4.990 21.750H1.680l7.730-8.835L1.254 2.250H8.080l4.713 6.231zm-1.161 17.520h1.833L7.084 4.126H5.117z" /></svg>
         </a>

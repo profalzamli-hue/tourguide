@@ -2,7 +2,7 @@ import type { Dict } from './i18n';
 const en: Dict = {
   brand: 'Tour Guide', by: 'by Sabr', otherLang: 'العربية',
   tagline: 'Discover places with locals',
-  demoShared: 'Shared DEMO: names and prices are examples. No real booking or payment.', down: 'No connection to the server. Trying again.',
+  demoShared: 'DEMO: names and prices are examples. No real booking or payment.', down: 'No connection to the server. Trying again.',
   demo: 'DEMO: names and prices are examples. No real booking.',
   skip: 'Skip to content', loading: 'Loading', demoTag: 'Demo',
   nav: { label: 'Main navigation', explore: 'Explore', search: 'Search', trips: 'My trips', account: 'Account', admin: 'Admin' },
@@ -124,6 +124,13 @@ const en: Dict = {
     formText: 'We ask for no phone number, email or ID. Write an example to try the form.', base: 'Nearest place to you', langs: 'Languages you speak well', about: 'Why you?', aboutHint: '20 to 800 characters. Mention your experience and a time you helped someone.', send: 'Send application',
     status: { submitted: 'Your application has arrived and is under review', shortlisted: 'You are through to the next step', declined: 'Your application was not accepted this time' },
     queue: 'Job applications', noQueue: 'No new applications.', answer: 'Write an answer', yes: 'Shortlist', no: 'Decline', note: 'Answer', noteHint: 'The applicant sees this.', isOpen: 'Taking applications', isClosed: 'Closed', close: 'Close applications', reopen: 'Open applications',
+  },
+  studio: {
+    title: 'Asir studio', lead: 'Mountains, villages and painted houses. See them full screen, then make a card of your own.', play: 'Play the show', filter: 'Kind of photo', all: 'All', groups: { mountains: 'Mountains and fog', villages: 'Villages', homes: 'Houses and patterns' },
+    prev: 'Previous photo', next: 'Next photo', pause: 'Pause the show', resume: 'Play the show', close: 'Close', makeOf: 'Make a card', trips: { mountains: 'Mountain trips', villages: 'Village trips', homes: 'Craft experiences' },
+    card: 'Your card from Asir', cardText: 'Choose a photo, write your words, then save it or send it to someone you love.', words: 'Your words', sample: 'See you in Asir', pick: 'Photo', own: 'Use a photo from your device', ownText: 'Your photo stays on your device. It is not uploaded.', ownBad: 'This photo could not be opened. Try a JPG or PNG.', ownPhoto: 'a photo from your device',
+    preview: 'Card preview', save: 'Save the card', saved: 'Your card is ready', mark: 'Tour Guide | Asir', by: 'Photo: Richard Mortel, CC BY 2.0',
+    photographer: 'And your own photo in Asir?', photographerText: 'Add a photographer to your trip when you book, if your guide offers the service.', rights: 'The photos are licensed on condition that the photographer is named, so his name appears on the card.',
   },
   aseer: {
     more: 'What makes it a memory', withTrip: 'Add it to a trip', dinnerCta: 'Book your dinner',
