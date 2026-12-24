@@ -11,14 +11,19 @@ test.runIf(on)('nothing is open to the browser roles beyond what the migrations 
   const names = (await db.query("select proname from pg_proc p where pronamespace = 'public'::regnamespace and prokind = 'f' and has_function_privilege('anon', oid, 'execute') and not exists (select from pg_depend where objid = p.oid and deptype = 'e') order by 1")).rows.map((r) => r.proname);
   expect(names).toMatchInlineSnapshot(`
     [
+      "by_day",
       "can_edit",
       "current_policy",
+      "day_options",
+      "days_free",
       "demo_accounts",
       "demo_list",
       "destination_list",
+      "door",
       "experience_cards",
       "experience_page",
       "extra_list",
+      "extra_offers",
       "has_role",
       "is_live",
       "is_member",
@@ -27,6 +32,8 @@ test.runIf(on)('nothing is open to the browser roles beyond what the migrations 
       "me",
       "open_times",
       "opening_list",
+      "places_needed",
+      "plan_lines",
       "price_quote",
       "provider_cards",
       "provider_offers",
@@ -34,6 +41,8 @@ test.runIf(on)('nothing is open to the browser roles beyond what the migrations 
       "search_experiences",
       "search_providers",
       "seats_left",
+      "service_quote",
+      "study_key",
       "today_riyadh",
       "tr",
       "tr",
@@ -67,4 +76,11 @@ test.runIf(on)('the trial code opens only when it is set and right', async () =>
   expect(await ask('')).toBe('demo_closed');
   await db.query("insert into trial_code (hash) values (extensions.crypt('right-code', extensions.gen_salt('bf', 6)))");
   expect([await ask('right-code'), await ask('wrong'), await ask('')]).toEqual(['ok', 'wrong_code', 'wrong_code']);
+});
+test.runIf(on)('the study’s key leaves the server only for the right code, and guessing runs out of tries', async () => {
+  await db.query("insert into study_lock (hash, key) values (extensions.crypt('4821', extensions.gen_salt('bf', 6)), 'a-long-random-key-for-the-test')");
+  const ask = async (code: string, from: string) => { const c = await db.connect(); try { await c.query('begin'); await c.query('set local role anon'); await c.query("select set_config('request.headers', $1, true)", [JSON.stringify({ 'x-forwarded-for': from })]); const r = (await c.query('select study_key($1) k', [code])).rows[0].k; await c.query('commit'); return r; } finally { c.release(); } };
+  expect(await ask('4821', '1.1.1.1')).toBe('a-long-random-key-for-the-test'); expect(await ask('0000', '1.1.1.1')).toBe('wrong');
+  for (let i = 0; i < 5; i++) await ask(`100${i}`, '2.2.2.2'); expect(await ask('4821', '2.2.2.2')).toBe('wait'); expect(await ask('4821', '3.3.3.3')).toBe('a-long-random-key-for-the-test');
+  await expect((async () => { const c = await db.connect(); try { await c.query('begin'); await c.query('set local role anon'); await c.query('select * from study_lock'); } finally { await c.query('rollback'); c.release(); } })()).rejects.toThrow(/permission denied/);
 });

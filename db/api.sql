@@ -16,7 +16,7 @@ create or replace function destination_list(p_lang text) returns setof jsonb lan
 
 create or replace function experience_cards(p_lang text, p_text text, p_destination text, p_category text, p_language text, p_date date, p_party int, p_sort text, p_limit int) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
   select e.id, e.slug, e.scene, tr(p_lang, e.title_ar, e.title_en) title, tr(p_lang, e.summary_ar, e.summary_en) summary, e.category, tr(p_lang, d.name_ar, d.name_en) place, tr(p_lang, p.name_ar, p.name_en) provider,
-    e.duration_min, e.price_halalas, e.price_unit, e.max_group, e.distance_m, e.climb_m, e.effort, s.next_at
+    e.duration_min, e.price_halalas, e.price_unit, e.max_group, e.distance_m, e.climb_m, e.effort, e.languages, p.slug provider_slug, s.seats, s.next_at
   from search_experiences(p_text, p_destination, p_category, p_language, p_date, p_party, p_sort) with ordinality s(id, next_at, seats, n)
   join experiences e on e.id = s.id join destinations d on d.slug = e.destination join providers p on p.id = e.provider_id order by s.n limit least(p_limit, 100)
 ) t $$;
@@ -32,8 +32,38 @@ create or replace function experience_page(p_lang text, p_slug text) returns set
   from experiences e left join providers g on g.id = e.lead_id join destinations d on d.slug = e.destination join providers p on p.id = e.provider_id where e.slug = p_slug
 ) t $$;
 
-create or replace function open_times(p_experience uuid, p_party int) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
-  select s.id, s.starts_at, y.n from slots s cross join lateral (select seats_left(s.id) n) y where s.experience_id = p_experience and s.starts_at > now() and y.n >= p_party order by s.starts_at limit 6
+drop function if exists open_times(uuid, int);
+create or replace function open_times(p_experience uuid, p_party int, p_units int default 1) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select s.id, s.starts_at, y.n from slots s join experiences e on e.id = s.experience_id cross join lateral (select seats_left(s.id) n) y
+  where s.experience_id = p_experience and s.starts_at > now() and y.n >= places_needed(e.price_unit, p_party, s.capacity) and (p_units <= 1 or days_free(s.id, p_units)) order by s.starts_at limit 60
+) t $$;
+-- Trips whose provider also offers this service: the way from "choose a photographer" to a trip that can have one.
+create or replace function extra_offers(p_lang text, p_kind text) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select e.id, e.slug, e.scene, tr(p_lang, e.title_ar, e.title_en) title, e.category, tr(p_lang, d.name_ar, d.name_en) place, tr(p_lang, p.name_ar, p.name_en) provider, x.price_halalas extra_halalas, e.price_halalas, e.price_unit,
+    (select min(s.starts_at) from slots s where s.experience_id = e.id and s.starts_at > now() and seats_left(s.id) > 0) next_at
+  from extras x join experiences e on e.provider_id = x.provider_id and e.status = 'published' join providers p on p.id = e.provider_id join destinations d on d.slug = e.destination
+  where x.kind = p_kind and x.is_on and is_live(p.id) and (e.lead_id is null or is_live(e.lead_id)) order by next_at nulls last, e.slug
+) t $$;
+
+-- Everything that can start on one day, in the order of its time: the shelf from which a day is put together.
+create or replace function day_options(p_lang text, p_date date, p_party int) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select e.slug, e.scene, tr(p_lang, e.title_ar, e.title_en) title, e.category, door(e.category) door, tr(p_lang, d.name_ar, d.name_en) place, d.slug place_slug, tr(p_lang, p.name_ar, p.name_en) provider, e.price_unit, q.total_halalas, s.starts_at,
+    case when by_day(e.price_unit) then null else s.starts_at + make_interval(mins => e.duration_min) end ends_at, y.n
+  from slots s join experiences e on e.id = s.experience_id and e.status = 'published' and e.max_group >= p_party join providers p on p.id = e.provider_id join destinations d on d.slug = e.destination
+    cross join lateral (select seats_left(s.id) n) y cross join lateral service_quote(e.id, p_party, 1) q
+  where (s.starts_at at time zone 'Asia/Riyadh')::date = p_date and s.starts_at > now() and is_live(p.id) and (e.lead_id is null or is_live(e.lead_id)) and y.n >= places_needed(e.price_unit, p_party, s.capacity) order by s.starts_at, e.slug
+) t $$;
+-- The visitor's own plan, priced and checked by the server. A line that can no longer be booked comes back with ok = false.
+create or replace function plan_lines(p_lang text, p_items jsonb, p_party int) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select i.n - 1 line, e.id, e.slug, e.scene, tr(p_lang, e.title_ar, e.title_en) title, e.category, tr(p_lang, d.name_ar, d.name_en) place, d.slug place_slug, tr(p_lang, p.name_ar, p.name_en) provider, e.price_unit, e.max_group, i.units, i.at starts_at,
+    i.at + case when by_day(e.price_unit) then make_interval(days => i.units) else make_interval(mins => e.duration_min) end ends_at, s.id slot,
+    s.id is not null and p_party <= e.max_group and seats_left(s.id) >= places_needed(e.price_unit, p_party, s.capacity) and (i.units = 1 or days_free(s.id, i.units)) ok, p_party > e.max_group too_many,
+    case when p_party <= e.max_group then (select total_halalas from service_quote(e.id, p_party, i.units)) end service_halalas,
+    coalesce((select jsonb_agg(jsonb_build_object('kind', x.kind, 'price_halalas', x.price_halalas, 'on', x.kind = any (i.kinds)) order by x.kind desc) from extras x where x.provider_id = p.id and x.is_on), '[]') extras
+  from (select n, x ->> 'slug' slug, (x ->> 'at')::timestamptz at, case when by_day(y.price_unit) then least(greatest(coalesce((x ->> 'units')::int, 1), 1), 14) else 1 end units, array(select jsonb_array_elements_text(coalesce(x -> 'kinds', '[]'))) kinds
+      from jsonb_array_elements(p_items) with ordinality a(x, n) join experiences y on y.slug = x ->> 'slug' where n <= 20) i
+    join experiences e on e.slug = i.slug and e.status = 'published' join providers p on p.id = e.provider_id join destinations d on d.slug = e.destination left join slots s on s.experience_id = e.id and s.starts_at = i.at
+  order by i.at, i.n
 ) t $$;
 
 create or replace function current_policy() returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
@@ -46,7 +76,7 @@ create or replace function provider_page(p_lang text, p_slug text, p_kind provid
 ) t $$;
 
 create or replace function provider_offers(p_lang text, p_provider uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
-  select e.id, e.slug, e.scene, tr(p_lang, e.title_ar, e.title_en) title, tr(p_lang, e.summary_ar, e.summary_en) summary, e.category, tr(p_lang, d.name_ar, d.name_en) place, '' provider, e.duration_min, e.price_halalas, e.price_unit, e.max_group, e.distance_m, e.climb_m, e.effort,
+  select e.id, e.slug, e.scene, tr(p_lang, e.title_ar, e.title_en) title, tr(p_lang, e.summary_ar, e.summary_en) summary, e.category, e.languages, tr(p_lang, d.name_ar, d.name_en) place, '' provider, e.duration_min, e.price_halalas, e.price_unit, e.max_group, e.distance_m, e.climb_m, e.effort,
     (select min(starts_at) from slots where experience_id = e.id and starts_at > now() and seats_left(id) > 0) next_at
   from experiences e join destinations d on d.slug = e.destination where e.provider_id = p_provider and e.status = 'published' order by e.slug
 ) t $$;
@@ -63,12 +93,18 @@ create or replace function my_application() returns setof jsonb language sql sta
 ) t $$;
 
 create or replace function my_trips(p_lang text) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
-  select b.id, b.reference, case when b.status = 'pending_payment' and b.hold_expires_at <= now() then 'expired' else b.status::text end status, b.starts_at, b.party, b.snapshot -> 'experience' ->> ('title_' || p_lang) title, b.ends_at < now() as past from bookings b where b.user_id = auth.uid() order by b.starts_at
+  select b.id, b.reference, case when b.status = 'pending_payment' and b.hold_expires_at <= now() then 'expired' else b.status::text end status, b.starts_at, b.ends_at, b.party, b.units, b.total_halalas, b.snapshot -> 'experience' ->> ('title_' || p_lang) title, b.snapshot -> 'experience' ->> 'category' category, b.snapshot -> 'seller' ->> ('name_' || p_lang) seller, b.cancelled_by, b.ends_at < now() as past from bookings b where b.user_id = auth.uid() order by b.starts_at
 ) t $$;
 
 create or replace function my_trip(p_booking uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
   select b.*, case when b.status = 'pending_payment' and b.hold_expires_at <= now() then 'expired' else b.status::text end status, now() server_now, (select code from trip_codes c where c.booking_id = b.id) start_code, can_message(b) can_message,
-    b.status = 'confirmed' and b.changes < (select value::text::int from settings where key = 'max_changes') and b.starts_at >= now() + make_interval(hours => (select value::text::int from settings where key = 'change_notice_hours')) can_move, coalesce((select slug from experiences e where e.id = b.experience_id), '') slug from bookings b where b.id = p_booking and b.user_id = auth.uid()
+    b.status = 'confirmed' and b.units = 1 and b.changes < (select value::text::int from settings where key = 'max_changes') and b.starts_at >= now() + make_interval(hours => (select value::text::int from settings where key = 'change_notice_hours')) can_move, coalesce((select slug from experiences e where e.id = b.experience_id), '') slug from bookings b where b.id = p_booking and b.user_id = auth.uid()
+) t $$;
+
+-- What else the traveller holds at that hour. Told, not refused: a person may book for others.
+create or replace function my_clashes(p_lang text, p_booking uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select o.id, o.snapshot -> 'experience' ->> ('title_' || p_lang) title, o.starts_at from bookings b join bookings o on o.user_id = b.user_id and o.id <> b.id and o.starts_at < b.ends_at and o.ends_at > b.starts_at
+  where b.id = p_booking and b.user_id = auth.uid() and not by_day(b.snapshot -> 'experience' ->> 'price_unit') and not by_day(o.snapshot -> 'experience' ->> 'price_unit') and (o.status in ('confirmed', 'in_progress') or (o.status = 'pending_payment' and o.hold_expires_at > now())) and 'gift' not in (b.snapshot -> 'experience' ->> 'category', o.snapshot -> 'experience' ->> 'category') order by o.starts_at
 ) t $$;
 
 create or replace function booking_history(p_booking uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
@@ -85,8 +121,8 @@ create or replace function booking_refunds(p_booking uuid) returns setof jsonb l
 
 create or replace function other_times(p_booking uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
   select s.id, s.starts_at, seats_left(s.id) n from bookings b join slots s on s.experience_id = b.experience_id and s.id is distinct from b.slot_id
-  where b.id = p_booking and b.user_id = auth.uid() and s.starts_at > now() and s.capacity >= b.party
-    and seats_left(s.id) >= case b.snapshot -> 'experience' ->> 'price_unit' when 'group' then s.capacity else b.party end order by s.starts_at limit 12
+  where b.id = p_booking and b.user_id = auth.uid() and b.units = 1 and s.starts_at > now()
+    and seats_left(s.id) >= places_needed(b.snapshot -> 'experience' ->> 'price_unit', b.party, s.capacity) order by s.starts_at limit 12
 ) t $$;
 
 create or replace function trip_messages(p_booking uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
@@ -165,7 +201,7 @@ create or replace function office_bookings(p_lang text, p_provider uuid) returns
 ) t $$;
 
 create or replace function office_booking(p_lang text, p_provider uuid, p_booking uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
-  select b.id, b.reference, b.status::text, b.starts_at, b.ends_at, b.party, b.guest_name, b.provider_id, b.cancelled_by, b.cancel_reason, b.started_at, b.finished_at, can_message(b) can_message,
+  select b.id, b.reference, b.status::text, b.starts_at, b.ends_at, b.party, b.guest_name, b.units, b.request, b.provider_id, b.cancelled_by, b.cancel_reason, b.started_at, b.finished_at, can_message(b) can_message,
     b.snapshot -> 'experience' ->> ('title_' || p_lang) title, b.snapshot -> 'experience' ->> ('meeting_' || p_lang) meeting,
     b.status = 'confirmed' and now() between b.starts_at - make_interval(mins => (select value::text::int from settings where key = 'start_early_minutes')) and b.ends_at can_start,
     b.status = 'confirmed' and now() >= b.starts_at + make_interval(mins => (select value::text::int from settings where key = 'no_show_minutes')) can_mark
@@ -283,7 +319,10 @@ revoke execute on function demo_list(text),
   experience_cards(text, text, text, text, text, date, int, text, int),
   provider_cards(text, provider_kind, text, text, text),
   experience_page(text, text),
-  open_times(uuid, int),
+  open_times(uuid, int, int),
+  extra_offers(text, text),
+  day_options(text, date, int),
+  plan_lines(text, jsonb, int),
   current_policy(),
   provider_page(text, text, provider_kind),
   provider_offers(text, uuid),
@@ -303,6 +342,7 @@ revoke execute on function demo_list(text),
   notice_list(text),
   fresh_notices(),
   office_booking(text, uuid, uuid),
+  my_clashes(text, uuid),
   booking_history(uuid),
   booking_payments(uuid),
   booking_refunds(uuid),
@@ -339,14 +379,17 @@ revoke execute on function demo_list(text),
   save_office(uuid, text, text, text[]),
   send_application(provider_kind, text, text, text, date, text, text[], text, text) from public;
 
-grant execute on function demo_list(text), extra_list(uuid), opening_list(text), me(), destination_list(text), experience_cards(text, text, text, text, text, date, int, text, int), provider_cards(text, provider_kind, text, text, text), experience_page(text, text), open_times(uuid, int), current_policy(), provider_page(text, text, provider_kind), provider_offers(text, uuid), tr(text, text, text), tr(text, text[], text[]) to anon;
+grant execute on function demo_list(text), extra_list(uuid), opening_list(text), me(), destination_list(text), experience_cards(text, text, text, text, text, date, int, text, int), provider_cards(text, provider_kind, text, text, text), experience_page(text, text), open_times(uuid, int, int), extra_offers(text, text), day_options(text, date, int), plan_lines(text, jsonb, int), current_policy(), provider_page(text, text, provider_kind), provider_offers(text, uuid), tr(text, text, text), tr(text, text[], text[]) to anon;
 
 grant execute on function demo_list(text), me(),
   destination_list(text),
   experience_cards(text, text, text, text, text, date, int, text, int),
   provider_cards(text, provider_kind, text, text, text),
   experience_page(text, text),
-  open_times(uuid, int),
+  open_times(uuid, int, int),
+  extra_offers(text, text),
+  day_options(text, date, int),
+  plan_lines(text, jsonb, int),
   current_policy(),
   provider_page(text, text, provider_kind),
   provider_offers(text, uuid),
@@ -366,6 +409,7 @@ grant execute on function demo_list(text), me(),
   notice_list(text),
   fresh_notices(),
   office_booking(text, uuid, uuid),
+  my_clashes(text, uuid),
   booking_history(uuid),
   booking_payments(uuid),
   booking_refunds(uuid),

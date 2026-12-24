@@ -117,7 +117,7 @@ describe.each(engines)('%s', (_, open) => {
   test('limits: own experience, group size, open holds, short notice', async () => {
     const s = await slot('old-abha-morning'), u = await who();
     await expect(start(salem, s)).rejects.toThrow('own_booking'); await expect(start(u, s, 9)).rejects.toThrow('party_size'); await expect(start(u, s, 0)).rejects.toThrow('party_size');
-    for (let i = 0; i < 3; i++) await start(u, await slot('qatt-workshop'), 1); await expect(start(u, s, 1)).rejects.toThrow('too_many_holds');
+    for (let i = 0; i < 6; i++) await start(u, await slot('qatt-workshop'), 1); await expect(start(u, s, 1)).rejects.toThrow('too_many_holds');
     await db.owner("update slots set starts_at = now() + interval '1 hour' where id = $1", [s.id]); expect(await left(s)).toBe(0); await expect(start(await who(), s)).rejects.toThrow('slot_full');
   });
   test('search skips dates without enough places', async () => {

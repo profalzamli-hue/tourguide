@@ -19,7 +19,7 @@ export async function database(name: string) {
     alter default privileges in schema public grant all on tables to anon, authenticated, service_role; alter default privileges in schema public grant all on functions to anon, authenticated, service_role;`);
   await pool.end();
   const db = new pg.Pool({ connectionString: u.href });
-  for (const f of ['db/server/1_before.sql', ...readdirSync('db/migrations').sort().slice(1).map((x) => `db/migrations/${x}`), 'db/server/2_after.sql', 'db/server/4_trial_code.sql', 'db/server/5_after_trip.sql', 'db/server/6_after_extras.sql', 'db/server/7_after_invest.sql', 'db/api.sql']) await db.query(readFileSync(f, 'utf8'));
+  for (const f of ['db/server/1_before.sql', ...readdirSync('db/migrations').sort().slice(1).map((x) => `db/migrations/${x}`), 'db/server/2_after.sql', 'db/server/4_trial_code.sql', 'db/server/5_after_trip.sql', 'db/server/6_after_extras.sql', 'db/server/7_after_invest.sql', 'db/server/8_after_services.sql', 'db/api.sql']) await db.query(readFileSync(f, 'utf8'));
   await db.query('select roll_slots()');
   return db;
 }
