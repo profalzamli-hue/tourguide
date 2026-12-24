@@ -5,3 +5,4 @@ playwright-report
 .env
 dist-trial
 dist-test
+dist-design

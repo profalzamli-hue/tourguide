@@ -56,6 +56,12 @@ describe.each(engines)('%s', (_, open) => {
     await expect(db.as(guide, 'select set_buffer($1, 60)', [pSalem])).rejects.toThrow('schedule_conflict');
     await expect(db.as(ownerB, 'select set_buffer($1, 0)', [pSalem])).rejects.toThrow('not_authorized');
   });
+  test('hiking and cycling need distance and climb, and visitors see them once approved', async () => {
+    await expect(save(guide, null, pSalem, content({ category: 'hiking' }))).rejects.toThrow('trail_facts');
+    await expect(save(guide, null, pSalem, content({ category: 'cycling', distance_m: 50, climb_m: 0 }))).rejects.toThrow();
+    const e = await save(guide, null, pSalem, content({ category: 'hiking', distance_m: 5200, climb_m: 240, effort: 2 })); await submit(guide, e); await decide(admin, e);
+    expect((await db.as(null, 'select category, distance_m, climb_m from experiences where id = $1', [e]))[0]).toEqual({ category: 'hiking', distance_m: 5200, climb_m: 240 });
+  });
   test('visitors keep the published version until an admin approves the new one', async () => {
     const e = await bySlug('qatt-workshop');
     await save(reem, e, null, { price_halalas: 19900 }); expect((await shown(e)).price_halalas).toBe(15000);

@@ -23,7 +23,7 @@ export function duration(min: number, l: Locale) {
   const h = min / 60;
   if (min < 60) return l === 'ar' ? `${min} دقيقة` : `${min} minutes`;
   if (l === 'en') return `${h} ${h === 1 ? 'hour' : 'hours'}`;
-  if (h === 1) return 'ساعة'; if (h === 2) return 'ساعتان'; if (h === 2.5) return 'ساعتان ونصف';
+  if (h === 1) return 'ساعة'; if (h === 1.5) return 'ساعة ونصف'; if (h === 2) return 'ساعتان'; if (h === 2.5) return 'ساعتان ونصف';
   return h % 1 ? `${Math.floor(h)} ساعات ونصف` : `${h} ساعات`;
 }
 export function people(n: number, l: Locale) {

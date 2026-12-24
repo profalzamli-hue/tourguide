@@ -23,7 +23,7 @@ export function ContentReview({ id, me }: { id: string; me: Me }) {
   const show: [string, string, (c: any) => string][] = [
     ['title_ar', f.titleAr, (c) => c.title_ar], ['title_en', f.titleEn, (c) => c.title_en], ['summary_ar', f.summaryAr, (c) => c.summary_ar], ['summary_en', f.summaryEn, (c) => c.summary_en],
     ['destination', f.destination, (c) => name(c.destination)], ['category', f.category, (c) => t.categories[c.category]], ['lead_id', f.lead, (c) => name(c.lead_id)],
-    ['price', f.price, (c) => `${money(c.price_halalas, l)} ${t.exp[c.price_unit as 'person']}`], ['duration_min', t.exp.duration, (c) => duration(c.duration_min, l)], ['max_group', f.max, (c) => people(c.max_group, l)], ['effort', f.effort, (c) => t.exp.efforts[c.effort]],
+    ['price', f.price, (c) => `${money(c.price_halalas, l)} ${t.exp[c.price_unit as 'person']}`], ['duration_min', t.exp.duration, (c) => duration(c.duration_min, l)], ['max_group', f.max, (c) => people(c.max_group, l)], ['effort', f.effort, (c) => t.exp.efforts[c.effort]], ['distance_m', f.distance, (c) => (c.distance_m ? String(c.distance_m / 1000) : '—')], ['climb_m', f.climb, (c) => (c.climb_m == null ? '—' : String(c.climb_m))],
     ['languages', f.languages, (c) => list(c.languages.map((x: string) => t.languages[x]), l)],
     ['includes_ar', f.includesAr, (c) => items(c.includes_ar)], ['includes_en', f.includesEn, (c) => items(c.includes_en)], ['excludes_ar', f.excludesAr, (c) => items(c.excludes_ar)], ['excludes_en', f.excludesEn, (c) => items(c.excludes_en)],
     ['meeting_ar', f.meetingAr, (c) => c.meeting_ar], ['meeting_en', f.meetingEn, (c) => c.meeting_en], ['safety_ar', f.safetyAr, (c) => c.safety_ar], ['safety_en', f.safetyEn, (c) => c.safety_en],
@@ -37,11 +37,11 @@ export function ContentReview({ id, me }: { id: string; me: Me }) {
     <div className="mx-auto max-w-4xl px-5 py-10">
       <Back /><p className="mt-6 text-stone/75"><bdi>{v.provider}</bdi>{l === 'ar' ? '، ' : ', '}{a.version} {v.version}</p>
       <h1 className="mb-6 text-4xl">{v.c[`title_${l}`]}</h1>
-      {!v.old && <p className="mb-5 border-s-4 border-copper ps-4">{a.firstVersion}</p>}
-      <dl className="divide-y divide-sand border-y border-sand">
+      {!v.old && <p className="mb-5 note note-warm">{a.firstVersion}</p>}
+      <dl className="divide-y divide-stone/12">
         {diff.map(([k, label, get]) => <div key={k} className="grid gap-x-6 gap-y-1 py-4 sm:grid-cols-[10rem_1fr]"><dt className="font-medium">{label}</dt><dd className="grid gap-3">
           {v.old && <div className="text-stone/75"><p className="text-sm">{a.now}</p><p className="whitespace-pre-line" dir="auto">{get(v.old)}</p></div>}
-          <div className={v.old ? 'border-s-4 border-mist ps-3' : ''}>{v.old && <p className="text-sm text-stone/75">{a.proposed}</p>}<p className="whitespace-pre-line" dir="auto">{get(v.c)}</p></div></dd></div>)}
+          <div className={v.old ? 'note' : ''}>{v.old && <p className="text-sm text-stone/75">{a.proposed}</p>}<p className="whitespace-pre-line" dir="auto">{get(v.c)}</p></div></dd></div>)}
       </dl>
       {v.status === 'in_review' && (me.roles.includes('admin') ? <section className="mt-10 max-w-xl"><h2 className="mb-1 text-2xl">{a.decision}</h2><p className="mb-5">{a.warning}</p>
         <ActionForm action={decide} errors={t.errors}><Choices name="decision" label={a.decision} type="radio" options={[['publish', a.publish], ['return', a.returnIt]]} /><Area name="why" label={a.returnWhy} hint={a.returnHint} /><Submit>{a.submit}</Submit></ActionForm></section> : <p className="mt-8">{a.contentReadOnly}</p>)}

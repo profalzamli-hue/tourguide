@@ -17,19 +17,19 @@ const far = 'M0 78 L6 64 L12 58 L17 42 L22 34 L25 24 L29 27 L36 20 L42 31 L49 26
 const mid = 'M0 84 L7 70 L13 66 L18 52 L24 35 L29 30 L34 33 L40 37 L46 33 L52 42 L60 39 L67 46 L75 40 L83 47 L91 44 L100 49 V100 H0Z';
 
 export function MountainProfile({ destinations, selected, t }: { destinations: Destination[]; selected: string; t: Dict }) {
+  const at = spots[selected];
   return (
-    <div className="relative -mb-0.5 h-[21rem] overflow-hidden sm:h-[26rem]" dir="ltr">
+    <div className="relative h-[18.5rem] sm:h-[23rem]" dir="ltr">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden>
-        <defs><clipPath id="land"><path d={`${ground} V100 H0Z`} /></clipPath></defs>
-        <path d={far} className="fill-mist/25" />
-        <path d={mid} className="fill-mist/50" />
-        <path d={`${ground} V101 H0Z`} className="fill-forest" />
-        {/* Slate courses, as laid in the stone houses of the region */}
-        <g clipPath="url(#land)" className="stroke-sand/20" strokeWidth="1">
-          {Array.from({ length: 13 }, (_, i) => <path key={i} d={`M0 ${32 + i * 5.2} H100`} vectorEffect="non-scaling-stroke" strokeDasharray={i % 2 ? '46 7 18 7' : '24 7 60 7'} />)}
-        </g>
+        <defs>
+          <linearGradient id="land" x2="0" y2="1"><stop stopColor="#cfd944" stopOpacity=".26" /><stop offset=".55" stopColor="#7c9a4c" stopOpacity=".1" /><stop offset="1" stopColor="#7c9a4c" stopOpacity="0" /></linearGradient>
+          <linearGradient id="ridge" x2="1"><stop stopColor="#8aa03a" /><stop offset=".3" stopColor="#dfe85c" /><stop offset="1" stopColor="#9fb350" /></linearGradient>
+        </defs>
+        <path d={far} fill="#fff" opacity=".035" /><path d={mid} fill="#fff" opacity=".045" />
+        <path d={`${ground} V101 H0Z`} fill="url(#land)" />
+        <path d={ground} fill="none" stroke="url(#ridge)" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" className="path-line" />
+        {at && <path d={`M${at.x} ${at.y} V100`} stroke="#fbfcf6" strokeWidth="1" strokeDasharray="3 5" opacity=".45" vectorEffect="non-scaling-stroke" />}
       </svg>
-      <div className="fog" aria-hidden />
       <nav aria-label={t.home.chart}>
         <ul>
           {destinations.map((d) => {
@@ -46,7 +46,7 @@ export function MountainProfile({ destinations, selected, t }: { destinations: D
           })}
         </ul>
       </nav>
-      <div className="absolute inset-x-4 bottom-3 flex justify-between text-sm text-sand"><span>{t.home.west}</span><span>{t.home.east}</span></div>
+      <div className="absolute inset-x-4 bottom-3 flex justify-between text-sm text-ivory/80"><span>{t.home.west}</span><span>{t.home.east}</span></div>
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { useDestinations } from './home';
 import { useAct, type Office } from './work';
 
 const lines = (v: string) => v.split('\n').map((x) => x.trim()).filter(Boolean);
-const scenes: Record<string, string> = { heritage: 'towers', nature: 'juniper', food: 'qatt', craft: 'qatt', photo: 'fog' };
+const scenes: Record<string, string> = { heritage: 'towers', nature: 'juniper', food: 'qatt', craft: 'qatt', photo: 'fog', hiking: 'ridge', cycling: 'valley' };
 const uuid = /^[0-9a-f-]{36}$/;
 
 export function Editor({ p, id }: { p: Office; id: string }) {
@@ -27,27 +27,30 @@ export function Editor({ p, id }: { p: Office; id: string }) {
     const duration_min = int('duration_min', 30, 1440), max_group = int('max_group', 1, 50);
     const m = /^(\d{1,6})(?:\.(\d{1,2}))?$/.exec(v.price), price_halalas = m ? Number(m[1]) * 100 + Number((m[2] ?? '').padEnd(2, '0')) : 0;
     if (!price_halalas) bad.price = 'price';
+    const trail = ['hiking', 'cycling'].includes(v.category), km = /^\d{1,2}(\.\d{1,2})?$/.test(v.distance_km ?? '') ? Number(v.distance_km) : 0;
+    if (trail && km < 0.2) bad.distance_km = 'number';
+    const climb_m = trail ? int('climb_m', 0, 4000) : null;
     if (!v.languages?.length) bad.languages = 'languages';
     if (Object.keys(bad).length) return { fields: bad };
     const content = {
       title_ar: v.title_ar, title_en: v.title_en, summary_ar: v.summary_ar, summary_en: v.summary_en, destination: v.destination, category: v.category, scene: c.category === v.category ? c.scene : scenes[v.category],
       duration_min, max_group, effort: Number(v.effort), price_halalas, price_unit: v.price_unit, languages: v.languages, includes_ar: lines(v.includes_ar), includes_en: lines(v.includes_en), excludes_ar: lines(v.excludes_ar), excludes_en: lines(v.excludes_en),
-      meeting_ar: v.meeting_ar, meeting_en: v.meeting_en, safety_ar: v.safety_ar, safety_en: v.safety_en, lead_id: v.lead_id || null,
+      meeting_ar: v.meeting_ar, meeting_en: v.meeting_en, safety_ar: v.safety_ar, safety_en: v.safety_en, distance_m: trail ? Math.round(km * 1000) : null, climb_m, lead_id: v.lead_id || null,
     };
     const saved = await run<string>('save_experience', { exp: fresh ? null : id, provider: p.id, c: content });
     if (fresh) { changed(); go(href(l, `work/experiences/${saved}`), true); }
     return null;
   }, true);
-  const two = 'grid gap-5 sm:grid-cols-2', group = 'grid gap-5 border-t border-sand pt-6', h = 'text-2xl';
+  const two = 'grid gap-5 sm:grid-cols-2', group = 'grid gap-5 border-t border-stone/12 pt-6', h = 'text-2xl';
   const price = c.price_halalas ? String(c.price_halalas / 100) : '';
   return (
     <div className="max-w-3xl">
       <Link to="work/experiences" className="link">{w.tabs.experiences}</Link>
       <h2 className="mt-4 text-3xl">{fresh ? w.newTitle : c[`title_${l}`]}</h2>
       {!fresh && <p className="mt-1 text-stone/75">{t.expStatus[e.status]}</p>}
-      {e.open === 'rejected' && <p className="mt-5 border-s-4 border-danger bg-danger/8 px-4 py-3">{w.returned}. {t.account.reason}: <bdi>{e.reason}</bdi></p>}
-      {e.open === 'in_review' && <p className="mt-5 border-s-4 border-copper bg-sand/60 px-4 py-3">{w.locked}</p>}
-      {e.status === 'published' && !locked && <p className="mt-5 border-s-4 border-mist ps-4">{w.editNote}</p>}
+      {e.open === 'rejected' && <p className="mt-5 note note-bad">{w.returned}. {t.account.reason}: <bdi>{e.reason}</bdi></p>}
+      {e.open === 'in_review' && <p className="mt-5 note note-warm">{w.locked}</p>}
+      {e.status === 'published' && !locked && <p className="mt-5 note">{w.editNote}</p>}
       <fieldset disabled={locked} className="mt-8 min-w-0">
         <ActionForm action={save} errors={t.errors} saved={w.saved} className="grid gap-9">
           <div className={group}><h3 className={h}>{f.basics}</h3>
@@ -59,6 +62,7 @@ export function Editor({ p, id }: { p: Office; id: string }) {
           <div className={group}><h3 className={h}>{f.practical}</h3>
             <div className={two}><Field name="price" label={f.price} hint={f.priceHint} initial={price} inputMode="numeric" ltr /><Select name="price_unit" label={f.unit} initial={c.price_unit ?? 'person'} options={[['person', f.units.person], ['group', f.units.group]]} /></div>
             <div className="grid gap-5 sm:grid-cols-3"><Field name="duration_min" label={f.duration} hint={f.durationHint} type="number" min="30" inputMode="numeric" initial={String(c.duration_min ?? 120)} /><Field name="max_group" label={f.max} type="number" min="1" inputMode="numeric" initial={String(c.max_group ?? 6)} /><Select name="effort" label={f.effort} initial={String(c.effort ?? 1)} options={[1, 2, 3].map((n) => [String(n), t.exp.efforts[n]])} /></div>
+            <div className={two}><Field name="distance_km" label={f.distance} hint={f.trailOnly} inputMode="numeric" ltr initial={c.distance_m ? String(c.distance_m / 1000) : ''} /><Field name="climb_m" label={f.climb} hint={f.trailOnly} inputMode="numeric" ltr initial={c.climb_m == null ? '' : String(c.climb_m)} /></div>
             <Choices name="languages" label={f.languages} type="checkbox" options={p.languages.map((x) => [x, t.languages[x]])} initial={c.languages ?? p.languages} />
           </div>
           <div className={group}><h3 className={h}>{f.details}</h3>
@@ -70,7 +74,7 @@ export function Editor({ p, id }: { p: Office; id: string }) {
           {!locked && <Submit>{w.save}</Submit>}
         </ActionForm>
       </fieldset>
-      {!fresh && p.editor && <div className="mt-10 grid gap-8 border-t border-sand pt-6">
+      {!fresh && p.editor && <div className="mt-10 grid gap-8 border-t border-stone/12 pt-6">
         {(e.open === 'draft' || e.open === 'rejected') && <ActionForm action={act(() => run('submit_experience', { exp: id }))} errors={t.errors} className="grid gap-3"><p>{w.sendText}</p><Submit>{w.send}</Submit></ActionForm>}
         {(e.status === 'published' || e.status === 'suspended') && <ActionForm action={act(() => run('pause_experience', { exp: id, pause: e.status === 'published' }))} errors={t.errors} className="grid gap-3"><p>{e.status === 'published' ? w.pauseText : w.resumeText}</p><Submit quiet>{e.status === 'published' ? w.pause : w.resume}</Submit></ActionForm>}
       </div>}

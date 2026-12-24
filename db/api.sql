@@ -16,7 +16,7 @@ create or replace function destination_list(p_lang text) returns setof jsonb lan
 
 create or replace function experience_cards(p_lang text, p_text text, p_destination text, p_category text, p_language text, p_date date, p_party int, p_sort text, p_limit int) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
   select e.id, e.slug, e.scene, tr(p_lang, e.title_ar, e.title_en) title, tr(p_lang, e.summary_ar, e.summary_en) summary, e.category, tr(p_lang, d.name_ar, d.name_en) place, tr(p_lang, p.name_ar, p.name_en) provider,
-    e.duration_min, e.price_halalas, e.price_unit, e.max_group, s.next_at
+    e.duration_min, e.price_halalas, e.price_unit, e.max_group, e.distance_m, e.climb_m, e.effort, s.next_at
   from search_experiences(p_text, p_destination, p_category, p_language, p_date, p_party, p_sort) with ordinality s(id, next_at, seats, n)
   join experiences e on e.id = s.id join destinations d on d.slug = e.destination join providers p on p.id = e.provider_id order by s.n limit least(p_limit, 100)
 ) t $$;
@@ -46,7 +46,7 @@ create or replace function provider_page(p_lang text, p_slug text, p_kind provid
 ) t $$;
 
 create or replace function provider_offers(p_lang text, p_provider uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
-  select e.id, e.slug, e.scene, tr(p_lang, e.title_ar, e.title_en) title, tr(p_lang, e.summary_ar, e.summary_en) summary, e.category, tr(p_lang, d.name_ar, d.name_en) place, '' provider, e.duration_min, e.price_halalas, e.price_unit, e.max_group,
+  select e.id, e.slug, e.scene, tr(p_lang, e.title_ar, e.title_en) title, tr(p_lang, e.summary_ar, e.summary_en) summary, e.category, tr(p_lang, d.name_ar, d.name_en) place, '' provider, e.duration_min, e.price_halalas, e.price_unit, e.max_group, e.distance_m, e.climb_m, e.effort,
     (select min(starts_at) from slots where experience_id = e.id and starts_at > now() and seats_left(id) > 0) next_at
   from experiences e join destinations d on d.slug = e.destination where e.provider_id = p_provider and e.status = 'published' order by e.slug
 ) t $$;
@@ -233,6 +233,32 @@ create or replace function gate_list(p_lang text) returns setof jsonb language s
   select key, tr(p_lang, g.title_ar, g.title_en) title, approved_reference from launch_gates g order by sort
 ) t $$;
 
+-- Added services and jobs
+create or replace function extra_list(p_experience uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select x.kind, x.price_halalas from experiences e join extras x on x.provider_id = e.provider_id and x.is_on where e.id = p_experience order by x.kind desc
+) t $$;
+
+create or replace function office_extras(p_provider uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select kind, price_halalas, is_on from extras where provider_id = p_provider
+) t $$;
+
+create or replace function trip_extras(p_booking uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select id, kind, price_halalas, hotel, done_at from booking_extras where booking_id = p_booking order by kind desc
+) t $$;
+
+create or replace function opening_list(p_lang text) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select id, tr(p_lang, title_ar, title_en) title, is_open from openings order by sort
+) t $$;
+
+create or replace function my_job(p_opening text) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select status, note, created_at from job_applications where opening_id = p_opening and user_id = auth.uid() order by created_at desc limit 1
+) t $$;
+
+create or replace function job_queue(p_lang text) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select j.id, p.full_name, tr(p_lang, o.title_ar, o.title_en) title, tr(p_lang, d.name_ar, d.name_en) base, j.languages, j.about, j.created_at
+  from job_applications j join profiles p on p.id = j.user_id join openings o on o.id = j.opening_id join destinations d on d.slug = j.base_destination where j.status = 'submitted' order by j.created_at limit 100
+) t $$;
+
 -- Direct edits a person may make to their own rows; column grants and policies still apply.
 create or replace function set_language(p_lang text) returns void language sql set search_path = public as $$ update profiles set locale = p_lang where id = auth.uid() $$;
 create or replace function save_profile(p_name text, p_lang text) returns void language sql set search_path = public as $$ update profiles set full_name = p_name, locale = p_lang where id = auth.uid() $$;
@@ -255,6 +281,12 @@ revoke execute on function demo_list(text),
   my_application(),
   my_trips(text),
   my_trip(uuid),
+  extra_list(uuid),
+  office_extras(uuid),
+  trip_extras(uuid),
+  opening_list(text),
+  my_job(text),
+  job_queue(text),
   other_times(uuid),
   trip_messages(uuid),
   notice_list(text),
@@ -296,7 +328,7 @@ revoke execute on function demo_list(text),
   save_office(uuid, text, text, text[]),
   send_application(provider_kind, text, text, text, date, text, text[], text, text) from public;
 
-grant execute on function demo_list(text), me(), destination_list(text), experience_cards(text, text, text, text, text, date, int, text, int), provider_cards(text, provider_kind, text, text, text), experience_page(text, text), open_times(uuid, int), current_policy(), provider_page(text, text, provider_kind), provider_offers(text, uuid), tr(text, text, text), tr(text, text[], text[]) to anon;
+grant execute on function demo_list(text), extra_list(uuid), opening_list(text), me(), destination_list(text), experience_cards(text, text, text, text, text, date, int, text, int), provider_cards(text, provider_kind, text, text, text), experience_page(text, text), open_times(uuid, int), current_policy(), provider_page(text, text, provider_kind), provider_offers(text, uuid), tr(text, text, text), tr(text, text[], text[]) to anon;
 
 grant execute on function demo_list(text), me(),
   destination_list(text),
@@ -310,6 +342,12 @@ grant execute on function demo_list(text), me(),
   my_application(),
   my_trips(text),
   my_trip(uuid),
+  extra_list(uuid),
+  office_extras(uuid),
+  trip_extras(uuid),
+  opening_list(text),
+  my_job(text),
+  job_queue(text),
   other_times(uuid),
   trip_messages(uuid),
   notice_list(text),

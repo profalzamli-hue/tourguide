@@ -51,7 +51,7 @@ test('visitors see an edit only after the admin compares and approves it', async
 });
 
 test('days off, reminder and renewal', async ({ page }) => {
-  await enter(page, /فارس/); await page.goto('./#/ar/work'); await expect(page.getByText('الأيام الباقية على انتهاء الرخصة: 45')).toBeVisible();
+  await enter(page, /فارس/); await page.goto('./#/ar/work'); await expect(page.getByText('الأيام الباقية على انتهاء الرخصة')).toBeVisible(); await expect(page.getByText('45', { exact: true })).toBeVisible(); await expect(page.getByText('قدّم طلب التجديد قبل انتهائها')).toBeVisible();
   await page.getByRole('button', { name: 'اقبل الدعوة' }).click(); await expect(page.getByRole('button', { name: 'أنهِ الارتباط' })).toBeVisible();
   await page.goto('./#/ar/work/calendar'); const d = await page.getByLabel('من', { exact: true }).getAttribute('min');
   await page.getByLabel('من', { exact: true }).fill(d!); await page.getByRole('button', { name: 'أضف الإجازة' }).click(); await expect(page.getByText('أُضيفت الإجازة')).toBeVisible();
