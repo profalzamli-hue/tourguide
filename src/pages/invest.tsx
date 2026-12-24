@@ -9,8 +9,6 @@ import { useDestinations } from './home';
 import { useAct } from './work';
 
 const guide = 'https://tourism.sa/ar/investor-hub';
-/** The shared server takes requests only once its database has migration 0015 (see .env.trial). */
-const ready = import.meta.env.VITE_INVEST !== 'closed';
 /** Facts with their sources, the official steps, and a request that a person answers. It gives no financial advice and takes no money. */
 export function Invest() {
   const { t, locale: l } = useApp(), v = t.invest;
@@ -42,12 +40,12 @@ export function Invest() {
   );
 }
 export function InvestForm() {
-  const { t } = useApp(), v = t.invest, act = useAct(), places = useDestinations(), mine = useRead('my_invest', {}, ready), last = mine?.[0];
+  const { t } = useApp(), v = t.invest, act = useAct(), places = useDestinations(), mine = useRead('my_invest'), last = mine?.[0];
   if (!mine || !places) return <Narrow><p role="status">{t.loading}</p></Narrow>;
   return (
     <Narrow><p><Link to="invest" className="link inline-grid min-h-11 content-center">{v.back}</Link></p><h1 className="text-4xl">{v.cta}</h1>
       {last && <div className="note mt-5"><p className="font-semibold">{v.status[last.status]}</p>{last.note && <p className="break-words whitespace-pre-line" dir="auto">{last.note}</p>}</div>}
-      {!ready ? <p className="note note-warm mt-5">{v.soon}</p> : last?.status !== 'submitted' && <><p className="mt-3 mb-7">{v.formText}</p>
+      {last?.status !== 'submitted' && <><p className="mt-3 mb-7">{v.formText}</p>
         <ActionForm action={act(async (f) => { if (f.about.length < 20) return { fields: { about: 'about' } }; if (f.about.length > 800) return { fields: { about: 'too_long' } }; await run('send_invest', { field: f.field, stage: f.stage, place: f.place, about: f.about }); })} errors={t.errors}>
           <Select name="field" label={v.field} initial="stay" options={Object.entries(v.fields)} /><Select name="stage" label={v.stage} initial="idea" options={Object.entries(v.stages)} /><Select name="place" label={v.place} initial={places[0].slug} options={places.map((p) => [p.slug, p.name])} /><Area name="about" label={v.idea} hint={v.ideaHint} /><Submit>{v.send}</Submit>
         </ActionForm></>}
@@ -56,8 +54,8 @@ export function InvestForm() {
 }
 /** For the platform admin: open requests, each answered in the app. */
 export function InvestQueue({ canDecide }: { canDecide: boolean }) {
-  const { t, locale: l } = useApp(), v = t.invest, act = useAct(), rows = useRead('invest_queue', { p_lang: l }, ready);
-  if (!canDecide || !ready) return null;
+  const { t, locale: l } = useApp(), v = t.invest, act = useAct(), rows = useRead('invest_queue', { p_lang: l });
+  if (!canDecide) return null;
   return <section className="panel p-5 sm:p-7"><h2 className="mb-4 text-2xl">{v.queue}</h2>
     {rows && (rows.length ? <ul className="divide-y divide-stone/12">{rows.map((r) => <li key={r.id} className="py-4"><p className="font-semibold"><bdi>{r.full_name}</bdi></p><p className="text-sm text-stone/80">{[v.fields[r.field as 'stay'], v.stages[r.stage as 'idea'], r.place, day(r.created_at, l)].join(l === 'ar' ? '، ' : ', ')}</p><p className="my-2 break-words whitespace-pre-line" dir="auto">{r.about}</p>
       <details><summary className="link min-h-11 cursor-pointer content-center">{t.jobs.answer}</summary><ActionForm className="mt-3 grid gap-4" action={act(async (f) => { await run('answer_invest', { request: r.id, note: f.note }); })} errors={t.errors}><Area name="note" label={t.jobs.note} hint={v.noteHint} /><Submit quiet>{v.reply}</Submit></ActionForm></details></li>)}</ul> : <p>{t.jobs.noQueue}</p>)}</section>;
