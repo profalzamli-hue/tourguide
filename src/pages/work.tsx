@@ -10,7 +10,7 @@ import { OfficeBooking } from './trip';
 import { OfficeBookings } from './trips';
 
 export type Office = Record<string, any> & { id: string; slug: string; kind: 'guide' | 'company'; name: string; live: boolean; editor: boolean; owner: boolean; languages: string[] };
-export const ul = 'divide-y divide-sand border-y border-sand';
+export const ul = 'divide-y divide-stone/12';
 /** A form action that calls the database and reports the rule that refused it. */
 export function useAct() {
   const { t } = useApp();
@@ -32,19 +32,19 @@ export function Work() {
   const tabs = ['overview', 'bookings', 'calendar', 'experiences', 'profile', ...(p.kind === 'company' ? ['team'] : [])];
   if (!tabs.includes(tab)) return <NotFound />;
   return (
-    <div className="mx-auto max-w-6xl px-5 py-8 sm:py-10">
-      <p className="text-stone/75">{w[p.kind]}</p>
-      <h1 className="text-4xl"><bdi>{p.name}</bdi></h1>
-      <nav aria-label={w.tabsLabel} className="mt-4 mb-9 flex gap-5 overflow-x-auto border-b border-sand">
-        {tabs.map((x) => <Link key={x} to={x === 'overview' ? 'work' : `work/${x}`} aria-current={x === tab ? 'page' : undefined} className="grid min-h-11 shrink-0 content-center border-b-3 border-transparent aria-[current]:border-copper aria-[current]:font-semibold">{w.tabs[x]}</Link>)}
+    <div className="mx-auto max-w-6xl px-3 py-6 sm:py-10">
+      <p className="px-2">{w[p.kind]}</p>
+      <h1 className="px-2 text-5xl sm:text-6xl"><bdi>{p.name}</bdi></h1>
+      <nav aria-label={w.tabsLabel} className="tabs mt-5 mb-4">
+        {tabs.map((x) => <Link key={x} to={x === 'overview' ? 'work' : `work/${x}`} aria-current={x === tab ? 'page' : undefined}>{w.tabs[x]}</Link>)}
       </nav>
-      {!p.editor && <p className="mb-8 border-s-4 border-copper ps-4">{w.viewOnly}</p>}
-      {tab === 'overview' && <Overview p={p} />}
+      {!p.editor && <p className="mb-8 note note-warm">{w.viewOnly}</p>}
+      {tab === 'overview' ? <Overview p={p} /> : <div className="panel p-5 sm:p-9">
       {tab === 'bookings' && (parts[2] ? <OfficeBooking p={p} id={parts[2]} /> : <OfficeBookings p={p} />)}
       {tab === 'calendar' && <Calendar p={p} />}
       {tab === 'experiences' && (parts[2] ? <Editor key={parts[2]} p={p} id={parts[2]} /> : <Experiences p={p} />)}
       {tab === 'profile' && <Profile p={p} />}
-      {tab === 'team' && <Team p={p} />}
+      {tab === 'team' && <Team p={p} />}</div>}
     </div>
   );
 }
@@ -64,33 +64,36 @@ function Overview({ p }: { p: Office }) {
   const links = useRead(p.kind === 'guide' ? 'guide_companies' : null, { p_lang: l, p_guide: p.id });
   const r = renewal?.[0];
   return (
-    <div className="grid gap-12 md:grid-cols-2 md:gap-16">
-      <div className="grid content-start gap-12">
-        <div>
-          <div className={`mb-5 border-s-4 px-4 py-3 ${p.live ? 'border-mist bg-mist/15' : 'border-danger bg-danger/8'}`}>
-            <p>{p.live ? a.live : p.license_status === 'suspended' ? a.suspended : a.expired}</p>
-            {p.live ? <Link to={`${p.kind === 'guide' ? 'guides' : 'companies'}/${p.slug}`} className="link">{a.view}</Link> : p.license_status === 'suspended' && <p>{a.reason}: <bdi>{p.status_reason}</bdi></p>}
-          </div>
-          {p.live && p.days_left <= remind && <div className="mb-5 border-s-4 border-copper bg-sand/60 px-4 py-3"><p className="font-semibold">{w.daysLeft}: {num(p.days_left)}</p><p>{w.remind}</p></div>}
-          <Facts rows={[[v.licence, p.license_number], [v.category, p.license_category], [v.expires, day(p.expires, l)], [v.checked, day(p.last_verified_at, l)], [v.base, p.base], ...(p.cr ? [[a.cr, p.cr] as [string, string]] : [])]} />
-        </div>
+    <div className="grid items-start gap-3 sm:gap-4 lg:grid-cols-3">
+      {!p.live && <div className="note note-bad lg:col-span-3"><p>{p.license_status === 'suspended' ? a.suspended : a.expired}</p>{p.license_status === 'suspended' && <p>{a.reason}: <bdi>{p.status_reason}</bdi></p>}</div>}
+      <section className="panel-dark self-stretch p-6 sm:p-8 lg:col-span-2" aria-labelledby="next">
+        <h2 id="next" className="text-lg">{w.upcoming}</h2>
+        {next && (next.length ? <>
+          <p className="mt-2 font-display text-3xl font-light sm:text-4xl">{next[0].title}</p>
+          <p className="mt-1 text-lg text-lime">{weekday(next[0].starts_at, l)} <bdi>{time(next[0].starts_at, l)}</bdi></p>
+          <ul className="mt-7 grid gap-4">{next.map((s) => { const taken = s.capacity - s.free; return (
+            <li key={s.id} className="grid gap-1.5"><span className="flex flex-wrap justify-between gap-x-4"><span>{weekday(s.starts_at, l)} <bdi>{time(s.starts_at, l)}</bdi> <span className="ms-2 text-ivory/80">{s.title}{s.provider_id !== p.id ? <>{l === 'ar' ? '، ' : ', '}<bdi>{s.provider}</bdi></> : s.lead && <>{l === 'ar' ? '، ' : ', '}{w.leads} <bdi>{s.lead}</bdi></>}</span></span><span>{t.book.booked}: {num(taken)} {t.book.of} {num(s.capacity)}</span></span>
+              <span aria-hidden className="block h-2 overflow-hidden rounded-full bg-ivory/15"><span className="block h-full rounded-full bg-lime" style={{ width: `${(100 * taken) / s.capacity}%` }} /></span></li>); })}</ul>
+        </> : <p className="mt-2">{w.noUpcoming}</p>)}
+      </section>
+      <section className="panel-sky flex flex-col justify-between gap-10 self-stretch p-6 sm:p-8">
+        <div><h2 className="text-lg">{w.daysLeft}</h2><p className="mt-2 font-display text-7xl font-light">{num(Math.max(0, p.days_left))}</p><p className="mt-2">{v.expires}: {day(p.expires, l)}</p>{p.live && p.days_left <= remind && <p className="mt-4 font-semibold">{w.remind}</p>}</div>
+        {p.live && <div><p className="mb-3">{a.live}</p><Link to={`${p.kind === 'guide' ? 'guides' : 'companies'}/${p.slug}`} className="btn">{a.view}</Link></div>}
+      </section>
+      <div className="panel p-6 sm:p-7"><Facts rows={[[v.licence, p.license_number], [v.category, p.license_category], [v.checked, day(p.last_verified_at, l)], [v.base, p.base], ...(p.cr ? [[a.cr, p.cr] as [string, string]] : [])]} /></div>
         {p.owner && renewal ? (
-          <Block title={w.renew}>
-            {r?.status === 'submitted' ? <p className="border-s-4 border-copper ps-4">{w.renewOpen}: {day(r.new_date, l)}.</p> : <>
-              {r?.status === 'rejected' && <p className="mb-4 border-s-4 border-danger ps-4">{w.renewRejected}. {a.reason}: <bdi>{r.decision_reason}</bdi></p>}
+          <div className="panel p-6 sm:p-7"><Block title={w.renew}>
+            {r?.status === 'submitted' ? <p className="note note-warm">{w.renewOpen}: {day(r.new_date, l)}.</p> : <>
+              {r?.status === 'rejected' && <p className="mb-4 note note-bad">{w.renewRejected}. {a.reason}: <bdi>{r.decision_reason}</bdi></p>}
               <p className="mb-4">{w.renewText}</p>
               <ActionForm action={act((f) => run('request_renewal', { provider: p.id, new_date: f.new_date || null }))} errors={t.errors}><Field name="new_date" label={w.newDate} type="date" min={today()} /><Submit quiet>{w.renewSend}</Submit></ActionForm>
             </>}
-          </Block>
+          </Block></div>
         ) : null}
-      </div>
-      <div className="grid content-start gap-12">
-        {!!links?.length && <Block title={w.companyInvites}>{links.map((c) => {
+        {!!links?.length && <div className="panel p-6 sm:p-7"><Block title={w.companyInvites}>{links.map((c) => {
           const answer = (yes: boolean) => () => run('answer_company', { company: c.company_id, guide: p.id, accept: yes });
-          return <div key={c.company_id} className="border-t border-sand py-4"><p className="text-lg font-semibold"><bdi>{c.name}</bdi></p>{c.status === 'invited' ? <><p className="mb-3">{w.companyInviteText}</p><div className="flex flex-wrap gap-3"><Button run={answer(true)}>{w.accept}</Button><Button run={answer(false)}>{w.decline}</Button></div></> : <><p className="mb-3">{w.linkedTo}</p><Button run={() => run('end_link', { company: c.company_id, guide: p.id })}>{w.endLink}</Button></>}</div>;
-        })}</Block>}
-        <Block title={w.upcoming}>{next && (next.length ? <ul className={ul}>{next.map((s) => <SlotLine key={s.id} s={s} p={p} date />)}</ul> : <p>{w.noUpcoming}</p>)}</Block>
-      </div>
+          return <div key={c.company_id} className="border-t border-stone/12 py-4"><p className="text-lg font-semibold"><bdi>{c.name}</bdi></p>{c.status === 'invited' ? <><p className="mb-3">{w.companyInviteText}</p><div className="flex flex-wrap gap-3"><Button run={answer(true)}>{w.accept}</Button><Button run={answer(false)}>{w.decline}</Button></div></> : <><p className="mb-3">{w.linkedTo}</p><Button run={() => run('end_link', { company: c.company_id, guide: p.id })}>{w.endLink}</Button></>}</div>;
+        })}</Block></div>}
     </div>
   );
 }
@@ -111,7 +114,7 @@ function Calendar({ p }: { p: Office }) {
   const names = Array.from({ length: 7 }, (_, i) => { const d = new Date(Date.UTC(2026, 0, 4 + i, 12)); return [new Intl.DateTimeFormat(l, { weekday: 'long', timeZone: 'UTC' }).format(d), new Intl.DateTimeFormat(l, { weekday: l === 'ar' ? 'narrow' : 'short', timeZone: 'UTC' }).format(d)]; });
   const isOff = (d: string) => off?.some((x) => x.a <= d && d <= x.b);
   const today_ = slots?.filter((s) => s.d === picked) ?? [];
-  const arrow = 'grid size-11 place-items-center rounded-sm border border-stone/40 bg-white disabled:opacity-40';
+  const arrow = 'grid size-11 place-items-center rounded-full border border-stone/40 bg-white disabled:opacity-40';
   const Chevron = ({ back }: { back?: boolean }) => <svg viewBox="0 0 24 24" className={`size-5 ${back ? 'rtl:rotate-180' : 'rotate-180 rtl:rotate-0'}`} fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d="m15 5-7 7 7 7" /></svg>;
   return (
     <div className="grid gap-12 md:grid-cols-2 md:gap-16">
@@ -128,7 +131,7 @@ function Calendar({ p }: { p: Office }) {
             const d = `${month}-${pad(i + 1)}`, n = slots?.filter((s) => s.d === d).length ?? 0, o = isOff(d);
             return (
               <button key={d} disabled={d < now} aria-pressed={d === picked} onClick={() => setPicked(d)}
-                className={`grid min-h-14 content-center rounded-sm border leading-tight disabled:opacity-35 aria-pressed:border-forest aria-pressed:bg-forest aria-pressed:text-ivory ${o ? 'border-copper bg-sand' : n ? 'border-mist bg-mist/20' : 'border-sand'}`}>
+                className={`grid min-h-14 content-center rounded-2xl border leading-tight disabled:opacity-35 aria-pressed:border-forest aria-pressed:bg-forest aria-pressed:text-ivory ${o ? 'border-copper bg-sand' : n ? 'border-mist bg-mist/20' : 'border-sand'}`}>
                 <span className="font-medium">{i + 1}</span><span className="sr-only"> {weekday(d, l)}{n && !o ? ` ${w.slotsCount}: ` : ' '}</span><span className="text-xs">{o ? w.dayOff : n || '\u00a0'}</span>
               </button>
             );
@@ -169,7 +172,7 @@ function Experiences({ p }: { p: Office }) {
     <div className="max-w-3xl">
       {p.editor && <Link to="work/experiences/new" className="btn mb-7">{w.create}</Link>}
       {rows && (rows.length ? <ul className={ul}>{rows.map((e) => (
-        <li key={e.id}><Link to={`work/experiences/${e.id}`} className="grid min-h-16 grid-cols-[1fr_auto] items-center gap-4 px-2 py-3 hover:bg-sand/50">
+        <li key={e.id}><Link to={`work/experiences/${e.id}`} className="grid min-h-16 grid-cols-[1fr_auto] items-center gap-4 px-2 py-3 rounded-2xl hover:bg-white">
           <span><span className="block font-semibold">{e.title}</span>{e.open && e.status !== 'in_review' && !(e.status === 'draft' && e.open === 'draft') && <span className={`text-sm ${e.open === 'rejected' ? 'text-danger' : 'text-stone/75'}`}>{w.versionState[e.open]}</span>}</span>
           <span className={e.status === 'published' ? 'text-forest' : 'text-stone/75'}>{t.expStatus[e.status]}</span></Link></li>))}</ul> : <p>{w.noExperiences}</p>)}
     </div>

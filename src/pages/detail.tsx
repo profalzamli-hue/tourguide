@@ -9,7 +9,7 @@ import { Policy, type Tier } from './trips';
 import { day, duration, list, money, num, people, time, weekday } from '../i18n';
 import { go, href, Link, useApp } from '../router';
 
-const Wait = () => <div className="mx-auto max-w-6xl px-5 py-12"><Skeleton n={1} /></div>;
+const Wait = () => <div className="mx-auto max-w-6xl px-3 py-12"><Skeleton n={1} /></div>;
 
 export function Experience({ slug }: { slug: string }) {
   const { t, locale: l } = useApp();
@@ -20,9 +20,10 @@ export function Experience({ slug }: { slug: string }) {
   if (!e) return <NotFound />;
   return (
     <article>
-      <div className="mx-auto grid max-w-6xl gap-12 px-5 pb-8 md:grid-cols-[1.4fr_1fr] md:gap-16 md:py-8">
-        <div>
-          <div className="relative -mx-5 mb-7 md:mx-0"><Scene kind={e.scene} label={`${x.illustration}: ${e.title}`} className="aspect-[400/215]" /><p className="absolute end-3 bottom-3 rounded-sm bg-ivory/90 px-2 text-sm">{x.illustration}</p></div>
+      <div className="mx-auto grid max-w-6xl gap-3 px-3 py-4 sm:gap-4 sm:py-8 md:grid-cols-[1.5fr_1fr]">
+        <div className="panel p-2.5 sm:p-3">
+          <div className="relative"><Scene kind={e.scene} label={`${x.illustration}: ${e.title}`} className="aspect-[400/215] rounded-[1.35rem]" /><p className="absolute end-3 bottom-3 rounded-full bg-ivory/90 px-3 text-sm">{x.illustration}</p></div>
+          <div className="px-3 pt-6 pb-6 sm:px-6">
           <p><Link to={`destinations/${e.place_slug}`} className="link">{e.place}</Link></p>
           <h1 className="mt-1 text-4xl sm:text-5xl">{e.title}</h1>
           <p className="mt-4 text-lg">{e.summary}</p>
@@ -31,12 +32,13 @@ export function Experience({ slug }: { slug: string }) {
             {([[x.includes, e.includes], [x.excludes, e.excludes]] as [string, string[]][]).map(([h, items]) => <section key={h}><h2 className="mb-1 text-xl">{h}</h2><ul className="list-disc ps-5 marker:text-copper">{items.map((i) => <li key={i}>{i}</li>)}</ul></section>)}
           </div>
           {([[x.meeting, e.meeting], [x.safety, e.safety], [x.cancel, e.cancel]] as [string, string][]).map(([h, v]) => <section key={h} className="mt-7"><h2 className="mb-1 text-xl">{h}</h2><p>{v}</p></section>)}
-          <section className="mt-9 border-t border-sand pt-5">
+          <section className="mt-9 border-t border-stone/12 pt-5">
             <h2 className="mb-3 text-xl">{x.by}</h2>
             <Link to={`${e.provider_kind === 'guide' ? 'guides' : 'companies'}/${e.provider_slug}`} className="flex items-center gap-4"><Avatar name={e.provider} kind={e.provider_kind} /><span className="grid"><span className="link text-lg"><bdi>{e.provider}</bdi></span>{e.provider_demo && <span className="text-sm text-stone/75">{t.provider.verifiedDemo}</span>}</span></Link>
             {e.lead && <p className="mt-4">{t.work.leads} <Link to={`guides/${e.lead_slug}`} className="link"><bdi>{e.lead}</bdi></Link></p>}
             <p className="mt-5 text-stone/75">{x.noReviews}</p>
           </section>
+          </div>
         </div>
         <Booking id={e.id} slug={slug} max={e.max_group} unit={e.price_unit} from={e.price_halalas} />
       </div>
@@ -69,7 +71,7 @@ function Booking({ id, slug, max, unit, from }: { id: string; slug: string; max:
   };
   return (
     <>
-      <aside ref={box} className="scroll-mt-4 content-start border-t-4 border-copper bg-[#f3ecdd] p-5 sm:p-6 md:self-start" aria-label={b.checkout}>
+      <aside ref={box} className="panel scroll-mt-20 content-start p-5 sm:p-7 md:sticky md:top-20 md:self-start" aria-label={b.checkout}>
         <div className="flex items-center justify-between gap-4">
           <span id="party" className="font-medium">{x.party}</span>
           <span className="flex items-center gap-1" role="group" aria-labelledby="party">
@@ -90,12 +92,12 @@ function Booking({ id, slug, max, unit, from }: { id: string; slug: string; max:
             {unit === 'group' && <p className="text-sm">{x.group}</p>}
           </div>
         )}
-        {error && <p role="alert" className="mt-4 border-s-4 border-danger bg-danger/8 px-4 py-3 text-danger">{error}</p>}
-        <button className="btn mt-5 w-full" disabled={busy} onClick={book}>{session.get() ? b.hold : b.login}</button>
+        {error && <p role="alert" className="mt-4 note note-bad text-danger">{error}</p>}
+        <button className="btn btn-lime mt-5 w-full" disabled={busy} onClick={book}>{session.get() ? b.hold : b.login}</button>
         <p className="mt-2 text-sm">{b.holdText}</p>
         {policy && <details className="mt-4"><summary className="link min-h-11 cursor-pointer content-center">{b.policy}</summary><Policy tiers={policy.tiers} approved={policy.approved} /></details>}
       </aside>
-      {away && <div className="fixed inset-x-0 bottom-[calc(3.5rem+env(safe-area-inset-bottom))] z-10 flex items-center justify-between gap-4 border-t border-sand bg-ivory px-5 py-2.5 md:hidden"><span><strong className="text-lg">{money(from, l)}</strong> <span className="text-sm">{x[unit]}</span></span><button className="btn" onClick={() => box.current?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>{b.pickFirst}</button></div>}
+      {away && <div className="bar fixed inset-x-3 bottom-[calc(5.6rem+env(safe-area-inset-bottom))] z-10 flex items-center justify-between gap-4 ps-6 pe-2 py-2 md:hidden"><span><strong className="text-lg">{money(from, l)}</strong> <span className="text-sm">{x[unit]}</span></span><button className="btn" onClick={() => box.current?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>{b.pickFirst}</button></div>}
     </>
   );
 }
@@ -109,8 +111,8 @@ export function Provider({ slug }: { slug: string }) {
   if (!rows) return <Wait />;
   if (!p || !p.live) return <NotFound />;
   return (
-    <div className="mx-auto max-w-6xl px-5 py-8 sm:py-12">
-      <div className="grid gap-10 md:grid-cols-[1.4fr_1fr] md:gap-16">
+    <div className="mx-auto max-w-6xl px-3 py-5 sm:py-10">
+      <div className="panel grid gap-10 p-6 sm:p-10 md:grid-cols-[1.4fr_1fr] md:gap-16">
         <div>
           <Avatar name={p.name} kind={p.kind} big />
           <p className="mt-5 text-stone/75">{v[p.kind as 'guide']}</p>
@@ -123,7 +125,7 @@ export function Provider({ slug }: { slug: string }) {
           <Facts rows={[[v.licence, p.license_number], [v.category, p.license_category], [v.expires, day(p.expires, l)], [v.checked, day(p.last_verified_at, l)], [v.base, p.base], [v.speaks, list(p.languages.map((x: string) => t.languages[x]), l)], ...(p.specialties.length ? [[v.specialties, list(p.specialties.map((x: string) => t.categories[x]), l)] as [string, string]] : [])]} />
         </div>
       </div>
-      <h2 className="mt-14 mb-6 text-3xl">{v.offers}</h2>
+      <h2 className="mt-10 mb-4 px-2 text-3xl font-light">{v.offers}</h2>
       {offers && (offers.length ? <div className="grid-cards">{offers.map((e) => <ExperienceCard key={e.id} e={e} />)}</div> : <p>{v.noOffers}</p>)}
     </div>
   );

@@ -41,18 +41,18 @@ export function Checkout({ id }: { id: string }) {
   return (
     <Narrow>
       <h1 className="text-4xl">{b.checkout}</h1>
-      <p className="mt-4 flex items-baseline justify-between gap-4 border-s-4 border-copper bg-sand/60 px-4 py-3"><span>{b.left}</span><bdi className="text-2xl font-semibold tabular-nums" role="timer">{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</bdi></p>
+      <p className="mt-4 flex items-baseline justify-between gap-4 note note-warm"><span>{b.left}</span><bdi className="text-2xl font-semibold tabular-nums" role="timer">{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</bdi></p>
       <h2 className="mt-8 mb-3 text-2xl">{e[`title_${l}`]}</h2>
       <Facts rows={[[b.when, `${weekday(k.starts_at, l)} ${time(k.starts_at, l)}`], [b.party, people(k.party, l)], [b.seller, k.snapshot.seller[`name_${l}`]], ...(k.snapshot.lead ? [[b.lead, k.snapshot.lead[`name_${l}`]] as [string, string]] : []), [b.total, money(k.total_halalas, l)]]} />
       <h2 className="mt-8 mb-1 text-xl">{b.policy}</h2><Policy {...k.snapshot.policy} />
-      {failed?.at(-1)?.status === 'failed' && <p role="alert" className="mt-6 border-s-4 border-danger bg-danger/8 px-4 py-3 text-danger">{b.failed}</p>}
-      <section className="mt-8 border-t border-sand pt-6"><h2 className="text-2xl">{b.payTitle}</h2><p className="mt-1 mb-4">{b.payText}</p>
+      {failed?.at(-1)?.status === 'failed' && <p role="alert" className="mt-6 note note-bad text-danger">{b.failed}</p>}
+      <section className="mt-8 border-t border-stone/12 pt-6"><h2 className="text-2xl">{b.payTitle}</h2><p className="mt-1 mb-4">{b.payText}</p>
         <ActionForm action={(s, f) => pay(f.get('outcome') !== 'fail')(s, f)} errors={t.errors} className="grid gap-5">
           <label className="flex items-start gap-3"><input type="checkbox" name="terms" value="yes" className="mt-1.5 size-5 shrink-0 accent-forest" defaultChecked={!!k.terms_accepted_at} key={String(!!k.terms_accepted_at)} /><span>{b.terms}</span></label>
           <div className="flex flex-wrap gap-3"><button className="btn" name="outcome" value="ok">{b.payOk}</button><button className="btn btn-line" name="outcome" value="fail">{b.payFail}</button></div>
         </ActionForm>
       </section>
-      <div className="mt-8 border-t border-sand pt-5"><Button run={() => run('cancel_booking', { booking: id, why: null })}>{b.giveUp}</Button></div>
+      <div className="mt-8 border-t border-stone/12 pt-5"><Button run={() => run('cancel_booking', { booking: id, why: null })}>{b.giveUp}</Button></div>
     </Narrow>
   );
 }
@@ -63,10 +63,10 @@ export function Trips() {
   const rows = useRead<{ id: string; status: string; reference: string; starts_at: Date; title: string; party: number; past: boolean }>('my_trips', { p_lang: l });
   if (!rows) return <Wait />;
   const live = rows.filter((r) => !r.past && ['pending_payment', 'confirmed', 'in_progress'].includes(r.status)), rest = rows.filter((r) => !live.includes(r)).reverse();
-  const list = (xs: typeof rows) => <ul className={ul}>{xs.map((r) => <li key={r.id}><Link to={r.status === 'pending_payment' ? `checkout/${r.id}` : `trips/${r.id}`} className="grid min-h-16 grid-cols-[1fr_auto] items-center gap-4 px-2 py-3 hover:bg-sand/50"><span><span className="block font-semibold">{r.title}</span><span className="text-sm text-stone/75">{weekday(r.starts_at, l)} {time(r.starts_at, l)} <span className="ms-3">{people(r.party, l)}</span></span></span><span className={r.status === 'confirmed' ? 'font-medium text-forest' : r.status === 'pending_payment' ? 'link' : 'text-stone/75'}>{r.status === 'pending_payment' ? b.finish : b.status[r.status]}</span></Link></li>)}</ul>;
+  const list = (xs: typeof rows) => <ul className={ul}>{xs.map((r) => <li key={r.id}><Link to={r.status === 'pending_payment' ? `checkout/${r.id}` : `trips/${r.id}`} className="grid min-h-16 grid-cols-[1fr_auto] items-center gap-4 px-2 py-3 rounded-2xl hover:bg-white"><span><span className="block font-semibold">{r.title}</span><span className="text-sm text-stone/75">{weekday(r.starts_at, l)} {time(r.starts_at, l)} <span className="ms-3">{people(r.party, l)}</span></span></span><span className={r.status === 'confirmed' ? 'font-medium text-forest' : r.status === 'pending_payment' ? 'link' : 'text-stone/75'}>{r.status === 'pending_payment' ? b.finish : b.status[r.status]}</span></Link></li>)}</ul>;
   return (
     <Narrow><h1 className="mb-7 text-4xl">{b.trips}</h1>
-      {!rows.length && <div className="border-s-4 border-copper ps-5"><p className="text-xl font-medium">{b.noTrips}</p><p className="mb-4">{b.noTripsText}</p><Link to="search" className="btn">{b.find}</Link></div>}
+      {!rows.length && <div className="note note-warm"><p className="text-xl font-medium">{b.noTrips}</p><p className="mb-4">{b.noTripsText}</p><Link to="search" className="btn">{b.find}</Link></div>}
       {!!live.length && <section className="mb-10"><h2 className="mb-3 text-2xl">{b.upcoming}</h2>{list(live)}</section>}
       {!!rest.length && <section><h2 className="mb-3 text-2xl">{b.past}</h2>{list(rest)}</section>}
     </Narrow>
@@ -94,7 +94,7 @@ export function Trip({ id }: { id: string }) {
     <Narrow>
       <p className="text-stone/75">{b.ref} <bdi className="font-medium">{k.reference}</bdi></p>
       <h1 className="text-4xl">{k.status === 'confirmed' ? b.confirmedTitle : e[`title_${l}`]}</h1>
-      <p className={`mt-4 border-s-4 px-4 py-3 ${k.status === 'confirmed' ? 'border-mist bg-mist/15' : 'border-copper bg-sand/60'}`}><span className="font-semibold">{b.status[k.status]}</span>{k.cancelled_by && <span className="block">{b.by[k.cancelled_by]}{k.cancel_reason !== '-' && <>. {t.account.reason}: <bdi>{k.cancel_reason}</bdi></>}</span>}</p>
+      <p className={`mt-4 note ${k.status === 'confirmed' ? '' : 'note-warm'}`}><span className="font-semibold">{b.status[k.status]}</span>{k.cancelled_by && <span className="block">{b.by[k.cancelled_by]}{k.cancel_reason !== '-' && <>. {t.account.reason}: <bdi>{k.cancel_reason}</bdi></>}</span>}</p>
       {k.status === 'confirmed' && <BeforeTrip id={id} code={k.start_code} canMove={k.can_move} changes={k.changes} />}
       {k.status === 'in_progress' && <p className="mt-4">{t.trip.running}</p>}
       <Messages id={id} open={k.can_message} />
@@ -107,7 +107,7 @@ export function Trip({ id }: { id: string }) {
         {backs?.map((r) => <li key={r.id} className="py-2.5"><span className="flex justify-between gap-4"><span>{b.refund}: {b.refundStatus[r.status]}</span><bdi className="font-medium">{money(r.amount_halalas, l)}</bdi></span><span className="text-sm text-stone/75">{b.refundWhy[r.reason]}</span>{r.status === 'pending' && <div className="no-print mt-2"><Button run={() => run('demo_refund', { refund: r.id })}>{b.settle}</Button></div>}</li>)}
       </ul></section>}
       <section className="mt-9"><h2 className="mb-3 text-2xl">{b.timeline}</h2><Timeline id={id} /></section>
-      <div className="no-print mt-9 grid gap-8 border-t border-sand pt-6">
+      <div className="no-print mt-9 grid gap-8 border-t border-stone/12 pt-6">
         <button className="btn btn-line justify-self-start" onClick={() => print()}>{b.print}</button>
         {canCancel && quote && <details><summary className="link min-h-11 cursor-pointer content-center">{b.cancel}</summary><p className="mt-3 mb-4 text-lg">{b.cancelQuote}: <bdi className="font-semibold">{money(quote.refund_halalas, l)}</bdi></p><ActionForm action={act((f) => run('cancel_booking', { booking: id, why: f.why }))} errors={t.errors}><Field name="why" label={b.cancelWhy} hint={b.optional} /><Submit quiet>{b.cancelGo}</Submit></ActionForm></details>}
       </div>

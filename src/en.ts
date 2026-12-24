@@ -8,6 +8,7 @@ const en: Dict = {
   nav: { label: 'Main navigation', explore: 'Explore', search: 'Search', trips: 'My trips', account: 'Account', admin: 'Admin' },
   footer: { product: 'Tour Guide is a product of Sabr Linguistic & Forensic Consultancy.', x: 'Sabr on X', site: 'Sabr website', trust: 'Safety centre' },
   home: {
+    morning: 'Good morning', evening: 'Good evening',
     search: 'Where would you like to go?', any: 'All destinations', date: 'Date', dateAny: 'Any date', go: 'Search',
     chart: 'Asir destinations on a mountain profile', west: 'Tihama', east: 'Plateau', schematic: 'A schematic drawing, not a map.',
     unit: 'm', above: 'above sea level', source: 'Source',

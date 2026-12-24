@@ -11,8 +11,8 @@ export function ActionForm({ action, errors, saved, children, className }: {
   return (
     <FormCtx value={{ ...state, t: errors, pending }}>
       <form action={run} noValidate className={className ?? 'grid gap-5'}>
-        {state.error && <p role="alert" className="border-s-4 border-danger bg-danger/8 px-4 py-3 text-danger">{errors[state.error] ?? errors.unexpected} {state.detail && <bdi>{state.detail}</bdi>}</p>}
-        {state.ok && saved && <p role="status" className="border-s-4 border-mist bg-mist/15 px-4 py-3">{saved}</p>}
+        {state.error && <p role="alert" className="note note-bad text-danger">{errors[state.error] ?? errors.unexpected} {state.detail && <bdi>{state.detail}</bdi>}</p>}
+        {state.ok && saved && <p role="status" className="note">{saved}</p>}
         {children}
       </form>
     </FormCtx>

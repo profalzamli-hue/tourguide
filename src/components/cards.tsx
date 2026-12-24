@@ -19,12 +19,12 @@ export function ExperienceCard({ e, onDark }: { e: Exp; onDark?: boolean }) {
   const { t, locale: l } = useApp();
   return (
     <Link to={`experiences/${e.slug}`} className={`card group ${onDark ? 'card-dark' : ''}`}>
-      <Scene kind={e.scene} className="aspect-[400/230]" />
-      <span className="grid gap-1 pt-3">
-        <span className="font-display text-xl leading-snug font-semibold group-hover:underline group-hover:underline-offset-4">{e.title}</span>
+      <Scene kind={e.scene} className="aspect-[400/240]" />
+      <span className="grid content-start gap-1 px-2.5 pt-4">
+        <span className="font-display text-xl leading-snug font-medium group-hover:underline group-hover:underline-offset-4">{e.title}</span>
         <span className="opacity-80">{[e.place, duration(e.duration_min, l), t.categories[e.category]].join(l === 'ar' ? '، ' : ', ')}</span>
         <span><strong className="text-lg">{money(e.price_halalas, l)}</strong> {t.exp[e.price_unit]}</span>
-        <span className="text-sm opacity-80">{e.next_at ? `${t.exp.next}: ${day(e.next_at, l)}` : t.exp.noDates}</span>
+        <span className={`dot mt-2 ${e.next_at ? '' : 'dot-warm'}`}>{e.next_at ? `${t.exp.next}: ${day(e.next_at, l)}` : t.exp.noDates}</span>
       </span>
     </Link>
   );
@@ -33,10 +33,10 @@ export function ExperienceCard({ e, onDark }: { e: Exp; onDark?: boolean }) {
 export function ProviderCard({ p }: { p: Prov }) {
   const { t, locale: l } = useApp();
   return (
-    <Link to={`${p.kind === 'guide' ? 'guides' : 'companies'}/${p.slug}`} className="group grid grid-cols-[4rem_1fr] gap-4 border-t border-sand py-5">
+    <Link to={`${p.kind === 'guide' ? 'guides' : 'companies'}/${p.slug}`} className="group grid grid-cols-[4rem_1fr] gap-4 border-t border-stone/12 py-5 first-of-type:border-0">
       <Avatar name={p.name} kind={p.kind} />
       <span className="grid gap-0.5">
-        <span className="flex flex-wrap items-center gap-x-3"><span className="font-display text-xl font-semibold text-forest group-hover:underline group-hover:underline-offset-4"><bdi>{p.name}</bdi></span>{p.is_demo && <Demo />}</span>
+        <span className="flex flex-wrap items-center gap-x-3"><span className="font-display text-xl font-medium group-hover:underline group-hover:underline-offset-4"><bdi>{p.name}</bdi></span>{p.is_demo && <Demo />}</span>
         <span className="text-stone/80">{p.place}{p.specialties.length > 0 && <>{l === 'ar' ? '، ' : ', '}{list(p.specialties.map((s) => t.categories[s]), l)}</>}</span>
         <span className="text-stone/80">{list(p.languages.map((x) => t.languages[x]), l)}</span>
         {p.from_halalas != null && <span>{t.provider.from} <strong>{money(p.from_halalas, l)}</strong></span>}
@@ -44,9 +44,9 @@ export function ProviderCard({ p }: { p: Prov }) {
     </Link>
   );
 }
-export const Demo = () => <span className="rounded-sm bg-sand px-1.5 text-sm text-stone">{useApp().t.demoTag}</span>;
+export const Demo = () => <span className="rounded-full bg-[#f9e4bf] px-2.5 text-sm text-stone">{useApp().t.demoTag}</span>;
 export const Avatar = ({ name, kind, big }: { name: string; kind: string; big?: boolean }) => (
-  <span aria-hidden className={`grid shrink-0 place-items-center bg-forest font-display font-semibold text-sand ${kind === 'guide' ? 'rounded-full' : 'rounded-sm'} ${big ? 'size-24 text-5xl' : 'size-16 text-3xl'}`}>{name.replace(/^(شركة |Al )/, '').replace(/^ال/, '').charAt(0)}</span>
+  <span aria-hidden className={`grid shrink-0 place-items-center bg-linear-to-br from-[#dbe463] to-[#8fa93b] font-display font-medium text-stone ${kind === 'guide' ? 'rounded-full' : 'rounded-[28%]'} ${big ? 'size-24 text-5xl' : 'size-16 text-3xl'}`}>{name.replace(/^(شركة |Al )/, '').replace(/^ال/, '').charAt(0)}</span>
 );
 export const Skeleton = ({ n = 3, tall = true }: { n?: number; tall?: boolean }) => {
   const { t } = useApp();

@@ -18,12 +18,12 @@ export function Search() {
   const filtered = ['q', 'dest', 'category', 'lang', 'date', 'party'].some((k) => get(k));
   const label = 'grid gap-1 font-medium';
   return (
-    <div className="mx-auto max-w-6xl px-5 py-8 sm:py-12">
-      <h1 className="text-4xl">{s.title}</h1>
-      <nav aria-label={s.typeLabel} className="mt-5 flex gap-6 border-b border-sand">
-        {types.map((x) => <Link key={x} to="search" params={{ ...Object.fromEntries(params), type: x }} aria-current={x === type ? 'page' : undefined} className="-mb-px grid min-h-11 content-center border-b-3 border-transparent aria-[current]:border-copper aria-[current]:font-semibold">{s.types[x]}</Link>)}
+    <div className="mx-auto max-w-6xl px-3 py-7 sm:py-12">
+      <h1 className="px-2 text-5xl">{s.title}</h1>
+      <nav aria-label={s.typeLabel} className="tabs mt-5">
+        {types.map((x) => <Link key={x} to="search" params={{ ...Object.fromEntries(params), type: x }} aria-current={x === type ? 'page' : undefined}>{s.types[x]}</Link>)}
       </nav>
-      <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="panel mt-3 grid grid-cols-2 gap-3 p-4 sm:p-6 md:grid-cols-4">
         <label className={`${label} ${type === 'experiences' ? '' : 'col-span-2 md:col-span-1'}`}>{s.destination}<select {...on('dest')}><option value="">{t.home.any}</option>{places?.map((d) => <option key={d.slug} value={d.slug}>{d.name}</option>)}</select></label>
         {type === 'experiences' && <label className={label}>{t.home.date}<input type="date" min={today()} {...on('date')} /></label>}
         <details className="group col-span-2" open={['q', 'category', 'lang', 'sort'].some((k) => get(k)) || undefined}>
@@ -48,8 +48,8 @@ function Count({ n, filtered }: { n: number; filtered: boolean }) {
   const { t, params } = useApp();
   return (
     <>
-      <p role="status" className="mt-8 mb-5 flex flex-wrap items-center gap-x-6">{t.search.count}: {num(n)}{filtered && <Link to="search" params={{ type: params.get('type') ?? undefined }} className="link grid min-h-11 content-center">{t.search.clear}</Link>}</p>
-      {n === 0 && <div className="border-s-4 border-copper ps-5"><p className="text-xl font-medium">{t.search.none}</p><p>{t.search.noneHint}</p></div>}
+      <p role="status" className="mt-6 mb-3 flex px-2 flex-wrap items-center gap-x-6">{t.search.count}: {num(n)}{filtered && <Link to="search" params={{ type: params.get('type') ?? undefined }} className="link grid min-h-11 content-center">{t.search.clear}</Link>}</p>
+      {n === 0 && <div className="note note-warm"><p className="text-xl font-medium">{t.search.none}</p><p>{t.search.noneHint}</p></div>}
     </>
   );
 }
@@ -67,5 +67,5 @@ function Experiences({ args, filtered }: P) {
 }
 function Providers({ kind, args, filtered }: P & { kind: 'guide' | 'company' }) {
   const rows = useProviders(kind, args);
-  return rows ? <><Count n={rows.length} filtered={filtered} /><div className="grid md:grid-cols-2 md:gap-x-16">{rows.map((p) => <ProviderCard key={p.id} p={p} />)}</div></> : <div className="mt-8"><Skeleton tall={false} /></div>;
+  return rows ? <><Count n={rows.length} filtered={filtered} /><div className="grid gap-3 md:grid-cols-2">{rows.map((p) => <div key={p.id} className="panel px-5"><ProviderCard p={p} /></div>)}</div></> : <div className="mt-8"><Skeleton tall={false} /></div>;
 }

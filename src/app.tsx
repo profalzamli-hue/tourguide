@@ -89,23 +89,23 @@ function Shell() {
   return (
     <div className="flex min-h-dvh flex-col">
       <button className="btn sr-only focus:not-sr-only focus:absolute focus:z-30 focus:m-2" onClick={() => document.getElementById('main')?.focus()}>{t.skip}</button>
-      <p className="bg-sand px-5 py-1.5 text-center text-sm">{shared ? t.demoShared : t.demo}</p>
+      <p className="px-5 pt-2 pb-1 text-center text-sm">{shared ? t.demoShared : t.demo}</p>
       {down && <p role="status" className="bg-danger px-5 py-2 text-center font-medium text-ivory">{t.down}</p>}
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-2.5">
-        <Link to="" className="flex min-h-11 items-center gap-2.5 text-forest"><Mark className="h-6 w-8 shrink-0 text-copper" /><span className="font-display text-xl font-semibold whitespace-nowrap">{t.brand}</span><span className="text-sm whitespace-nowrap text-stone/75">{t.by}</span></Link>
+      <div className="sticky top-2 z-20 px-3"><header className="bar mx-auto flex w-full max-w-6xl items-center justify-between gap-3 ps-5 pe-3 py-1.5">
+        <Link to="" className="flex min-h-11 items-center gap-2.5 text-forest"><Mark className="h-6 w-8 shrink-0 text-forest" /><span className="font-display text-lg font-medium whitespace-nowrap text-stone">{t.brand}</span><span className="text-sm whitespace-nowrap text-stone/75">{t.by}</span></Link>
         <div className="flex items-center gap-2 md:gap-6">
-          <nav aria-label={t.nav.label} className="hidden gap-6 md:flex">
-            {items.map(([p, label]) => <Link key={p} to={p} aria-current={on(p) ? 'page' : undefined} className="grid min-h-11 content-center border-b-2 border-transparent hover:border-sand aria-[current]:border-copper aria-[current]:font-semibold">{label}</Link>)}
+          <nav aria-label={t.nav.label} className="hidden gap-1 md:flex">
+            {items.map(([p, label]) => <Link key={p} to={p} aria-current={on(p) ? 'page' : undefined} className="grid min-h-11 content-center rounded-full px-4 hover:bg-white aria-[current]:bg-deep aria-[current]:font-semibold aria-[current]:text-ivory">{label}</Link>)}
           </nav>
           {me && <Bell />}
-          <a href={href(other, path, params)} lang={other} onClick={switchTo} className="grid min-h-11 content-center px-1 hover:underline">{t.otherLang}</a>
+          <a href={href(other, path, params)} lang={other} onClick={switchTo} className="grid min-h-11 content-center rounded-full px-3 hover:bg-white">{t.otherLang}</a>
         </div>
-      </header>
+      </header></div>
       <main id="main" tabIndex={-1} className="flex-1 outline-none"><Page me={me} /></main>
       <Footer />
-      <nav aria-label={t.nav.label} className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-4 border-t border-sand bg-ivory pb-[env(safe-area-inset-bottom)] md:hidden">
+      <nav aria-label={t.nav.label} className="bar fixed inset-x-3 bottom-[calc(.6rem+env(safe-area-inset-bottom))] z-20 grid grid-cols-4 rounded-[1.6rem]! p-1.5 md:hidden">
         {items.map(([p, label, d]) => (
-          <Link key={p} to={p} aria-current={on(p) ? 'page' : undefined} className="grid min-h-14 place-items-center content-center gap-0.5 text-xs text-stone/75 aria-[current]:font-semibold aria-[current]:text-forest">
+          <Link key={p} to={p} aria-current={on(p) ? 'page' : undefined} className="grid min-h-13 place-items-center content-center gap-0.5 rounded-[1.2rem] text-xs text-stone/80 aria-[current]:bg-deep aria-[current]:font-semibold aria-[current]:text-ivory">
             <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.700" strokeLinejoin="round" strokeLinecap="round" aria-hidden><path d={d} /></svg>{label}
           </Link>
         ))}
@@ -117,14 +117,14 @@ function Shell() {
 function Footer() {
   const { t } = useApp();
   return (
-    <footer className="bg-stone pb-20 text-ivory md:pb-0">
-      <div className="mx-auto grid max-w-6xl items-center gap-6 px-5 py-9 sm:grid-cols-[auto_1fr_auto] sm:gap-10">
+    <footer className="px-3 pb-24 md:pb-3"><div className="panel-dark mx-auto max-w-6xl">
+      <div className="grid items-center gap-6 px-6 py-8 sm:grid-cols-[auto_1fr_auto] sm:gap-10">
         <a href="https://sabrconsult.com" target="_blank" rel="noreferrer" aria-label={t.footer.site}><img src="sabr-logo.svg" alt="Sabr | سبر" width="322" height="145" className="h-auto w-36" /></a>
         <div className="grid max-w-md gap-1"><p>{t.footer.product}</p><p><Link to="trust" className="inline-grid min-h-11 content-center underline underline-offset-4">{t.footer.trust}</Link></p></div>
-        <a href="https://x.com/sabrconsults" target="_blank" rel="noreferrer" aria-label={t.footer.x} className="grid size-12 place-items-center rounded-sm border border-ivory/40 hover:border-ivory">
+        <a href="https://x.com/sabrconsults" target="_blank" rel="noreferrer" aria-label={t.footer.x} className="grid size-12 place-items-center rounded-full border border-ivory/40 hover:border-ivory">
           <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden><path d="M18.244 2.250h3.308l-7.227 8.260 8.502 11.240H16.170l-5.214-6.817L4.990 21.750H1.680l7.730-8.835L1.254 2.250H8.080l4.713 6.231zm-1.161 17.520h1.833L7.084 4.126H5.117z" /></svg>
         </a>
-      </div>
+      </div></div>
     </footer>
   );
 }

@@ -24,68 +24,69 @@ export function Home({ me, place }: { me: Me | null | undefined; place?: string 
     const f = new FormData(e.currentTarget);
     go(href(locale, 'search', { dest: String(f.get('dest')), date: String(f.get('date')), party: String(f.get('party')) }));
   };
+  const cut = t.tagline.search(locale === 'ar' ? / مع / : / with /), hour = Number(new Date().toLocaleString('en', { hour: 'numeric', hour12: false, timeZone: 'Asia/Riyadh' }));
   return (
-    <>
-      <section className="mx-auto max-w-6xl px-5 pt-4 sm:pt-8">
-        <h1 className="text-[2.6rem] leading-[1.2] sm:text-7xl">{t.tagline}</h1>
-        <form onSubmit={search} className="mt-5 grid max-w-3xl grid-cols-2 items-end gap-3 sm:grid-cols-[1.5fr_1fr_.7fr_auto]" role="search">
-          <label className="col-span-2 grid gap-1 font-medium sm:col-span-1">{h.search}
-            <select name="dest" className="input"><option value="">{h.any}</option>{destinations?.map((d) => <option key={d.slug} value={d.slug}>{d.name}</option>)}</select>
-          </label>
-          <label className="grid gap-1 font-medium">{h.date}<input type="date" name="date" min={today()} className="input" /></label>
-          <label className="grid gap-1 font-medium">{t.search.party_}<select name="party" className="input" defaultValue="2">{Array.from({ length: 14 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select></label>
-          <button className="btn col-span-2 sm:col-span-1">{h.go}</button>
-        </form>
+    <div className="mx-auto grid max-w-6xl gap-3 px-3 pt-4 pb-3 sm:gap-4 sm:pt-8">
+      <section className="grid items-center gap-5 lg:grid-cols-[1fr_1.25fr] lg:gap-8">
+        <div className="px-2 pt-4 lg:pt-0">
+          {me && <p className="mb-2 text-lg">{hour >= 4 && hour < 12 ? h.morning : h.evening}{locale === 'ar' ? '، ' : ', '}<bdi>{me.full_name}</bdi></p>}
+          <h1 className="text-[2.7rem] sm:text-6xl">{t.tagline.slice(0, cut)}<span className="block text-forest">{t.tagline.slice(cut)}</span></h1>
+          <form onSubmit={search} className="panel mt-7 grid grid-cols-2 items-end gap-3 p-4 sm:p-5" role="search">
+            <label className="col-span-2 grid gap-1 font-medium">{h.search}
+              <select name="dest" className="input"><option value="">{h.any}</option>{destinations?.map((d) => <option key={d.slug} value={d.slug}>{d.name}</option>)}</select>
+            </label>
+            <label className="grid gap-1 font-medium">{h.date}<input type="date" name="date" min={today()} className="input" /></label>
+            <label className="grid gap-1 font-medium">{t.search.party_}<select name="party" className="input" defaultValue="2">{Array.from({ length: 14 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select></label>
+            <button className="btn btn-lime col-span-2">{h.go}</button>
+          </form>
+        </div>
+        <div className="panel-dark overflow-hidden">
+          {destinations ? <><div className="px-6 pt-6 sm:px-8 sm:pt-7"><h2 id="place" className="text-4xl font-light sm:text-5xl">{at?.name}</h2><p className="mt-1 text-sm text-ivory/80">{h.schematic}</p></div><MountainProfile destinations={destinations} selected={at?.slug ?? ''} t={t} /></> : <Boot />}
+        </div>
       </section>
 
-      <div className="mt-2">{destinations ? <MountainProfile destinations={destinations} selected={at?.slug ?? ''} t={t} /> : <Boot />}</div>
-
       {at && (
-        <section className="relative bg-forest text-ivory" aria-labelledby="place">
-          <div className="mx-auto grid max-w-6xl gap-10 px-5 pt-6 pb-12 md:grid-cols-[1fr_1.4fr] md:gap-16 md:pb-16">
-            <div>
-              <h2 id="place" className="text-4xl text-ivory sm:text-5xl">{at.name}</h2>
-              {at.elevation_m && <p className="mt-2 text-xl text-sand"><bdi>{num(at.elevation_m)}</bdi> {h.unit} {h.above}</p>}
-              <p className="mt-4 max-w-lg text-lg">{at.summary}</p>
-              <p className="mt-5 text-sm text-sand">{h.schematic}{at.elevation_source && <> {h.source}: <a className="underline underline-offset-4" dir="ltr" href={`https://${at.elevation_source}`} target="_blank" rel="noreferrer">{at.elevation_source.split('/')[0]}</a></>}</p>
-            </div>
-            <div>
-              <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-6"><h3 className="text-2xl text-ivory">{h.here}</h3><Link to="search" params={{ dest: at.slug }} className="grid min-h-11 content-center text-sand underline underline-offset-4">{h.all}</Link></div>
-              {here && (here.length ? <div className="grid gap-8 sm:grid-cols-2 sm:gap-6">{here.map((e) => <ExperienceCard key={e.id} e={e} onDark />)}</div> : <p className="border-s-4 border-copper ps-5 text-lg">{h.none}</p>)}
-            </div>
+        <section className="grid gap-3 sm:gap-4 md:grid-cols-3" aria-labelledby="place">
+          <div className="panel-sky flex flex-col justify-between gap-8 p-6 sm:p-7">
+            {at.elevation_m ? <div><p>{h.above}</p><p className="mt-1 font-display text-6xl font-light"><bdi>{num(at.elevation_m)}</bdi> <span className="text-3xl">{h.unit}</span></p>{at.elevation_source && <p className="mt-2 text-sm">{h.source}: <a className="underline underline-offset-4" dir="ltr" href={`https://${at.elevation_source}`} target="_blank" rel="noreferrer">{at.elevation_source.split('/')[0]}</a></p>}</div> : <p className="font-display text-4xl font-light">{at.name}</p>}
+            <div><p className="text-lg">{at.summary}</p><Link to="search" params={{ dest: at.slug }} className="btn mt-5">{h.all}</Link></div>
+          </div>
+          <div className="md:col-span-2">
+            <h3 className="sr-only">{h.here}</h3>
+            {here ? here.length ? <div className={`grid h-full gap-3 sm:gap-4 ${here.length > 1 ? 'sm:grid-cols-2' : ''}`}>{here.map((e) => <ExperienceCard key={e.id} e={e} />)}</div> : <p className="panel grid h-full content-center p-8 text-lg">{h.none}</p> : <Skeleton n={2} />}
           </div>
         </section>
       )}
 
-      <section className="mx-auto max-w-6xl px-5 py-14 md:py-20">
+      <section className="pt-10 sm:pt-14">
         <Head title={h.soon} to="search" label={h.all} />
         {soon ? <div className="grid-cards">{soon.map((e) => <ExperienceCard key={e.id} e={e} />)}</div> : <Skeleton n={3} />}
       </section>
 
-      <section className="mx-auto grid max-w-6xl gap-14 px-5 pb-14 md:grid-cols-2 md:gap-16 md:pb-20">
-        <div><Head title={h.guides} to="search" params={{ type: 'guides' }} label={h.allGuides} />{guides ? guides.slice(0, 3).map((p) => <ProviderCard key={p.id} p={p} />) : <Skeleton tall={false} />}</div>
-        <div><Head title={h.companies} to="search" params={{ type: 'companies' }} label={h.allCompanies} />{companies ? companies.slice(0, 3).map((p) => <ProviderCard key={p.id} p={p} />) : <Skeleton n={2} tall={false} />}</div>
+      <section className="grid gap-3 pt-10 sm:gap-4 sm:pt-14 md:grid-cols-2">
+        <div className="panel p-5 sm:p-7"><Head title={h.guides} to="search" params={{ type: 'guides' }} label={h.allGuides} />{guides ? guides.slice(0, 3).map((p) => <ProviderCard key={p.id} p={p} />) : <Skeleton tall={false} />}</div>
+        <div className="panel p-5 sm:p-7"><Head title={h.companies} to="search" params={{ type: 'companies' }} label={h.allCompanies} />{companies ? companies.slice(0, 3).map((p) => <ProviderCard key={p.id} p={p} />) : <Skeleton n={2} tall={false} />}</div>
       </section>
 
-      <section className="mx-auto grid max-w-6xl gap-8 border-t border-sand px-5 py-14 md:grid-cols-[1fr_1.4fr] md:gap-16 md:py-20">
-        <h2 className="text-3xl sm:text-4xl">{h.trustTitle}</h2>
+      <section className="panel grid gap-8 p-6 sm:p-10 md:grid-cols-[1fr_1.5fr] md:gap-14">
+        <h2 className="text-3xl font-light sm:text-4xl">{h.trustTitle}</h2>
         <ol className="grid gap-7">
           {h.trust.map(([title, text], i) => (
-            <li key={title} className="grid grid-cols-[2.5rem_1fr]"><span className="font-display text-3xl leading-none font-semibold text-copper" aria-hidden>{i + 1}</span><div><h3 className="text-xl leading-tight">{title}</h3><p className="mt-1">{text}</p></div></li>
+            <li key={title} className="grid grid-cols-[3rem_1fr]"><span className="grid size-9 place-items-center rounded-full bg-lime font-display text-lg leading-none" aria-hidden>{i + 1}</span><div><h3 className="text-xl leading-tight">{title}</h3><p className="mt-1">{text}</p></div></li>
           ))}
         </ol>
       </section>
 
       {me !== undefined && (!me || me.roles.every((r) => r === 'tourist')) && (
-        <section className="bg-sand"><div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-5 py-10"><div><h2 className="text-2xl">{h.joinTitle}</h2><p className="mt-1">{h.joinText}</p></div><Link to="account" className="btn">{h.joinCta}</Link></div></section>
+        <section className="panel-sky flex flex-wrap items-center justify-between gap-6 p-6 sm:p-10"><div><h2 className="text-2xl">{h.joinTitle}</h2><p className="mt-1">{h.joinText}</p></div><Link to="account" className="btn">{h.joinCta}</Link></section>
       )}
-    </>
+    </div>
   );
 }
 function Head({ title, to, params, label }: { title: string; to: string; params?: Record<string, string>; label: string }) {
-  return <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-6"><h2 className="text-3xl">{title}</h2><Link to={to} params={params} className="link grid min-h-11 content-center">{label}</Link></div>;
+  return <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-6 px-1"><h2 className="text-2xl font-light sm:text-3xl">{title}</h2><Link to={to} params={params} className="link grid min-h-11 content-center">{label}</Link></div>;
 }
 function Boot() {
   const { t } = useApp();
-  return <div className="grid h-[21rem] place-items-center bg-mist/15 px-8 text-center sm:h-[26rem]" role="status">{t.boot.first}</div>;
+  return <div className="grid h-[24rem] place-items-center px-8 text-center sm:h-[30rem]" role="status">{t.boot.first}</div>;
 }

@@ -38,16 +38,16 @@ export function Editor({ p, id }: { p: Office; id: string }) {
     if (fresh) { changed(); go(href(l, `work/experiences/${saved}`), true); }
     return null;
   }, true);
-  const two = 'grid gap-5 sm:grid-cols-2', group = 'grid gap-5 border-t border-sand pt-6', h = 'text-2xl';
+  const two = 'grid gap-5 sm:grid-cols-2', group = 'grid gap-5 border-t border-stone/12 pt-6', h = 'text-2xl';
   const price = c.price_halalas ? String(c.price_halalas / 100) : '';
   return (
     <div className="max-w-3xl">
       <Link to="work/experiences" className="link">{w.tabs.experiences}</Link>
       <h2 className="mt-4 text-3xl">{fresh ? w.newTitle : c[`title_${l}`]}</h2>
       {!fresh && <p className="mt-1 text-stone/75">{t.expStatus[e.status]}</p>}
-      {e.open === 'rejected' && <p className="mt-5 border-s-4 border-danger bg-danger/8 px-4 py-3">{w.returned}. {t.account.reason}: <bdi>{e.reason}</bdi></p>}
-      {e.open === 'in_review' && <p className="mt-5 border-s-4 border-copper bg-sand/60 px-4 py-3">{w.locked}</p>}
-      {e.status === 'published' && !locked && <p className="mt-5 border-s-4 border-mist ps-4">{w.editNote}</p>}
+      {e.open === 'rejected' && <p className="mt-5 note note-bad">{w.returned}. {t.account.reason}: <bdi>{e.reason}</bdi></p>}
+      {e.open === 'in_review' && <p className="mt-5 note note-warm">{w.locked}</p>}
+      {e.status === 'published' && !locked && <p className="mt-5 note">{w.editNote}</p>}
       <fieldset disabled={locked} className="mt-8 min-w-0">
         <ActionForm action={save} errors={t.errors} saved={w.saved} className="grid gap-9">
           <div className={group}><h3 className={h}>{f.basics}</h3>
@@ -70,7 +70,7 @@ export function Editor({ p, id }: { p: Office; id: string }) {
           {!locked && <Submit>{w.save}</Submit>}
         </ActionForm>
       </fieldset>
-      {!fresh && p.editor && <div className="mt-10 grid gap-8 border-t border-sand pt-6">
+      {!fresh && p.editor && <div className="mt-10 grid gap-8 border-t border-stone/12 pt-6">
         {(e.open === 'draft' || e.open === 'rejected') && <ActionForm action={act(() => run('submit_experience', { exp: id }))} errors={t.errors} className="grid gap-3"><p>{w.sendText}</p><Submit>{w.send}</Submit></ActionForm>}
         {(e.status === 'published' || e.status === 'suspended') && <ActionForm action={act(() => run('pause_experience', { exp: id, pause: e.status === 'published' }))} errors={t.errors} className="grid gap-3"><p>{e.status === 'published' ? w.pauseText : w.resumeText}</p><Submit quiet>{e.status === 'published' ? w.pause : w.resume}</Submit></ActionForm>}
       </div>}

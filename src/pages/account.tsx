@@ -18,7 +18,7 @@ export function Login() {
     <Narrow>
       <h1 className="text-4xl">{a.title}</h1>
       <p className="mt-2 mb-8">{shared ? a.sharedText : a.text}</p>
-      {params.get('exp') && <p className="mb-8 border-s-4 border-copper bg-sand/60 px-4 py-3 font-medium">{shared ? t.book.loginShared : t.book.loginWhy}</p>}
+      {params.get('exp') && <p className="mb-8 note note-warm font-medium">{shared ? t.book.loginShared : t.book.loginWhy}</p>}
       {shared ? <SharedLogin /> : <DemoLogin />}
     </Narrow>
   );
@@ -35,8 +35,8 @@ function DemoLogin() {
   };
   return <>
     <h2 className="mb-2 text-2xl">{a.choose}</h2>
-    <ul className="divide-y divide-sand border-y border-sand">
-      {accounts?.map((x) => <li key={x.id}><button onClick={() => enter(x.id)} className="w-full px-2 py-3 text-start hover:bg-sand/50"><span className="block font-semibold text-forest"><bdi>{x.full_name}</bdi></span><span className="text-sm text-stone/75">{t.roles[x.role]}: {a.about[x.role]}</span></button></li>)}
+    <ul className="divide-y divide-stone/12">
+      {accounts?.map((x) => <li key={x.id}><button onClick={() => enter(x.id)} className="w-full px-2 py-3 text-start rounded-2xl hover:bg-white"><span className="block font-semibold text-forest"><bdi>{x.full_name}</bdi></span><span className="text-sm text-stone/75">{t.roles[x.role]}: {a.about[x.role]}</span></button></li>)}
     </ul>
     <h2 className="mt-10 mb-3 text-2xl">{a.own}</h2>
     <ActionForm action={signup} errors={t.errors}><Field name="name" label={a.name} /><Submit>{a.create}</Submit></ActionForm>
@@ -88,10 +88,10 @@ export function Account({ me }: { me: Me }) {
       <p className="text-stone/75">{t.roles[roles[0] ?? 'tourist']}</p>
       <h1 className="mb-8 text-4xl break-words"><bdi>{me.full_name}</bdi></h1>
       {staff && <section className="mb-12"><p className="mb-4">{a.adminText}</p><Link to="admin" className="btn">{a.openAdmin}</Link></section>}
-      {!roles.length && app?.status === 'submitted' && <section className="mb-12 border-s-4 border-copper bg-sand/60 px-5 py-4"><h2 className="text-2xl">{a.pendingTitle}</h2><p>{a.pendingText} {day(app.created_at, l)}. {a.pendingNext}</p></section>}
+      {!roles.length && app?.status === 'submitted' && <section className="mb-12 note note-warm"><h2 className="text-2xl">{a.pendingTitle}</h2><p>{a.pendingText} {day(app.created_at, l)}. {a.pendingNext}</p></section>}
       {!roles.length && app?.status !== 'submitted' && (
         <section className="mb-12">
-          {app?.status === 'rejected' && <div className="mb-8 border-s-4 border-danger bg-danger/8 px-5 py-4"><h2 className="text-2xl">{a.rejectedTitle}</h2><p className="break-words">{a.reason}: <bdi>{app.decision_reason}</bdi></p><p>{a.again}</p></div>}
+          {app?.status === 'rejected' && <div className="mb-8 note note-bad"><h2 className="text-2xl">{a.rejectedTitle}</h2><p className="break-words">{a.reason}: <bdi>{app.decision_reason}</bdi></p><p>{a.again}</p></div>}
           <h2 className="text-2xl">{a.applyTitle}</h2><p className="mt-1 mb-4">{a.applyText}</p>
           <div className="flex flex-wrap gap-3"><Link to="apply" params={{ kind: 'guide' }} className="btn">{a.applyGuide}</Link><Link to="apply" params={{ kind: 'company' }} className="btn btn-line">{a.applyCompany}</Link></div>
         </section>
@@ -106,7 +106,7 @@ export function Account({ me }: { me: Me }) {
       <section>
         <h2 className="mb-4 text-2xl">{a.settings}</h2>
         <ActionForm action={save} errors={t.errors} saved={a.saved}><Field name="name" label={t.auth.name} initial={me.full_name} /><Select name="language" label={a.language} initial={me.locale} options={[['ar', 'العربية'], ['en', 'English']]} /><Submit>{a.save}</Submit></ActionForm>
-        <div className="mt-10 border-t border-sand pt-4"><button className="link min-h-11" onClick={async () => { await leave(); go(href(l)); }}>{t.auth.logout}</button></div>
+        <div className="mt-10 border-t border-stone/12 pt-4"><button className="link min-h-11" onClick={async () => { await leave(); go(href(l)); }}>{t.auth.logout}</button></div>
         {shared && <Close />}
       </section>
     </Narrow>
@@ -118,7 +118,7 @@ function Close() {
   const [sure, setSure] = useState(false);
   const close = async (s: State): Promise<State> => { try { await (await theHome()).close!(); await leave(); go(href(l)); return {}; } catch (e) { return failure(e, s.values, t.errors); } };
   if (!sure) return <button className="link min-h-11 text-danger" onClick={() => setSure(true)}>{a.close}</button>;
-  return <div className="mt-4 border-s-4 border-danger bg-danger/8 px-5 py-4"><p className="mb-4">{a.closeText}</p><ActionForm action={close} errors={t.errors}><Submit quiet>{a.closeSure}</Submit></ActionForm></div>;
+  return <div className="mt-4 note note-bad"><p className="mb-4">{a.closeText}</p><ActionForm action={close} errors={t.errors}><Submit quiet>{a.closeSure}</Submit></ActionForm></div>;
 }
 
 export function Apply({ me }: { me: Me }) {

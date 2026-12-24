@@ -37,11 +37,11 @@ export function ContentReview({ id, me }: { id: string; me: Me }) {
     <div className="mx-auto max-w-4xl px-5 py-10">
       <Back /><p className="mt-6 text-stone/75"><bdi>{v.provider}</bdi>{l === 'ar' ? '، ' : ', '}{a.version} {v.version}</p>
       <h1 className="mb-6 text-4xl">{v.c[`title_${l}`]}</h1>
-      {!v.old && <p className="mb-5 border-s-4 border-copper ps-4">{a.firstVersion}</p>}
-      <dl className="divide-y divide-sand border-y border-sand">
+      {!v.old && <p className="mb-5 note note-warm">{a.firstVersion}</p>}
+      <dl className="divide-y divide-stone/12">
         {diff.map(([k, label, get]) => <div key={k} className="grid gap-x-6 gap-y-1 py-4 sm:grid-cols-[10rem_1fr]"><dt className="font-medium">{label}</dt><dd className="grid gap-3">
           {v.old && <div className="text-stone/75"><p className="text-sm">{a.now}</p><p className="whitespace-pre-line" dir="auto">{get(v.old)}</p></div>}
-          <div className={v.old ? 'border-s-4 border-mist ps-3' : ''}>{v.old && <p className="text-sm text-stone/75">{a.proposed}</p>}<p className="whitespace-pre-line" dir="auto">{get(v.c)}</p></div></dd></div>)}
+          <div className={v.old ? 'note' : ''}>{v.old && <p className="text-sm text-stone/75">{a.proposed}</p>}<p className="whitespace-pre-line" dir="auto">{get(v.c)}</p></div></dd></div>)}
       </dl>
       {v.status === 'in_review' && (me.roles.includes('admin') ? <section className="mt-10 max-w-xl"><h2 className="mb-1 text-2xl">{a.decision}</h2><p className="mb-5">{a.warning}</p>
         <ActionForm action={decide} errors={t.errors}><Choices name="decision" label={a.decision} type="radio" options={[['publish', a.publish], ['return', a.returnIt]]} /><Area name="why" label={a.returnWhy} hint={a.returnHint} /><Submit>{a.submit}</Submit></ActionForm></section> : <p className="mt-8">{a.contentReadOnly}</p>)}
