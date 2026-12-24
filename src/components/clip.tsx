@@ -10,7 +10,7 @@ export const clips = {
 } as const;
 const X = 'https://platform.twitter.com';
 export function Clip({ name, className = '' }: { name: keyof typeof clips; className?: string }) {
-  const { t, locale } = useApp(), c = clips[name], text = t.clips[name], [on, setOn] = useState(false), [height, setHeight] = useState(620), frame = useRef<HTMLIFrameElement>(null);
+  const { t, locale } = useApp(), c = clips[name], text = t.clips[name], [on, setOn] = useState(false), [height, setHeight] = useState(760), frame = useRef<HTMLIFrameElement>(null);
   useEffect(() => {
     if (!on) return;
     frame.current?.focus();
