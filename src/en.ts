@@ -4,7 +4,7 @@ const en: Dict = {
   tagline: 'Discover places with locals', slogan: 'We handle the details. You make the memories.',
   demoShared: 'DEMO: names and prices are examples. No real booking or payment.', down: 'No connection to the server. Trying again.',
   demo: 'DEMO: names and prices are examples. No real booking.',
-  skip: 'Skip to content', loading: 'Loading', demoTag: 'Demo',
+  pickDate: 'Pick a date', skip: 'Skip to content', loading: 'Loading', demoTag: 'Demo',
   nav: { label: 'Main navigation', explore: 'Explore', search: 'Search', trips: 'My trips', account: 'Account', admin: 'Admin' },
   footer: { product: 'Tour Guide is a product of Sabr Linguistic & Forensic Consultancy.', x: 'Sabr on X', site: 'Sabr website', trust: 'Help and safety' },
   home: {

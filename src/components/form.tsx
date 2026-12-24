@@ -1,4 +1,5 @@
-import { createContext, useActionState, useContext, type ReactNode } from 'react';
+import { createContext, useActionState, useContext, useState, type ChangeEvent, type InputHTMLAttributes, type ReactNode } from 'react';
+import { useApp } from '../router';
 export type State = { error?: string; detail?: string; ok?: boolean; fields?: Record<string, string>; values?: Record<string, string | string[]> };
 
 type Ctx = State & { t: Record<string, string>; pending: boolean };
@@ -17,6 +18,14 @@ export function ActionForm({ action, errors, saved, children, className }: {
       </form>
     </FormCtx>
   );
+}
+
+/** A date field that looks the same everywhere: our own hint while it is empty, our own calendar sign, and the device's own picker. */
+export function DateInput({ hint, onChange, ...rest }: InputHTMLAttributes<HTMLInputElement> & { hint?: string }) {
+  const { t } = useApp(), [typed, setTyped] = useState(String(rest.defaultValue ?? '')), empty = !(rest.value ?? typed);
+  return <span className="date relative block"><input {...rest} type="date" data-empty={empty || undefined} onChange={(e: ChangeEvent<HTMLInputElement>) => { setTyped(e.target.value); onChange?.(e); }} className="input" />
+    {empty && <span aria-hidden className="date-hint pointer-events-none absolute inset-y-0 start-0 grid content-center ps-3.5 font-normal text-stone/80">{hint ?? t.pickDate}</span>}
+    <svg aria-hidden viewBox="0 0 24 24" className="pointer-events-none absolute inset-y-0 end-3.5 my-auto size-5" fill="none" stroke="currentColor" strokeWidth="1.800" strokeLinecap="round" strokeLinejoin="round"><path d="M4 6.500h16V20H4ZM4 11h16M8.500 4v4M15.500 4v4" /></svg></span>;
 }
 
 type Base = { name: string; label: string; hint?: string; initial?: string };
@@ -44,7 +53,8 @@ export function Field({ name, label, hint, initial, ltr, ...rest }: Base & { ltr
   const { value, error } = useField(name, initial);
   return (
     <Wrap {...{ name, label, hint, error }}>
-      <input id={name} name={name} defaultValue={value} className="input" dir={ltr ? 'ltr' : textDir(name)} {...describe(name, hint, error)} {...rest} />
+      {rest.type === 'date' ? <DateInput id={name} name={name} defaultValue={value} min={rest.min} {...describe(name, hint, error)} />
+        : <input id={name} name={name} defaultValue={value} className="input" dir={ltr ? 'ltr' : textDir(name)} {...describe(name, hint, error)} {...rest} />}
     </Wrap>
   );
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ExperienceCard, useExperiences } from '../components/cards';
+import { DateInput } from '../components/form';
 import { Photo } from '../components/photo';
 import { Scene } from '../components/scene';
 import { day, num, today } from '../i18n';
@@ -25,7 +26,7 @@ export function Choose() {
         <div className="grid content-start gap-3 sm:gap-4">
           <fieldset className="panel p-5 sm:p-7"><legend className="float-start mb-3 w-full font-display text-2xl">{c.who}</legend><div className="clear-both flex flex-wrap gap-2">{c.parties.map(([n, name]) => <label key={n} className="choice cursor-pointer"><input type="radio" name="party" checked={party === n} onChange={() => setParty(n)} />{name}</label>)}</div></fieldset>
           <fieldset className="panel p-5 sm:p-7"><legend className="float-start mb-3 w-full font-display text-2xl">{c.when}</legend><div className="clear-both flex flex-wrap gap-2">{days.map(([d, name]) => <label key={name} className="choice cursor-pointer"><input type="radio" name="when" checked={date === d} onChange={() => setDate(d)} />{name}</label>)}</div>
-            <label className="mt-4 grid gap-1 font-medium">{c.other}<input type="date" className="input" min={today()} value={date} onChange={(e) => setDate(e.target.value)} /></label></fieldset>
+            <label className="mt-4 grid gap-1 font-medium">{c.other}<DateInput min={today()} value={date} onChange={(e) => setDate(e.target.value)} /></label></fieldset>
         </div>
       </div>
       <section aria-live="polite" className="pt-4"><div className="mb-4 flex flex-wrap items-center justify-between gap-3 px-2"><h2 className="text-2xl sm:text-3xl">{!rows ? t.loading : rows.length ? `${c.found}: ${num(rows.length)}` : others?.length ? `${c.none} ${day(date, l)}. ${c.near}` : t.search.none}</h2>{!!rows?.length && <Link to="search" params={{ category: like || undefined, party, date: date || undefined }} className="link inline-grid min-h-11 content-center">{c.refine}</Link>}</div>

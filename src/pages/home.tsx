@@ -4,6 +4,7 @@ import { num, today } from '../i18n';
 import { go, href, Link, useApp } from '../router';
 import { ExperienceCard, ProviderCard, Skeleton, useExperiences, useProviders } from '../components/cards';
 import { Clips } from '../components/clip';
+import { DateInput } from '../components/form';
 import { Photo } from '../components/photo';
 import { MountainProfile, type Destination } from '../components/profile';
 
@@ -19,7 +20,7 @@ export function Home({ me, place }: { me: Me | null | undefined; place?: string 
   const wanted = place ?? params.get('d');
   const at = destinations && (destinations.find((d) => d.slug === wanted) ?? destinations.find((d) => d.slug === 'al-soudah'));
   const here = useExperiences({ dest: at?.slug ?? '-' }, 2);
-  const soon = useExperiences({}, 6);
+  const soon = useExperiences({}, 12)?.filter((e) => !here?.some((x) => x.id === e.id)).slice(0, 8);
   const guides = useProviders('guide'), companies = useProviders('company');
   const search = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -37,7 +38,7 @@ export function Home({ me, place }: { me: Me | null | undefined; place?: string 
             <label className="col-span-2 grid gap-1 font-medium">{h.search}
               <select name="dest" className="input"><option value="">{h.any}</option>{destinations?.map((d) => <option key={d.slug} value={d.slug}>{d.name}</option>)}</select>
             </label>
-            <label className="grid gap-1 font-medium">{h.date}<input type="date" name="date" min={today()} className="input" /></label>
+            <label className="grid gap-1 font-medium">{h.date}<DateInput name="date" min={today()} hint={t.choose.any} /></label>
             <label className="grid gap-1 font-medium">{t.search.party_}<select name="party" className="input" defaultValue="2">{Array.from({ length: 14 }, (_, i) => <option key={i} value={i + 1}>{i + 1}</option>)}</select></label>
             <button className="btn btn-lime col-span-2">{h.go}</button>
           </form>
@@ -68,7 +69,7 @@ export function Home({ me, place }: { me: Me | null | undefined; place?: string 
 
       <section className="pt-10 sm:pt-14">
         <Head title={h.soon} to="search" label={h.all} />
-        {soon ? <div className="grid-cards">{soon.map((e) => <ExperienceCard key={e.id} e={e} />)}</div> : <Skeleton n={3} />}
+        {soon ? <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4 max-xl:[&>:nth-child(n+7)]:hidden">{soon.map((e) => <ExperienceCard key={e.id} e={e} />)}</div> : <Skeleton n={3} />}
       </section>
 
       <section className="panel mt-8 p-5 sm:p-7"><Head title={h.providers} to="search" params={{ type: 'guides' }} label={h.allProviders} />{guides && companies ? <div className="grid gap-x-10 md:grid-cols-2">{[...guides.slice(0, 2), ...companies.slice(0, 2)].map((p) => <ProviderCard key={p.id} p={p} />)}</div> : <Skeleton n={2} tall={false} />}</section>

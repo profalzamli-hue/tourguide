@@ -109,8 +109,8 @@ function Shell() {
       <button className="btn sr-only focus:not-sr-only focus:absolute focus:z-30 focus:m-2" onClick={() => document.getElementById('main')?.focus()}>{t.skip}</button>
       <p className="px-5 pt-2 pb-1 text-center text-sm">{shared ? t.demoShared : t.demo}</p>
       {down && <p role="status" className="bg-danger px-5 py-2 text-center font-medium text-ivory">{t.down}</p>}
-      <div className="sticky top-2 z-20 px-3"><header className="bar mx-auto flex w-full max-w-6xl items-center justify-between gap-3 ps-5 pe-3 py-1.5">
-        <Link to="" className="flex min-h-11 items-center gap-3 text-brand"><span className="sr-only">{t.brand}</span><Wordmark className="h-8 w-[8.3rem] shrink-0 translate-y-0.5" /><span className="text-sm font-medium whitespace-nowrap text-gold">{t.by}</span></Link>
+      <div className="sticky top-2 z-20 px-3"><header className="bar mx-auto flex w-full max-w-6xl items-center justify-between gap-2 ps-5 pe-3 py-1.5 sm:gap-3">
+        <Link to="" className="flex min-h-11 items-center gap-3 text-brand"><span className="sr-only">{t.brand}</span><Wordmark className="h-8 w-[8.3rem] shrink-0 translate-y-0.5" /><span className="text-sm font-medium whitespace-nowrap text-gold max-[23rem]:hidden">{t.by}</span></Link>
         <div className="flex items-center gap-2 md:gap-6">
           <nav aria-label={t.nav.label} className="hidden gap-1 md:flex">
             {items.map(([p, label]) => <Link key={p} to={p} aria-current={on(p) ? 'page' : undefined} className="grid min-h-11 content-center rounded-full px-4 hover:bg-white aria-[current]:bg-deep aria-[current]:font-semibold aria-[current]:text-ivory">{label}</Link>)}
@@ -121,7 +121,7 @@ function Shell() {
       </header></div>
       <main id="main" tabIndex={-1} className="flex-1 outline-none"><Page me={me} /></main>
       <Footer />
-      <nav aria-label={t.nav.label} className="bar fixed inset-x-3 bottom-[calc(.6rem+env(safe-area-inset-bottom))] z-20 grid grid-cols-4 rounded-[1.6rem]! p-1.5 md:hidden">
+      <nav aria-label={t.nav.label} className="bar tab-bar fixed inset-x-3 bottom-[calc(.6rem+env(safe-area-inset-bottom))] z-20 grid grid-cols-4 rounded-[1.6rem]! p-1.5 md:hidden">
         {items.map(([p, label, d]) => (
           <Link key={p} to={p} aria-current={on(p) ? 'page' : undefined} className="grid min-h-13 place-items-center content-center gap-0.5 rounded-[1.2rem] text-xs text-stone/80 aria-[current]:bg-deep aria-[current]:font-semibold aria-[current]:text-ivory">
             <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.700" strokeLinejoin="round" strokeLinecap="round" aria-hidden><path d={d} /></svg>{label}

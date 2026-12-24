@@ -111,7 +111,7 @@ function Booking({ id, slug, max, unit, from }: { id: string; slug: string; max:
         <p className="mt-2 text-sm">{b.holdText}</p>
         {policy && <details className="mt-4"><summary className="link min-h-11 cursor-pointer content-center">{b.policy}</summary><Policy tiers={policy.tiers} approved={policy.approved} /></details>}
       </aside>
-      {away && <div className="bar fixed inset-x-3 bottom-[calc(5.6rem+env(safe-area-inset-bottom))] z-10 flex items-center justify-between gap-4 ps-6 pe-2 py-2 md:hidden"><span><strong className="text-lg">{money(from, l)}</strong> <span className="text-sm">{x[unit]}</span></span><button className="btn" onClick={() => box.current?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>{b.pickFirst}</button></div>}
+      {away && <div className="bar book-bar fixed inset-x-3 bottom-[calc(.6rem+env(safe-area-inset-bottom))] z-10 flex items-center justify-between gap-4 ps-6 pe-2 py-2 md:hidden"><span><strong className="text-lg">{money(from, l)}</strong> <span className="text-sm">{x[unit]}</span></span><button className="btn whitespace-nowrap" onClick={() => box.current?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>{b.pickFirst}</button></div>}
     </>
   );
 }

@@ -1,6 +1,6 @@
 import { useApp, Link } from '../router';
 import { useRead } from '../db';
-import { day, duration, list, money } from '../i18n';
+import { day, duration, list, money, num } from '../i18n';
 import { Photo, photoOf } from './photo';
 import { Scene } from './scene';
 import { isTrail, TrailBar } from './trail';
@@ -21,13 +21,13 @@ export function ExperienceCard({ e, onDark }: { e: Exp; onDark?: boolean }) {
   const { t, locale: l } = useApp();
   return (
     <Link to={`experiences/${e.slug}`} className={`card group ${onDark ? 'card-dark' : ''}`}>
-      {photoOf(e.scene) ? <Photo name={photoOf(e.scene)} plain className="aspect-[400/240]" /> : <Scene kind={e.scene} className="aspect-[400/240]" />}
-      <span className="grid content-start gap-1 px-2.5 pt-4">
-        <span className="font-display text-xl leading-snug font-medium group-hover:underline group-hover:underline-offset-4">{e.title}</span>
-        <span className="opacity-80">{[e.place, duration(e.duration_min, l), t.categories[e.category]].join(l === 'ar' ? '، ' : ', ')}</span>
-        {isTrail(e) && <span className="my-2"><TrailBar e={e} /></span>}
+      {photoOf(e.scene) ? <Photo name={photoOf(e.scene)} plain className="aspect-[400/240] max-sm:aspect-auto max-sm:h-full max-sm:min-h-34" /> : <Scene kind={e.scene} className="aspect-[400/240] max-sm:aspect-auto max-sm:h-full max-sm:min-h-34" />}
+      <span className="grid content-start gap-1 px-2.5 pt-4 max-sm:content-center max-sm:gap-0.5 max-sm:py-2 max-sm:ps-3.5">
+        <span className="font-display text-lg leading-snug font-medium sm:text-xl group-hover:underline group-hover:underline-offset-4">{e.title}</span>
+        <span className="opacity-80 max-sm:text-sm">{[e.place, duration(e.duration_min, l), t.categories[e.category]].join(l === 'ar' ? '، ' : ', ')}</span>
+        {isTrail(e) && <><span className="my-2 max-sm:hidden"><TrailBar e={e} /></span><span className="text-sm sm:hidden">{num(e.distance_m! / 1000)} {t.exp.km}{l === 'ar' ? '، ' : ', '}{t.exp.climb} {num(e.climb_m!)} {t.home.unit}{l === 'ar' ? '، ' : ', '}{t.exp.efforts[e.effort]}</span></>}
         <span><strong className="text-lg">{money(e.price_halalas, l)}</strong> {t.exp[e.price_unit]}</span>
-        <span className={`dot mt-2 ${e.next_at ? '' : 'dot-warm'}`}>{e.next_at ? `${t.exp.next}: ${day(e.next_at, l)}` : t.exp.noDates}</span>
+        <span className={`dot mt-2 max-sm:mt-1 max-sm:px-2.5 max-sm:text-xs ${e.next_at ? '' : 'dot-warm'}`}>{e.next_at ? `${t.exp.next}: ${day(e.next_at, l)}` : t.exp.noDates}</span>
       </span>
     </Link>
   );
@@ -53,5 +53,5 @@ export const Avatar = ({ name, kind, big }: { name: string; kind: string; big?: 
 );
 export const Skeleton = ({ n = 3, tall = true }: { n?: number; tall?: boolean }) => {
   const { t } = useApp();
-  return <div className={tall ? 'grid-cards' : 'grid gap-4'} role="status" aria-label={t.loading}>{Array.from({ length: n }, (_, i) => <div key={i} className={`skeleton ${tall ? 'h-72' : 'h-24'}`} />)}</div>;
+  return <div className={tall ? 'grid-cards' : 'grid gap-4'} role="status" aria-label={t.loading}>{Array.from({ length: n }, (_, i) => <div key={i} className={`skeleton ${tall ? 'h-38 sm:h-72' : 'h-24'}`} />)}</div>;
 };

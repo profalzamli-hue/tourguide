@@ -1,6 +1,7 @@
 import type { ChangeEvent } from 'react';
 import { ExperienceCard, ProviderCard, Skeleton, useExperiences, useProviders, type Args } from '../components/cards';
 import { Clip } from '../components/clip';
+import { DateInput } from '../components/form';
 import { day, num, people, today } from '../i18n';
 import { go, href, Link, useApp } from '../router';
 import { useDestinations } from './home';
@@ -17,7 +18,7 @@ export function Search() {
   const on = (k: string) => ({ name: k, value: get(k), className: 'input', onChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => set(k, e.target.value) });
   const places = useDestinations();
   const filtered = ['q', 'dest', 'category', 'lang', 'date', 'party'].some((k) => get(k));
-  const label = 'grid gap-1 font-medium';
+  const label = 'grid content-start gap-1 font-medium';
   return (
     <div className="mx-auto max-w-6xl px-3 py-7 sm:py-12">
       <h1 className="px-2 text-5xl">{s.title}</h1>
@@ -25,12 +26,12 @@ export function Search() {
         {types.map((x) => <Link key={x} to="search" params={{ ...Object.fromEntries(params), type: x }} aria-current={x === type ? 'page' : undefined}>{s.types[x]}</Link>)}
       </nav>
       <div className="panel mt-3 grid grid-cols-2 gap-3 p-4 sm:p-6 md:grid-cols-4">
-        <label className={`${label} ${type === 'experiences' ? '' : 'col-span-2 md:col-span-1'}`}>{s.destination}<select {...on('dest')}><option value="">{t.home.any}</option>{places?.map((d) => <option key={d.slug} value={d.slug}>{d.name}</option>)}</select></label>
-        {type === 'experiences' && <label className={label}>{t.home.date}<input type="date" min={today()} {...on('date')} /></label>}
-        <details className="group col-span-2" open={['q', 'category', 'lang', 'sort'].some((k) => get(k)) || undefined}>
-          <summary className="link min-h-11 cursor-pointer content-center md:mt-7">{s.more}</summary>
-          <div className="grid grid-cols-2 gap-3 pt-2">
-            <label className={`${label} col-span-2`}>{s.text}<input type="search" {...on('q')} /></label>
+        <label className={`${label} ${type === 'experiences' ? 'md:col-span-2' : 'col-span-2 md:col-span-4'}`}>{s.destination}<select {...on('dest')}><option value="">{t.home.any}</option>{places?.map((d) => <option key={d.slug} value={d.slug}>{d.name}</option>)}</select></label>
+        {type === 'experiences' && <label className={`${label} md:col-span-2`}>{t.home.date}<DateInput min={today()} hint={t.choose.any} {...on('date')} /></label>}
+        <details className="group col-span-2 md:col-span-4" open={['q', 'category', 'lang', 'sort'].some((k) => get(k)) || matchMedia('(min-width: 64rem)').matches || undefined}>
+          <summary className="link min-h-11 cursor-pointer content-center">{s.more}</summary>
+          <div className="grid grid-cols-2 gap-3 pt-2 lg:grid-cols-[repeat(auto-fit,minmax(10rem,1fr))]">
+            <label className={`${label} col-span-2 lg:col-span-1`}>{s.text}<input type="search" {...on('q')} /></label>
             <label className={label}>{s.language}<select {...on('lang')}><option value="">{s.anyLanguage}</option>{Object.entries(t.languages).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
             {type === 'experiences' && <>
               <label className={label}>{s.category}<select {...on('category')}><option value="">{s.anyCategory}</option>{Object.entries(t.categories).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>

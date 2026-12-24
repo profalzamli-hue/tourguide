@@ -14,7 +14,7 @@ export function Studio() {
   const card = useRef<HTMLElement>(null), list = all.filter((n) => !group || photos[n].group === group);
   const make = (name: string) => { setChosen(name); setOpen(undefined); requestAnimationFrame(() => { card.current?.scrollIntoView(); card.current?.querySelector('h2')?.focus({ preventScroll: true }); }); };
   return (
-    <div className="grid gap-3 px-3 pt-6 pb-3 sm:gap-4 sm:pt-8">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-3 px-3 pt-6 pb-3 sm:gap-4 sm:pt-8">
       <header className="mx-auto grid max-w-3xl justify-items-center gap-3 px-2 pb-3 text-center sm:pb-6"><h1 className="text-5xl font-light sm:text-6xl">{s.title}</h1><p className="text-xl">{s.lead}</p>
         <div role="group" aria-label={s.filter} className="mt-3 flex flex-wrap justify-center gap-2">{(['', ...groups] as const).map((g) => <button key={g} aria-pressed={group === g} onClick={() => setGroup(g)} className="min-h-11 rounded-full border border-stone/45 bg-ivory/80 px-3.5 hover:bg-white aria-pressed:border-deep sm:px-4 aria-pressed:bg-deep aria-pressed:font-semibold aria-pressed:text-ivory">{g ? s.groups[g] : s.all}</button>)}</div></header>
       <Curtains key={group} list={list} busy={!!open} onShow={(name, play) => setOpen({ name, play })} onMake={make} />
@@ -54,7 +54,7 @@ function Curtains({ list, busy, onShow, onMake }: { list: string[]; busy: boolea
             </li>);
         })}</ul>
       </div>
-      <div className="mt-4 flex items-center justify-center gap-3">
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
         <button className={round} aria-label={s.prev} onClick={() => turn(at - 1)}><Arrow className="ltr:rotate-180" /></button>
         <button className={round} aria-label={play ? s.pause : s.resume} onClick={() => setPlay(!play)}><PlayIcon on={play} /></button>
         <button className={round} aria-label={s.next} onClick={() => turn(at + 1)}><Arrow className="rtl:rotate-180" /></button>
