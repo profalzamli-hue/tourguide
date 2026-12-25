@@ -91,9 +91,9 @@ const en: Dict = {
     offers: 'Experiences', noOffers: 'No experiences published yet.', from: 'From',
   },
   auth: {
-    sharedText: 'This is a shared trial: what you book here, the guide sees on their own device. We ask for no email or phone number.',
-    username: 'Username', password: 'Password', signIn: 'Log in', newTitle: 'New account', newText: 'Do not enter real details, or a password you use elsewhere. A forgotten password cannot be recovered.',
-    shown: 'Name shown to others', usernameHint: '3 to 30 English letters or digits.', passwordHint: 'At least 10 characters.', demoTitle: 'Trial roles', demoText: 'To try a guide, company or staff account you need a code from the Sabr team.', demoAccount: 'Account', code: 'Trial code', enter: 'Enter in this role',
+    sharedText: 'No e-mail, no phone number, no code.', guestTitle: 'Continue as a guest', guestText: 'One tap, then book and try a trip. Your account stays on this device until you log out.', guestGo: 'Start now', guestName: 'Guest', wait: 'One moment', tryTitle: 'Or look from the other side', tryText: 'Choose a role and go straight in. A copy of your own opens on this device: change anything, and no one is affected. The first time it loads about 10 MB.', tryNow: 'Your own copy', tryFirst: 'Preparing your own copy, this may take a moment', trySwitch: 'Change role', tryStop: 'Back to the site', have: 'I have an account',
+    username: 'Username', password: 'Password', signIn: 'Log in', newTitle: 'Create an account for more than one device', newText: 'Do not enter real details, or a password you use elsewhere. A forgotten password cannot be recovered.',
+    shown: 'Name shown to others', usernameHint: '3 to 30 English letters or digits.', passwordHint: 'At least 10 characters.', demoTitle: 'For the Sabr team', demoText: 'These roles change the site for everyone, so they need a code.', demoAccount: 'Account', code: 'Trial code', enter: 'Enter in this role',
     title: 'Log in', text: 'This version needs no email or password. Your data is kept in this browser only and is not sent to Sabr or anyone else.',
     choose: 'Use a ready-made demo account', own: 'Or create an account in your name', name: 'Name', create: 'Create account', logout: 'Log out',
     about: {

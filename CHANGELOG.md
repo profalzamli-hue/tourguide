@@ -1,5 +1,10 @@
 # سجل التغييرات
 
+## 0.20.0
+- Login: one tap goes on as a guest. No code, no form.
+- Guide, company, admin and compliance roles open with one tap in a copy on the visitor's own device (about 10 MB, fetched only then). A bar on every page says so and leads back.
+- The code stays only for the real staff roles on the shared server, folded under "For the Sabr team".
+
 ## 0.19.0 (25 ديسمبر 2026)
 - شريط الأبواب الخمسة ثابت في الأعلى، والصفحة تنصهر تحته كأنها تحت ورق زبدة.
 - زخرفة خلفية بخط رفيع من بوصلة الشعار وسهمه، أوضح عند الأطراف وأخف حيث القراءة.

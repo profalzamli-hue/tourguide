@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ActionForm, Area, Choices, failure, Field, read, Select, Submit, type State } from '../components/form';
 import { Narrow } from '../components/ui';
-import { changed, leave, run, session, shared, theHome, useRead, type Me } from '../db';
+import { changed, leave, run, session, shared, stopTrying, theHome, tryAs, useRead, type Me } from '../db';
 import { day, today, type Locale } from '../i18n';
 import { go, href, Link, useApp } from '../router';
 import { isProvider } from '../app';
@@ -17,7 +17,7 @@ export function Login() {
   return (
     <Narrow>
       <h1 className="text-4xl">{a.title}</h1>
-      <p className="mt-2 mb-8">{shared ? a.sharedText : a.text}</p>
+      <p className="mt-2 mb-6">{shared ? a.sharedText : a.text}</p>
       {(params.get('exp') || params.get('back')) && <p className="mb-8 note note-warm font-medium">{shared ? t.book.loginShared : t.book.loginWhy}</p>}
       {shared ? <SharedLogin /> : <DemoLogin />}
     </Narrow>
@@ -42,7 +42,7 @@ function DemoLogin() {
     <ActionForm action={signup} errors={t.errors}><Field name="name" label={a.name} /><Submit>{a.create}</Submit></ActionForm>
   </>;
 }
-/** The shared trial: real sessions. The ready-made roles open only with the code Sabr gives out. */
+/** The shared site: going on as a guest is one tap, and any other role opens in a copy of the visitor's own. Only the staff's real roles keep a code, out of the way. */
 function SharedLogin() {
   const { t, locale } = useApp(), a = t.auth, arrive = useArrive();
   const accounts = useRead<Ready>('demo_list', { p_lang: locale });
@@ -55,13 +55,25 @@ function SharedLogin() {
   const signUp = attempt((v) => ({ ...((v.name.length < 2 || v.name.length > 80) && { name: 'name' }), ...(!/^[a-z0-9][a-z0-9._-]{2,29}$/i.test(v.new_username) && { new_username: 'username' }), ...((v.new_password.length < 10 || v.new_password.length > 72) && { new_password: 'password' }) }),
     async (v) => (await theHome()).signUp!({ username: v.new_username, password: v.new_password, name: v.name, lang: locale }));
   const demo = attempt((v) => (v.code ? {} : { code: 'required' }) as Record<string, string>, async (v) => (await theHome()).enterDemo!(v.account, v.code));
+  const [busy, setBusy] = useState(''), [wrong, setWrong] = useState('');
+  const guest = async () => { setBusy('guest'); setWrong(''); const pick = (n: number) => [...crypto.getRandomValues(new Uint8Array(n))].map((x) => (x % 36).toString(36)).join(''); try { await (await theHome()).signUp!({ username: `guest-${pick(12)}`, password: pick(40), name: a.guestName, lang: locale }); arrive(); } catch (e) { setBusy(''); setWrong(failure(e, {}, t.errors).error ?? 'unexpected'); } };
+  const others = ['guide', 'company_owner', 'admin', 'compliance_officer'].map((r) => accounts?.find((x) => x.role === r)).filter((x) => !!x);
+  const act = 'link min-h-11 cursor-pointer content-center text-lg';
   return <>
-    <ActionForm action={signIn} errors={t.errors}><Field name="username" label={a.username} ltr autoComplete="username" /><Field name="password" label={a.password} type="password" ltr autoComplete="current-password" /><Submit>{a.signIn}</Submit></ActionForm>
-    <h2 className="mt-12 mb-1 text-2xl">{a.newTitle}</h2><p className="mb-4">{a.newText}</p>
-    <ActionForm action={signUp} errors={t.errors}><Field name="name" label={a.shown} autoComplete="nickname" /><Field name="new_username" label={a.username} hint={a.usernameHint} ltr autoComplete="username" /><Field name="new_password" label={a.password} hint={a.passwordHint} type="password" ltr autoComplete="new-password" /><Submit quiet>{a.create}</Submit></ActionForm>
-    <h2 className="mt-12 mb-1 text-2xl">{a.demoTitle}</h2><p className="mb-4">{a.demoText}</p>
-    {accounts && !!accounts.length && <ActionForm action={demo} errors={t.errors}><Select name="account" label={a.demoAccount} initial={accounts[0].id} options={accounts.map((x) => [x.id, `${x.full_name} | ${t.roles[x.role]}`])} /><Field name="code" label={a.code} type="password" ltr autoComplete="off" /><Submit quiet>{a.enter}</Submit></ActionForm>}
+    <section className="grid gap-3 rounded-3xl bg-deep px-6 py-6 text-ivory"><h2 className="text-2xl text-ivory!">{a.guestTitle}</h2><p>{a.guestText}</p><button className="btn btn-lime justify-self-start px-8! text-lg" disabled={!!busy} onClick={guest}>{busy === 'guest' ? a.wait : a.guestGo}</button>{wrong && <p role="alert" className="rounded-2xl bg-[#f8ded6] px-4 py-3 text-danger">{t.errors[wrong] ?? t.errors.unexpected}</p>}</section>
+    {!!others.length && <section className="mt-9"><h2 className="text-2xl">{a.tryTitle}</h2><p className="mt-1 mb-4">{a.tryText}</p><ul className="grid gap-2 sm:grid-cols-2">{others.map((x) => <li key={x.id}><button disabled={!!busy} onClick={() => { setBusy(x.id); tryAs(x.id, href(locale, x.role === 'guide' || x.role === 'company_owner' ? 'work' : 'admin')); }} className="grid h-full min-h-24 w-full content-center rounded-3xl bg-white/80 px-5 py-4 text-start hover:bg-white"><span className="font-display text-xl text-forest">{busy === x.id ? a.wait : t.roles[x.role]}</span><span className="text-sm text-stone/80">{a.about[x.role]}</span></button></li>)}</ul></section>}
+    <section className="mt-9 grid gap-1 border-t border-stone/12 pt-5">
+      <details><summary className={act}>{a.have}</summary><ActionForm className="my-4 grid gap-5" action={signIn} errors={t.errors}><Field name="username" label={a.username} ltr autoComplete="username" /><Field name="password" label={a.password} type="password" ltr autoComplete="current-password" /><Submit>{a.signIn}</Submit></ActionForm></details>
+      <details><summary className={act}>{a.newTitle}</summary><p className="my-3">{a.newText}</p><ActionForm className="mb-4 grid gap-5" action={signUp} errors={t.errors}><Field name="name" label={a.shown} autoComplete="nickname" /><Field name="new_username" label={a.username} hint={a.usernameHint} ltr autoComplete="username" /><Field name="new_password" label={a.password} hint={a.passwordHint} type="password" ltr autoComplete="new-password" /><Submit quiet>{a.create}</Submit></ActionForm></details>
+      {accounts && !!accounts.length && <details><summary className={act}>{a.demoTitle}</summary><p className="my-3">{a.demoText}</p><ActionForm className="mb-4 grid gap-5" action={demo} errors={t.errors}><Select name="account" label={a.demoAccount} initial={accounts.find((x) => x.role !== 'tourist')?.id ?? accounts[0].id} options={accounts.filter((x) => x.role !== 'tourist').map((x) => [x.id, `${x.full_name} | ${t.roles[x.role]}`])} /><Field name="code" label={a.code} type="password" ltr autoComplete="off" /><Submit quiet>{a.enter}</Submit></ActionForm></details>}
+    </section>
   </>;
+}
+
+/** Shown on every page while the visitor is inside a copy of their own. */
+export function TryBar({ me }: { me: Me | null | undefined }) {
+  const { t, locale: l } = useApp(), a = t.auth, role = me?.roles.find((r) => r !== 'tourist') ?? 'tourist';
+  return <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-0 bg-gold px-4 py-1 text-center text-ivory" role="note"><span>{me ? `${a.tryNow}: ${t.roles[role]}` : me === undefined ? a.tryFirst : a.tryNow}</span>{me !== undefined && <Link to="login" className="inline-grid min-h-11 content-center underline underline-offset-4">{a.trySwitch}</Link>}<button className="min-h-11 underline underline-offset-4" onClick={() => stopTrying(href(l))}>{a.tryStop}</button></div>;
 }
 
 export function Account({ me }: { me: Me }) {

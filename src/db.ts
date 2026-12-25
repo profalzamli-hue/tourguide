@@ -1,8 +1,15 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 
-/** Two homes for the same rules: a PostgreSQL inside the visitor's browser (the private demo), or the shared server.
- *  The build picks one with VITE_SERVER_URL, and the other's code is left out of it. */
-export const shared = !!import.meta.env.VITE_SERVER_URL;
+/** Two homes for the same rules: a PostgreSQL inside the visitor's browser, or the shared server.
+ *  The published site lives on the shared server. Someone who wants to try being a guide, a company or the staff steps into a copy of their own:
+ *  the same app on the browser's own database, where nothing they do reaches anyone else. So no code has to stand in the way. */
+export const hosted = !!import.meta.env.VITE_SERVER_URL;
+const TRY = 'tourguide-try';
+export const trying = hosted && (() => { try { return localStorage.getItem(TRY) === '1'; } catch { return false; } })();
+export const shared = hosted && !trying;
+/** Both change the home, so the page starts again. */
+export function tryAs(id: string, to: string) { localStorage.setItem(TRY, '1'); localStorage.setItem('tourguide-user', id); location.hash = to; location.reload(); }
+export function stopTrying(to: string) { localStorage.removeItem(TRY); localStorage.removeItem('tourguide-user'); location.hash = to; location.reload(); }
 export type Args = Record<string, unknown>;
 export interface Home {
   /** Calls a database function by name, as the current person. Functions that return rows give an array. */

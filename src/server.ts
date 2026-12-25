@@ -1,5 +1,7 @@
 import { createClient, isAuthRetryableFetchError } from '@supabase/supabase-js';
-import { session, type Home } from './db';
+import { session as here, trying, type Home } from './db';
+// From inside a private copy the server is asked only for the study's key; who the person is there is not its business.
+const session = trying ? { get: () => null, set: () => {} } : here;
 
 // The publishable key is meant to be public: it only says which project is meant. Rights come from the person's signed session.
 const api = createClient(import.meta.env.VITE_SERVER_URL, import.meta.env.VITE_SERVER_KEY, { auth: { storageKey: 'tourguide-trial-session', detectSessionInUrl: false } });

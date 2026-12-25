@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { run, shared } from './db';
+import { hosted } from './db';
 /** The project study is not in this code. The site carries it sealed (AES-GCM) with a long random key. The server gives that key only for the right code, and counts the tries.
  *  In the development build there is no server, so there the code itself opens a test file. */
 /** `src` marks inside a text are written [n]. `src`, `est` and `check` tag a number: from a source, our estimate, needs checking. */
@@ -26,7 +26,7 @@ type Slot = keyof typeof FILES;
 /** Each study has its own code and its own key. The answer says which page the code belongs to. */
 export async function openPlan(code: string): Promise<'plan' | 'study' | 'wrong' | 'offline' | 'wait'> {
   let tries: [Slot, string][] = [['a', code], ['b', code]];
-  if (shared) { let got: string; try { got = await run<string>('study_open', { p_code: code }); } catch { return 'offline'; } if (got === 'wrong' || got === 'wait') return got; tries = [[got.slice(0, 1) as Slot, got.slice(2)]]; }
+  if (hosted) { let got: string; try { got = await (await import('./server')).home.call('study_open', { p_code: code }) as string; } catch { return 'offline'; } if (got === 'wrong' || got === 'wait') return got; tries = [[got.slice(0, 1) as Slot, got.slice(2)]]; }
   let read = false;
   for (const [slot, secret] of tries) {
     let box: { salt: string; iv: string; turns: number; data: string };

@@ -5,12 +5,14 @@ const shot = (page: Page, name: string) => (process.env.SHOTS ? page.screenshot(
 /** A separate context keeps nothing in common with the others: a different person on a different device. */
 const device = async (browser: Browser) => (await browser.newContext()).newPage();
 const mark = Date.now().toString(36);
+/** The forms are folded away on the login page; the first thing there is one tap. */
+const unfold = async (page: Page) => { await page.getByText('لدي حساب').waitFor(); await page.waitForTimeout(500); await page.locator('main details').evaluateAll((ds) => ds.forEach((d) => { (d as HTMLDetailsElement).open = true; })); };
 const fill = async (page: Page, name: string, username: string, password = 'mountain-fog-22') => {
   const f = page.locator('form', { has: page.locator('#new_username') });
   await f.locator('#name').fill(name); await f.locator('#new_username').fill(username); await f.locator('#new_password').fill(password); await f.getByRole('button').click();
 };
-const join = async (page: Page, name: string, username: string) => { await page.goto('./#/ar/login'); await fill(page, name, username); await expect(page).toHaveURL(/#\/ar\/account/); await expect(page.getByRole('heading', { name })).toBeVisible(); };
-const role = async (page: Page, who: RegExp, code = 'local-code') => { await page.goto('./#/ar/login'); const o = await page.locator('#account option').filter({ hasText: who }).getAttribute('value'); await page.locator('#account').selectOption(o!); await page.locator('#code').fill(code); await page.getByRole('button', { name: 'ادخل بهذا الدور' }).click(); };
+const join = async (page: Page, name: string, username: string) => { await page.goto('./#/ar/login'); await unfold(page); await fill(page, name, username); await expect(page).toHaveURL(/#\/ar\/account/); await expect(page.getByRole('heading', { name })).toBeVisible(); };
+const role = async (page: Page, who: RegExp, code = 'local-code') => { await page.goto('./#/ar/login'); await unfold(page); const o = await page.locator('#account option').filter({ hasText: who }).getAttribute('value'); await page.locator('#account').selectOption(o!); await page.locator('#code').fill(code); await page.getByRole('button', { name: 'ادخل بهذا الدور' }).click(); };
 const free = async (page: Page, i: number) => Number(/المتاح: (\d+)/.exec((await page.locator('.slot').nth(i).textContent())!)![1]);
 
 test('two people on two devices want more seats than remain: one gets them, and the guide sees it on a third', async ({ browser }) => {
@@ -35,11 +37,11 @@ test('two people on two devices want more seats than remain: one gets them, and 
 
 test('the same account opens on another device, wrong passwords and codes are refused, and leaving ends the session', async ({ browser }) => {
   const a = await device(browser), b = await device(browser), name = `c-${mark}`;
-  await join(a, 'مسافر', name); await b.goto('./#/ar/login'); await shot(b, 's-login');
+  await join(a, 'مسافر', name); await b.goto('./#/ar/login'); await shot(b, 's-login'); await unfold(b);
   await b.locator('#username').fill(name); await b.locator('#password').fill('not-this-one'); await b.getByRole('button', { name: 'ادخل', exact: true }).click(); await expect(b.getByText('اسم المستخدم أو كلمة المرور غير صحيحة')).toBeVisible(); await expect(b.locator('#password')).toHaveValue('');
   await b.locator('#username').fill(name); await b.locator('#password').fill('mountain-fog-22'); await b.getByRole('button', { name: 'ادخل', exact: true }).click(); await expect(b.getByRole('heading', { name: 'مسافر' })).toBeVisible();
   await b.reload(); await expect(b.getByRole('heading', { name: 'مسافر' })).toBeVisible();
-  await b.getByRole('button', { name: 'خروج' }).click(); await expect(b).toHaveURL(/#\/ar$/); await b.goto('./#/ar/trips'); await expect(b.getByRole('heading', { name: 'الدخول' })).toBeVisible();
+  await b.getByRole('button', { name: 'خروج' }).click(); await expect(b).toHaveURL(/#\/ar$/); await b.goto('./#/ar/trips'); await expect(b.getByRole('heading', { name: 'الدخول' })).toBeVisible(); await unfold(b);
   await fill(b, 'آخر', name); await expect(b.getByText('اسم المستخدم محجوز')).toBeVisible(); await fill(b, 'آخر', 'x y', 'short'); await expect(b.getByText('اكتب 10 أحرف على الأقل')).toBeVisible();
   await role(b, /الامتثال/, 'guess'); await expect(b.getByText('رمز التجربة غير صحيح')).toBeVisible();
 });
@@ -47,7 +49,7 @@ test('the same account opens on another device, wrong passwords and codes are re
 test('a person can delete their account', async ({ page }) => {
   const name = `d-${mark}`; await join(page, 'عابر', name);
   await page.getByRole('button', { name: 'احذف حسابي' }).click(); await page.getByRole('button', { name: 'نعم، احذف حسابي' }).click(); await expect(page).toHaveURL(/#\/ar$/);
-  await page.goto('./#/ar/login'); await page.locator('#username').fill(name); await page.locator('#password').fill('mountain-fog-22'); await page.getByRole('button', { name: 'ادخل', exact: true }).click(); await expect(page.getByText('اسم المستخدم أو كلمة المرور غير صحيحة')).toBeVisible();
+  await page.goto('./#/ar/login'); await unfold(page); await page.locator('#username').fill(name); await page.locator('#password').fill('mountain-fog-22'); await page.getByRole('button', { name: 'ادخل', exact: true }).click(); await expect(page.getByText('اسم المستخدم أو كلمة المرور غير صحيحة')).toBeVisible();
 });
 
 test('a lost connection is announced and heals by itself', async ({ page }) => {
@@ -58,9 +60,22 @@ test('a lost connection is announced and heals by itself', async ({ page }) => {
 
 test('login and safety pages pass the automated accessibility checks, and claim nothing about the browser copy', async ({ page }) => {
   for (const p of ['ar/login', 'en/login', 'ar/trust', 'en/trust']) {
-    await page.goto(`./#/${p}`); await page.locator('h1').waitFor(); await page.waitForTimeout(400);
+    await page.goto(`./#/${p}`); await page.locator('h1').waitFor(); await page.waitForTimeout(400); await page.locator('main details').evaluateAll((ds) => ds.forEach((d) => { (d as HTMLDetailsElement).open = true; })); await page.evaluate(() => scrollTo(0, 0));
     expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations.map((v) => `${p} ${v.id}`)).toEqual([]);
     expect(await page.locator('body').textContent()).not.toMatch(/داخل متصفحك|inside your browser|this browser only|هذا المتصفح وحده/);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
+});
+
+test('a guest goes on with one tap, and comes back to what was being booked', async ({ page }) => {
+  await page.goto('./#/ar/experiences/old-abha-morning'); await page.locator('.slot').nth(1).click(); await page.getByRole('button', { name: 'سجّل الدخول للحجز' }).click(); await page.getByRole('button', { name: 'ابدأ الآن' }).click();
+  await expect(page).toHaveURL(/old-abha-morning/); await page.getByRole('button', { name: 'احجز المقاعد' }).click(); await page.getByText('أوافق').first().waitFor(); await page.locator('form,main').getByRole('checkbox').last().check(); await page.getByRole('button', { name: 'ادفع تجريبيًا' }).click(); await expect(page.getByRole('heading', { name: 'رحلتك مؤكدة' })).toBeVisible(); await page.reload(); await expect(page.getByRole('heading', { name: 'رحلتك مؤكدة' })).toBeVisible();
+});
+test('any role opens with one tap in a copy of the visitor’s own, and nothing done there reaches the site', async ({ page, browser }) => {
+  test.setTimeout(120_000); await page.goto('./#/ar/login'); await expect(page.getByLabel('رمز التجربة')).toBeHidden(); await page.waitForTimeout(3500); await shot(page, 's-try');
+  await page.getByRole('button', { name: /يدير تجاربه وتقويمه/ }).click(); const bar = page.getByRole('note'); await expect(bar).toContainText('نسختك الخاصة: مرشد', { timeout: 60_000 }); await expect(page).toHaveURL(/work/); await expect(page.getByRole('heading', { level: 1, name: 'سالم' })).toBeVisible(); await shot(page, 's-try-guide');
+  await bar.getByRole('link', { name: 'بدّل الدور' }).click(); await page.getByRole('button', { name: /يراجع الرخص/ }).click(); await expect(bar).toContainText('مسؤول الامتثال'); await page.goto('./#/ar/admin'); await page.getByRole('link', { name: /سالم/ }).first().click();
+  const url = page.url(); await page.getByRole('button', { name: /علّق/ }).first().waitFor(); await page.getByLabel('سبب الإجراء').fill('تجربة في نسختي'); await page.getByRole('button', { name: 'علّق الرخصة' }).click(); await expect(page.getByRole('button', { name: 'علّق الرخصة' })).toHaveCount(0); await page.goto('./#/ar/guides/salem'); await expect(page.getByText('هذه الصفحة غير موجودة')).toBeVisible(); expect(url).toContain('providers');
+  const other = await device(browser); await other.goto('./#/ar/guides/salem'); await expect(other.getByRole('heading', { level: 1 })).toContainText('سالم');
+  await bar.getByRole('button', { name: 'عد إلى الموقع' }).click(); await expect(page.getByRole('note')).toHaveCount(0); await page.goto('./#/ar/guides/salem'); await expect(page.getByRole('heading', { level: 1 })).toContainText('سالم');
 });
