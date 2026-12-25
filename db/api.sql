@@ -212,7 +212,7 @@ create or replace function office_bookings(p_lang text, p_provider uuid) returns
 ) t $$;
 
 create or replace function office_booking(p_lang text, p_provider uuid, p_booking uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
-  select b.id, b.reference, b.status::text, b.starts_at, b.ends_at, b.party, b.guest_name, b.units, b.request, b.provider_id, b.cancelled_by, b.cancel_reason, b.started_at, b.finished_at, can_message(b) can_message,
+  select b.id, b.reference, b.status::text, b.starts_at, b.ends_at, b.party, b.guest_name, b.units, b.request, b.provider_id, b.cancelled_by, b.cancel_reason, b.started_at, b.finished_at, may_write(b) can_message,
     b.snapshot -> 'experience' ->> ('title_' || p_lang) title, b.snapshot -> 'experience' ->> ('meeting_' || p_lang) meeting,
     b.status = 'confirmed' and now() between b.starts_at - make_interval(mins => (select value::text::int from settings where key = 'start_early_minutes')) and b.ends_at can_start,
     b.status = 'confirmed' and now() >= b.starts_at + make_interval(mins => (select value::text::int from settings where key = 'no_show_minutes')) can_mark
@@ -324,7 +324,23 @@ create or replace function send_application(p_kind provider_kind, p_name text, p
   insert into provider_applications (kind, display_name, license_number, license_category, license_expires_on, registration_number, languages, base_destination, bio)
   values (p_kind, p_name, p_license, p_category, p_expires, p_registration, p_languages, p_base, p_bio) $$;
 
-revoke execute on function demo_list(text),
+-- The guest charter: permission for pictures, the health note, and urgent reports
+create or replace function trip_care(p_booking uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select (select to_jsonb(n.items) from care_notes n where n.booking_id = p_booking) items, (select value::text::int from settings where key = 'care_hours_after') hours,
+    (select to_jsonb(c) || jsonb_build_object('remove_by', c.withdrawn_at + make_interval(hours => (select value::text::int from settings where key = 'photo_remove_hours')), 'until', c.agreed_at + make_interval(days => c.days), 'over', c.agreed_at + make_interval(days => c.days) < now()) from photo_consents c where c.booking_id = p_booking) photo,
+    exists (select 1 from quiet_bookings q where q.booking_id = p_booking) quiet
+) t $$;
+
+create or replace function my_reports(p_booking uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select id, kind, note, status, answer, at from urgent_reports where booking_id = p_booking and sender = auth.uid() order by at desc
+) t $$;
+
+create or replace function report_queue(p_lang text) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
+  select r.id, r.kind, r.note, r.status, r.answer, r.side, r.at, b.reference, b.snapshot -> 'experience' ->> ('title_' || p_lang) title, exists (select 1 from quiet_bookings q where q.booking_id = r.booking_id) quiet
+  from urgent_reports r join bookings b on b.id = r.booking_id where r.status <> 'closed' and has_role('admin', 'super_admin') order by r.status <> 'open', r.kind not in ('danger', 'hurt', 'harassment'), r.at limit 100
+) t $$;
+
+revoke execute on function demo_list(text), trip_care(uuid), my_reports(uuid), report_queue(text),
   me(),
   destination_list(text),
   experience_cards(text, text, text, text, text, date, int, text, int),
@@ -394,7 +410,7 @@ revoke execute on function demo_list(text),
 
 grant execute on function demo_list(text), extra_list(uuid), opening_list(text), me(), destination_list(text), experience_cards(text, text, text, text, text, date, int, text, int), provider_cards(text, provider_kind, text, text, text), experience_page(text, text), open_times(uuid, int, int), full_times(uuid, int, int), extra_offers(text, text), day_options(text, date, int), plan_lines(text, jsonb, int), current_policy(), provider_page(text, text, provider_kind), provider_offers(text, uuid), tr(text, text, text), tr(text, text[], text[]) to anon;
 
-grant execute on function demo_list(text), me(),
+grant execute on function demo_list(text), trip_care(uuid), my_reports(uuid), report_queue(text), me(),
   destination_list(text),
   experience_cards(text, text, text, text, text, date, int, text, int),
   provider_cards(text, provider_kind, text, text, text),

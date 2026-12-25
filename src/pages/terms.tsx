@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 import { href, go, Link, useApp } from '../router';
+import { By, Photo } from '../components/photo';
+import { Curtains, TryIt } from '../components/promise';
 import data from '../terms.json';
 import './terms.css';
 
@@ -21,9 +23,10 @@ export default function TermsPage() {
   const d = data, partner = role !== 'guest';
   return (
     <div className="tm mx-auto max-w-5xl px-3 py-5 sm:py-9" lang="ar" dir="rtl">
-      <header className="panel-dark tm-top"><p className="tm-draft">{d.intro.status}</p><h1>{d.intro.title}</h1><p className="tm-sub">{d.intro.sub}</p><p className="tm-idea">{d.intro.idea}</p></header>
+      <header className="panel-dark tm-top"><Photo name="majlis" plain eager className="tm-photo" sizes="(min-width: 64rem) 62rem, 96vw" /><h1>{d.intro.title}</h1><p className="tm-sub">{d.intro.sub}</p><p className="tm-idea">{d.intro.idea}</p><p className="tm-draft">{d.intro.status}</p><By name="majlis" className="tm-by" /></header>
       <nav aria-label="من أنت؟" className="tabs tm-tabs">{roles.map(([r, name]) => <a key={r} href={href(l, 'terms', { for: r })} aria-current={r === role ? 'page' : undefined} onClick={(e) => { e.preventDefault(); go(href(l, 'terms', { for: r }), true); }}>{name}</a>)}</nav>
 
+      {!partner && <Vow />}
       {!partner ? <section className="panel tm-sec"><h2>ما نلتزم لك به عند بدء التشغيل</h2><ol className="tm-promises">{d.guest.map((x) => <li key={x}>{x}</li>)}</ol><p className="tm-print-off"><Link to="trust" className="link">كيف أحجز وأشتكي؟ المساعدة والأمان</Link></p></section>
         : <section className="panel tm-sec"><h2>في دقيقة واحدة</h2><div className="tm-two"><div><h3>افعل دائمًا</h3><ul className="tm-do">{d.quick[role].do.map((x) => <li key={x}>{x}</li>)}</ul></div><div><h3>لا تفعل أبدًا</h3><ul className="tm-never">{d.quick[role].never.map((x) => <li key={x}>{x}</li>)}</ul></div></div></section>}
 
@@ -51,9 +54,13 @@ export default function TermsPage() {
 function Clause({ a }: { a: Item }) {
   return <details className="tm-clause"><summary><span className="tm-no">{a.n}</span>{a.t}</summary><p>{a.x}</p><p className="tm-why">{a.w}</p><p className="tm-basis"><span className={`tm-tag tm-${a.k}`}>{kind[a.k]}</span>{a.s.map(([n, art]) => { const s = data.sources.find((x) => x.n === n)!; return <a key={`${n}${art}`} href={s.url} rel="noreferrer">{s.title}{art ? `، ${art}` : ''}</a>; })}</p></details>;
 }
+function Vow() {
+  const v = useApp().t.vow;
+  return <><Curtains /><section className="panel tm-sec tm-print-off"><h2>{v.tryTitle}</h2><p className="tm-lead">{v.tryLead}</p><TryIt /></section></>;
+}
 function English() {
   const e = data.en;
-  return <div className="tm mx-auto max-w-5xl px-3 py-5 sm:py-9"><header className="panel-dark tm-top"><p className="tm-draft">{e.status}</p><h1>{e.title}</h1><p className="tm-sub">{e.sub}</p><p className="tm-idea">{e.idea}</p></header>
+  return <div className="tm mx-auto max-w-5xl px-3 py-5 sm:py-9"><header className="panel-dark tm-top"><Photo name="majlis" plain eager className="tm-photo" sizes="(min-width: 64rem) 62rem, 96vw" /><h1>{e.title}</h1><p className="tm-sub">{e.sub}</p><p className="tm-idea">{e.idea}</p><p className="tm-draft">{e.status}</p><By name="majlis" className="tm-by" /></header><Vow />
     <section className="panel tm-sec"><h2>What every partner owes you</h2><ol className="tm-promises">{e.guest.map((x) => <li key={x}>{x}</li>)}</ol></section>
     <section className="panel tm-sec"><h2>Seven principles</h2><dl className="tm-roots">{e.principles.map(([n, x]) => <div key={n}><dt>{n}</dt><dd>{x}</dd></div>)}</dl><p className="mt-6"><a href={href('ar', 'terms')} className="link" hrefLang="ar">Read the full terms in Arabic</a></p></section></div>;
 }

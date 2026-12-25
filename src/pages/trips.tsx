@@ -5,6 +5,7 @@ import { Facts, Narrow } from '../components/ui';
 import { run, useRead } from '../db';
 import { day, money, num, people, time, today, weekday } from '../i18n';
 import { go, href, Link, useApp } from '../router';
+import { SafeStrip, TripCare, Urgent } from '../components/care';
 import { TripExtras } from '../components/extras';
 import { RequestSeen, type Request } from '../components/request';
 import { byDay, riyadhDay, units } from '../unit';
@@ -101,11 +102,14 @@ export function Trip({ id }: { id: string }) {
       <p className="text-stone/75">{b.ref} <bdi className="font-medium">{k.reference}</bdi></p>
       <h1 className="text-4xl">{k.status === 'confirmed' ? b.confirmedTitle : e[`title_${l}`]}</h1>
       <p className={`mt-4 note ${k.status === 'confirmed' ? '' : 'note-warm'}`}><span className="font-semibold">{b.status[k.status]}</span>{k.cancelled_by && <span className="block">{b.by[k.cancelled_by]}{k.cancel_reason !== '-' && <>. {t.account.reason}: <bdi>{k.cancel_reason}</bdi></>}</span>}</p>
+      {['confirmed', 'in_progress'].includes(k.status) && <SafeStrip id={id} />}
       {k.status === 'confirmed' && <BeforeTrip id={id} code={k.start_code} canMove={k.can_move} changes={k.changes} />}
       {k.status === 'in_progress' && <p className="mt-4">{t.trip.running}</p>}
       {k.status === 'cancelled' && k.cancelled_by === 'provider' && <p className="mt-3">{t.day.declined} <Link to="search" params={{ category: e.category, not: k.slug ?? undefined, date: riyadhDay(k.starts_at) >= today() ? riyadhDay(k.starts_at) : undefined }} className="link">{t.day.replace}</Link></p>}
       <TripExtras id={id} stopped={k.status === 'cancelled'} /><RequestSeen value={k.request} />
       <Messages id={id} open={k.can_message} />
+      <TripCare id={id} live={['confirmed', 'in_progress'].includes(k.status)} after={k.status === 'completed'} />
+      {k.can_message && <Urgent id={id} />}
       <h2 className="mt-9 text-2xl">{b.passport}</h2><p className="mt-1 mb-4 text-stone/80">{b.passportText}</p>
       <Facts rows={[[t.work.experience, e[`title_${l}`]], [b.when, `${weekday(k.starts_at, l)} ${time(k.starts_at, l)}`], [b.party, people(k.party, l)], ...(byDay(e.price_unit) ? [[e.price_unit === 'night' ? t.svc.nights : t.svc.days, units(k.units, e.price_unit, t, l)] as [string, string]] : []), [x.meeting, e[`meeting_${l}`]], [b.seller, s.seller[`name_${l}`]], [b.licence, s.seller.license_number], [b.checked, day(new Date(s.seller.checked_at), l)],
         ...(s.lead ? [[b.lead, s.lead[`name_${l}`]] as [string, string]] : []), [b.version, num(s.version)], [x.includes, e[`includes_${l}`].join(l === 'ar' ? '، ' : ', ') || '—'], [x.excludes, e[`excludes_${l}`].join(l === 'ar' ? '، ' : ', ') || '—'], [x.safety, e[`safety_${l}`]], [b.total, money(k.total_halalas, l)]]} />

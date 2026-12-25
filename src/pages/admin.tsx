@@ -1,4 +1,5 @@
 import { InvestQueue } from './invest';
+import { ReportQueue } from '../components/care';
 import { JobQueue } from './jobs';
 import type { ReactNode } from 'react';
 import { NotFound } from '../app';
@@ -26,6 +27,7 @@ export function Admin({ me }: { me: Me }) {
     <div className="mx-auto grid max-w-6xl gap-3 px-3 py-6 sm:gap-4 sm:py-10 lg:grid-cols-[1.4fr_1fr]">
       <div className="px-2 pb-3 lg:col-span-2"><h1 className="text-5xl">{a.title}</h1>{!decides(me) && <p className="mt-2">{a.decidesContent}</p>}</div>
       <div className="grid content-start gap-3 sm:gap-4">
+        {!decides(me) && <ReportQueue />}
         <section className="panel p-5 sm:p-7"><h2 className="mb-4 text-2xl">{a.queue}</h2>{queue && (queue.length ? <ul className={ul}>{queue.map((q) => row(q.id, `admin/${q.id}`, q.display_name, t.provider[q.kind as 'guide'] + sep + day(q.created_at, l), <span className="link">{a.review}</span>))}</ul> : <p>{a.empty}</p>)}</section>
         {!decides(me) && <section className="panel p-5 sm:p-7"><h2 className="mb-4 text-2xl">{t.book.attention}</h2>{attention && (attention.length ? <ul className={ul}>{attention.map((b) => <li key={b.id} className="py-2.5"><span className="block font-semibold">{b.title}</span><span className="text-sm"><bdi>{b.reference}</bdi>{sep}<span className="text-danger">{b.why === 'licence' ? t.book.attentionLicence : b.why === 'money' ? t.book.attentionMoney : t.trip.attentionNotStarted}</span></span></li>)}</ul> : <p>{t.book.noAttention}</p>)}</section>}
         {!decides(me) && <section className="panel p-5 sm:p-7"><h2 className="mb-4 text-2xl">{a.content}</h2>{content && (content.length ? <ul className={ul}>{content.map((c) => row(c.id, `admin/content/${c.id}`, c.title, `${c.name}${sep}${a.version} ${c.version}`, <span className="link">{a.review}</span>))}</ul> : <p>{a.noContent}</p>)}</section>}

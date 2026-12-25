@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { NotFound } from '../app';
 import { ActionForm, Area, Field, Select, Submit } from '../components/form';
+import { OfficeCare, Urgent } from '../components/care';
 import { TripExtras } from '../components/extras';
 import { RequestSeen } from '../components/request';
 import { Facts, Narrow } from '../components/ui';
@@ -59,7 +60,9 @@ export function OfficeBooking({ p, id }: { p: Office; id: string }) {
       {p.editor && r.status === 'in_progress' && <section className="mt-8"><p className="mb-4">{m.finishText}</p><ActionForm action={act(() => run('finish_trip', { booking: id }))} errors={t.errors}><Submit>{m.finishGo}</Submit></ActionForm></section>}
       <RequestSeen value={r.request} title={t.req.seen} />
       <TripExtras id={id} office={p.editor && ['confirmed', 'in_progress', 'completed'].includes(r.status)} />
+      {p.editor && ['confirmed', 'in_progress', 'completed'].includes(r.status) && <OfficeCare id={id} />}
       <Messages id={id} open={r.can_message && p.editor} />
+      {p.editor && ['confirmed', 'in_progress', 'completed'].includes(r.status) && <Urgent id={id} office />}
     </div>
   );
 }
