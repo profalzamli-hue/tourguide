@@ -1,6 +1,8 @@
 import { NotFound } from '../app';
 import { ActionForm, Area, Choices, Select, Submit, Tick } from '../components/form';
 import { By, Photo, photos } from '../components/photo';
+import { PartnerTabs } from '../components/mine';
+import { Decisions } from '../components/review';
 import { Roles } from '../components/roles';
 import { Narrow } from '../components/ui';
 import { run, useRead, type Me } from '../db';
@@ -17,16 +19,17 @@ export function Jobs() {
   const to = k === 'invest' ? 'invest' : k === 'guide' || k === 'company' ? 'apply' : `jobs/${k}`, closed = open === false;
   return (
     <div className="mx-auto max-w-6xl px-3 py-7 sm:py-12">
-      <h1 className="max-w-4xl px-2 text-4xl sm:text-6xl">{w.title}</h1><p className="mt-3 mb-6 max-w-2xl px-2 text-lg">{w.lead}</p>
+      <PartnerTabs at="jobs" /><h1 className="max-w-4xl text-3xl sm:text-5xl">{w.title}</h1><p className="mt-3 mb-6 max-w-2xl text-lg">{w.lead}</p>
       <div className="grid gap-3 sm:gap-4 lg:grid-cols-[19rem_1fr]">
-        <nav aria-label={t.nav2.jobs}><ul className="grid grid-cols-2 gap-2 lg:grid-cols-1">{paths.map(([x, , n]) => <li key={x} className="max-lg:last:col-span-2"><a href={href(l, 'jobs', { path: x })} onClick={(e) => { e.preventDefault(); go(href(l, 'jobs', { path: x }), true); }} aria-current={x === k ? 'true' : undefined} className="path"><span className="font-display text-lg leading-snug">{w.paths[x].name}</span><span className="text-sm opacity-80">{w[n]}</span></a></li>)}</ul></nav>
+        <nav aria-label={t.nav2.jobs} className="grid content-start gap-5">{(['kindPartner', 'kindJob', 'kindInvest'] as const).map((kind) => <div key={kind}><h2 className="mb-2 font-sans text-lg font-semibold">{w[kind]}</h2><ul className="grid grid-cols-2 gap-2 lg:grid-cols-1">{paths.filter(([, , n]) => n === kind).map(([x]) => <li key={x} className="max-lg:only:col-span-2"><a href={href(l, 'jobs', { path: x })} onClick={(e) => { e.preventDefault(); go(href(l, 'jobs', { path: x }), true); }} aria-current={x === k ? 'true' : undefined} className="path"><span className="leading-snug font-medium">{w.paths[x].name}</span></a></li>)}</ul></div>)}</nav>
         <article className="panel overflow-hidden" aria-live="polite">
-          <div className="relative isolate grid min-h-72 content-end text-ivory sm:min-h-96"><Photo key={picture} name={photos[picture] ? picture : 'ridge'} plain className="show-in absolute inset-0 -z-10 h-full" sizes="(min-width: 64rem) 62rem, 96vw" /><span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-[#0b1007]/95 via-[#0b1007]/40 to-transparent" /><div className="p-6 sm:p-9"><h2 className="text-3xl font-light text-ivory! sm:text-5xl">{p.name}</h2><p className="mt-2 max-w-2xl text-xl">{p.line}</p></div><By name={photos[picture] ? picture : 'ridge'} className="end-4 top-4" /></div>
+          <div className="relative isolate grid min-h-72 content-end text-ivory sm:min-h-96"><Photo key={picture} name={photos[picture] ? picture : 'ridge'} plain className="show-in absolute inset-0 -z-10 h-full" sizes="(min-width: 64rem) 62rem, 96vw" /><span aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-[#061413]/95 via-[#061413]/40 to-transparent" /><div className="p-6 sm:p-9"><h2 className="text-3xl text-ivory! sm:text-5xl">{p.name}</h2><p className="mt-2 max-w-2xl text-xl">{p.line}</p></div><By name={photos[picture] ? picture : 'ridge'} className="end-4 top-4" /></div>
           <div className="grid gap-7 p-6 sm:p-9 md:grid-cols-3">{([[w.needs, p.needs], [w.papers, p.papers]] as [string, string[]][]).map(([h, xs]) => <section key={h}><h3 className="mb-2 text-xl">{h}</h3><ul className="list-disc ps-5 marker:text-copper">{xs.map((x) => <li key={x}>{x}</li>)}</ul></section>)}<section><h3 className="mb-2 text-xl">{w.next}</h3><ol className="list-decimal ps-5 marker:font-semibold marker:text-forest">{p.next.map((x) => <li key={x}>{x}</li>)}</ol></section></div>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3 px-6 pb-7 sm:px-9">{closed ? <p className="note note-warm">{t.jobs.closed}</p> : <Link to={to} params={k === 'guide' || k === 'company' ? { kind: k } : undefined} className="btn btn-lime">{k === 'invest' ? t.jobs.invest.cta : w.apply}</Link>}{k !== 'support' && k !== 'invest' && <Link to="terms" params={{ for: k === 'guide' ? 'guide' : 'company' }} className="link inline-grid min-h-11 content-center">{t.nav2.termsRead}</Link>}<p className="min-w-56 flex-1 text-sm">{w.track} {w.demo}</p></div>
         </article>
       </div>
       <div className="mt-4"><Roles to="partner" /></div>
+      <div className="mt-10 max-w-3xl"><Decisions only={['commission', 'payout', 'answer', 'licence']} /></div>
     </div>
   );
 }

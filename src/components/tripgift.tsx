@@ -17,7 +17,7 @@ export function TripGift() {
   const { locale: l } = useApp(), s = shopText(l), { ready, missing, whole, total } = useWhole(), chosen = productOf(useBag().gift), level = whole ? levelOf(total) : undefined;
   if (!ready) return null;
   const fits = chosen && level && chosen.price <= level.gift;
-  return <section className="mt-5 grid grid-cols-[5rem_1fr] items-center gap-4 rounded-[1.35rem] bg-[#edf1c4] p-3" aria-label={s.day}>
+  return <section className="mt-5 grid grid-cols-[5rem_1fr] items-center gap-4 rounded-xl bg-[#e4efed] p-3" aria-label={s.day}>
     <img src={`shop/s/${fits ? chosen.id : 'box'}.webp`} alt="" width="480" height="480" loading="lazy" className="aspect-square rounded-2xl object-cover" />
     <div><p className="font-display text-lg">{fits ? `${s.gift}: ${chosen.name[l]}` : s.day}</p>
       <p>{!whole ? <>{s.dayMissing} {missing.map((k, i) => <span key={k}>{i > 0 && s.and}<Link to="search" params={{ category: doorOf[k] }} className="link">{s.parts[k]}</Link></span>)}</> : level ? <>{s.dayFull} <bdi>{money(level.gift * 100, l)}</bdi></> : s.dayLow}</p>

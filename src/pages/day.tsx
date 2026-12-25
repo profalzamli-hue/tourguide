@@ -1,3 +1,4 @@
+import { MineTabs } from '../components/mine';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Skeleton } from '../components/cards';
 import { DateInput } from '../components/form';
@@ -59,7 +60,7 @@ export function Day() {
   const doors = [...new Set(shelf?.map((o) => o.door))], seen = shelf?.filter((o) => !door || o.door === door);
   return (
     <div className="mx-auto max-w-6xl px-3 py-7 sm:py-12">
-      <h1 className="px-2 text-5xl sm:text-6xl">{d.title}</h1><p className="mt-3 max-w-2xl px-2 text-lg">{d.lead}</p>
+      <MineTabs at="day" /><h1 className="text-3xl sm:text-5xl">{d.title}</h1><p className="mt-2 max-w-2xl text-lg">{d.lead}</p>
       <div className="mt-6 grid items-start gap-4 lg:grid-cols-[1fr_1.15fr]">
         <section className="panel p-4 sm:p-6 lg:sticky lg:top-[calc(var(--roof)+1rem)] lg:order-2 lg:max-h-[calc(100dvh-var(--roof)-2.5rem)] lg:overflow-y-auto" aria-labelledby="plan">
           <div className="flex flex-wrap items-center justify-between gap-3"><h2 id="plan" className="text-2xl">{d.plan}</h2>
@@ -68,7 +69,7 @@ export function Day() {
             <ol className="day-line mt-5 grid gap-3">{lines.map((x, i) => (
               <li key={`${x.slug}${+x.starts_at}`} data-bad={!x.ok || !!x.clash || undefined}>
                 {(i === 0 || riyadhDay(lines[i - 1].starts_at) !== riyadhDay(x.starts_at)) && <p className="mb-2 font-display text-lg">{weekday(x.starts_at, l)}</p>}
-                <article className="grid grid-cols-[5.5rem_1fr] gap-3 rounded-[1.35rem] bg-white p-2.5 sm:grid-cols-[7.5rem_1fr]">
+                <article className="grid grid-cols-[5.5rem_1fr] gap-3 rounded-xl bg-white p-2.5 sm:grid-cols-[7.5rem_1fr]">
                   <ExpPhoto scene={x.scene} plain className="h-full min-h-28 rounded-2xl" />
                   <div className="grid content-start gap-1 py-1 pe-2"><p className="font-medium text-forest">{byDay(x.price_unit) ? units(x.units, x.price_unit, t, l) : <><bdi>{time(x.starts_at, l)}</bdi>{x.category !== 'gift' && <> {t.svc.until} <bdi>{time(x.ends_at, l)}</bdi></>}</>}</p>
                     <h3 className="text-lg leading-snug"><Link to={`experiences/${x.slug}`} className="hover:underline hover:underline-offset-4">{x.title}</Link></h3>
@@ -84,7 +85,7 @@ export function Day() {
                     {byDay(x.price_unit) && <span className="flex items-center gap-2" role="group" aria-label={x.price_unit === 'night' ? t.svc.nights : t.svc.days}><button className="step" aria-label={t.svc.lessDay} disabled={x.units <= 1} onClick={() => plan.set(x.item.key, { units: x.units - 1 })}>−</button><output className="min-w-20 text-center">{units(x.units, x.price_unit, t, l)}</output><button className="step" aria-label={t.svc.moreDay} disabled={x.units >= 14} onClick={() => plan.set(x.item.key, { units: x.units + 1 })}>+</button></span>}
                     <div className="flex flex-wrap items-start justify-between gap-x-4">
                       <More open={missing(x)}><summary className="link min-h-11 cursor-pointer content-center">{d.details}</summary><div className="grid gap-3 pt-1 pb-2"><RequestFields category={x.category} value={x.item.request} onChange={(request) => plan.set(x.item.key, { request })} />
-                        {x.extras.map((e) => <div key={e.kind}><label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-[#b9bea9] p-2.5 has-checked:border-forest has-checked:bg-[#edf1c4]"><input type="checkbox" className="size-5 accent-forest" checked={e.on} onChange={(v) => plan.set(x.item.key, { kinds: v.target.checked ? [...x.item.kinds, e.kind] : x.item.kinds.filter((k) => k !== e.kind) })} /><ExtraIcon kind={e.kind} /><span className="flex-1">{t.extras[e.kind].name}</span><bdi className="font-medium">{money(e.price_halalas, l)}</bdi></label>
+                        {x.extras.map((e) => <div key={e.kind}><label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-[#b3c1be] p-2.5 has-checked:border-forest has-checked:bg-[#e4efed]"><input type="checkbox" className="size-5 accent-forest" checked={e.on} onChange={(v) => plan.set(x.item.key, { kinds: v.target.checked ? [...x.item.kinds, e.kind] : x.item.kinds.filter((k) => k !== e.kind) })} /><ExtraIcon kind={e.kind} /><span className="flex-1">{t.extras[e.kind].name}</span><bdi className="font-medium">{money(e.price_halalas, l)}</bdi></label>
                           {e.kind === 'gift' && e.on && <label className="mt-2 grid gap-1 font-medium">{t.extras.hotel}<input className="input font-normal" value={x.item.hotel} maxLength={80} autoComplete="off" onChange={(v) => plan.set(x.item.key, { hotel: v.target.value })} /></label>}</div>)}</div></More>
                       <button className="link min-h-11" onClick={() => plan.drop(x.item.key)}>{d.remove}<span className="sr-only"> {x.title}</span></button>
                     </div>

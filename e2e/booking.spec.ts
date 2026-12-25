@@ -12,13 +12,13 @@ test('visitor chooses, logs in, sees a declined payment, pays, and cancels with 
   await page.goto('./#/ar/experiences/old-abha-morning');
   await page.getByRole('button', { name: 'شخص إضافي' }).click();
   const chosen = await page.locator('.slot').nth(3).locator('span').first().textContent(), seats = await page.locator('.slot').nth(3).textContent();
-  await page.locator('.slot').nth(3).click(); await page.getByRole('button', { name: 'سجّل الدخول للحجز' }).click();
+  await page.locator('.slot').nth(3).click(); await page.getByRole('button', { name: 'عندي حساب' }).click();
   await expect(page.getByText('ادخل بحساب سائح لإكمال حجزك')).toBeVisible(); await page.getByRole('button', { name: /نورة/ }).click();
   await expect(page.locator('.slot:has(:checked)')).toContainText(chosen!); await expect(page.getByText('540 ر.س').first()).toBeVisible();
   await page.getByRole('button', { name: 'احجز المقاعد' }).dblclick(); // an impatient double tap
   await expect(page.getByRole('heading', { name: 'إتمام الحجز' })).toBeVisible(); await expect(page.getByRole('timer')).toHaveText(/^(10:00|9:5\d)$/); await shot(page, 'b-checkout');
   await page.getByRole('button', { name: 'ادفع تجريبيًا' }).click(); await expect(page.getByText('وافق على السعر وشروط الإلغاء أولًا')).toBeVisible();
-  await page.getByRole('checkbox').check(); await page.getByRole('button', { name: 'جرّب دفعًا مرفوضًا' }).click(); await expect(page.getByText('رُفض الدفع. مقاعدك ما زالت محفوظة')).toBeVisible();
+  await page.getByRole('checkbox').check(); await page.getByText('لفريق سبر').click(); await page.getByRole('button', { name: 'جرّب دفعًا مرفوضًا' }).click(); await expect(page.getByText('رُفض الدفع. مقاعدك ما زالت محفوظة')).toBeVisible();
   await page.goto('./#/ar/trips'); await expect(page.getByRole('link', { name: /أكمل الدفع/ })).toHaveCount(1); await page.getByRole('link', { name: /أكمل الدفع/ }).click();
   await page.getByRole('checkbox').check(); await page.getByRole('button', { name: 'ادفع تجريبيًا' }).click();
   await expect(page.getByRole('heading', { name: 'رحلتك مؤكدة' })).toBeVisible(); await expect(page.getByText('DEMO-101')).toBeVisible(); await expect(page.getByText('وصل تأكيد الدفع')).toBeVisible(); await shot(page, 'b-trip');

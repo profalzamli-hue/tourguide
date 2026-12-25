@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { NotFound } from '../app';
-import { ActionForm, Area, Choices, failure, Field, read, Select, Submit, type State } from '../components/form';
+import { ActionForm, Area, Choices, failure, Field, read, Select, Submit, Tick, type State } from '../components/form';
+import { OfficeQuestions, Reviews, smallFace } from '../components/trust';
 import { Facts } from '../components/ui';
 import { changed, run, useRead } from '../db';
 import { day, num, time, today, weekday } from '../i18n';
@@ -40,7 +41,7 @@ export function Work() {
       </nav>
       {!p.editor && <p className="mb-8 note note-warm">{w.viewOnly}</p>}
       {tab === 'overview' ? <Overview p={p} /> : <div className="panel p-5 sm:p-9">
-      {tab === 'bookings' && (parts[2] ? <OfficeBooking p={p} id={parts[2]} /> : <OfficeBookings p={p} />)}
+      {tab === 'bookings' && (parts[2] ? <OfficeBooking p={p} id={parts[2]} /> : <div className="grid gap-12"><OfficeBookings p={p} />{p.editor && <OfficeQuestions provider={p.id} />}<Reviews provider={p.id} office={p.editor} /></div>)}
       {tab === 'calendar' && <Calendar p={p} />}
       {tab === 'experiences' && (parts[2] ? <Editor key={parts[2]} p={p} id={parts[2]} /> : <Experiences p={p} />)}
       {tab === 'profile' && <Profile p={p} />}
@@ -194,6 +195,7 @@ function Profile({ p }: { p: Office }) {
   if (!p.editor) return <p>{p[`bio_${l}`]}</p>;
   return (
     <div className="grid max-w-xl gap-12">
+      <Person p={p} />
       <div><p className="mb-6">{w.profileText}</p>
         <ActionForm action={act(async (f) => {
           const fields: Record<string, string> = {};
@@ -211,6 +213,24 @@ function Profile({ p }: { p: Office }) {
       <OfficeExtras p={p} />
     </div>
   );
+}
+
+/** What makes a guide a person to the visitor. All of it optional, the picture above all. */
+function Person({ p }: { p: Office }) {
+  const { t, locale: l } = useApp(), w = t.person, act = useAct(), [face, setFace] = useState<string>(), [wrong, setWrong] = useState(false);
+  const x = useRead<{ face: string | null }>('provider_page', { p_lang: l, p_slug: p.slug, p_kind: p.kind })?.[0], ar = useRead('provider_page', { p_lang: 'ar', p_slug: p.slug, p_kind: p.kind })?.[0], en = useRead('provider_page', { p_lang: 'en', p_slug: p.slug, p_kind: p.kind })?.[0];
+  if (!x || !ar || !en) return null;
+  const send = (picture: string | null, f: Record<string, any>) => run('save_person', { provider: p.id, quote_ar: f.quote_ar, quote_en: f.quote_en, known_ar: f.known_ar, known_en: f.known_en, since_year: f.since ? Number(f.since) : null, face: picture, agree: f.agree === 'yes' });
+  const now = { quote_ar: ar.quote, quote_en: en.quote, known_ar: ar.known, known_en: en.known, since: ar.since_year };
+  return <section><h2 className="text-2xl">{w.title}</h2><p className="mt-1 mb-5">{w.text}</p>
+    <ActionForm action={act(async (f) => {
+      const bad: Record<string, string> = {}; for (const [k, n] of [['quote_ar', 160], ['quote_en', 160], ['known_ar', 120], ['known_en', 120]] as const) if (f[k].length > n) bad[k] = 'too_long'; if (f.since && !(/^\d{4}$/.test(f.since) && Number(f.since) >= 1960 && Number(f.since) <= Number(today().slice(0, 4)))) bad.since = 'since_year'; if (face && f.agree !== 'yes') bad.agree = 'face_agree';
+      if (Object.keys(bad).length) return { fields: bad }; await send(face ?? null, f); setFace(undefined); return null;
+    }, true)} errors={t.errors} saved={w.saved}>
+      <div className="grid gap-2"><label htmlFor="face" className="font-medium">{w.face}</label><div className="flex items-center gap-4">{(face ?? x.face) && <img src={face ?? x.face!} alt="" className="size-24 rounded-xl object-cover" />}<input id="face" type="file" accept="image/*" className="min-w-0 flex-1" onChange={(e) => { const file = e.target.files?.[0]; setWrong(false); if (file) smallFace(file).then(setFace, () => setWrong(true)); }} /></div><p className="text-sm">{w.faceHint}</p>{wrong && <p role="alert" className="text-danger">{t.errors.face_file}</p>}</div>
+      {face && <Tick name="agree" label={w.agree} />}
+      <Field name="quote_ar" label={w.quoteAr} hint={w.quoteHint} initial={now.quote_ar} /><Field name="quote_en" label={w.quoteEn} hint={w.quoteHint} initial={now.quote_en} /><Field name="known_ar" label={w.knownAr} hint={w.knownHint} initial={now.known_ar} /><Field name="known_en" label={w.knownEn} hint={w.knownHint} initial={now.known_en} /><Field name="since" label={w.since} inputMode="numeric" ltr initial={now.since ? String(now.since) : ''} /><Submit>{w.save}</Submit></ActionForm>
+    {x.face && !face && <div className="mt-3"><Button run={() => send('', { ...now, agree: 'no' })}>{w.remove}</Button></div>}</section>;
 }
 
 function Team({ p }: { p: Office }) {

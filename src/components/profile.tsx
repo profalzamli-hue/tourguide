@@ -22,13 +22,13 @@ export function MountainProfile({ destinations, selected, t }: { destinations: D
     <div className="relative h-[18.5rem] sm:h-[23rem]" dir="ltr">
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden>
         <defs>
-          <linearGradient id="land" x2="0" y2="1"><stop stopColor="#cfd944" stopOpacity=".26" /><stop offset=".55" stopColor="#7c9a4c" stopOpacity=".1" /><stop offset="1" stopColor="#7c9a4c" stopOpacity="0" /></linearGradient>
-          <linearGradient id="ridge" x2="1"><stop stopColor="#8aa03a" /><stop offset=".3" stopColor="#dfe85c" /><stop offset="1" stopColor="#9fb350" /></linearGradient>
+          <linearGradient id="land" x2="0" y2="1"><stop stopColor="#f3b62f" stopOpacity=".26" /><stop offset=".55" stopColor="#5f938c" stopOpacity=".1" /><stop offset="1" stopColor="#5f938c" stopOpacity="0" /></linearGradient>
+          <linearGradient id="ridge" x2="1"><stop stopColor="#b5742a" /><stop offset=".3" stopColor="#f3b62f" /><stop offset="1" stopColor="#c88a2d" /></linearGradient>
         </defs>
         <path d={far} fill="#fff" opacity=".035" /><path d={mid} fill="#fff" opacity=".045" />
         <path d={`${ground} V101 H0Z`} fill="url(#land)" />
         <path d={ground} fill="none" stroke="url(#ridge)" strokeWidth="2.5" strokeLinejoin="round" vectorEffect="non-scaling-stroke" className="path-line" />
-        {at && <path d={`M${at.x} ${at.y} V100`} stroke="#fbfcf6" strokeWidth="1" strokeDasharray="3 5" opacity=".45" vectorEffect="non-scaling-stroke" />}
+        {at && <path d={`M${at.x} ${at.y} V100`} stroke="#ffffff" strokeWidth="1" strokeDasharray="3 5" opacity=".45" vectorEffect="non-scaling-stroke" />}
       </svg>
       <nav aria-label={t.home.chart}>
         <ul>
@@ -37,7 +37,7 @@ export function MountainProfile({ destinations, selected, t }: { destinations: D
             if (!s) return null;
             return (
               <li key={d.slug} className="absolute" style={{ left: `${s.x}%`, bottom: `${100 - s.y}%` }}>
-                <Link to="" params={{ d: d.slug }} dir="auto" aria-current={d.slug === selected ? 'true' : undefined} className="pin">
+                <Link to="aseer" params={{ d: d.slug }} dir="auto" aria-current={d.slug === selected ? 'true' : undefined} className="pin">
                   <span className="pin-name">{d.name}</span>
                   <span className="pin-stem" style={{ height: `calc(var(--chart) * ${s.stem / 100})` }} />
                 </Link>

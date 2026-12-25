@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 const shot = (page: import('@playwright/test').Page, name: string) => (process.env.SHOTS ? page.screenshot({ path: `${process.env.SHOTS}/${name}.png`, fullPage: true }) : null);
 test('Asir page leads to trails that state distance, climb and level, and photos name their photographer', async ({ page }) => {
   for (const lang of ['ar', 'en']) for (const p of ['aseer', 'credits', 'experiences/ridge-hike']) {
-    await page.goto(`./#/${lang}/${p}`); await page.locator('h1').waitFor(); if (p === 'aseer') await expect(page.locator('.card')).toHaveCount(6); await page.waitForTimeout(500);
+    await page.goto(`./#/${lang}/${p}`); await page.locator('h1').waitFor(); if (p === 'aseer') await expect(page.locator('.card')).toHaveCount(8); await page.waitForTimeout(500);
     expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations.map((v) => `${lang}/${p} ${v.id} ${v.nodes.map((n) => n.html.slice(0, 120))}`)).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true); await expect(page.locator('a[href*="commons.wikimedia.org"], a[href*="unsplash.com"], a.by').first()).toBeVisible(); await shot(page, `h-${lang}-${p.split('/')[0]}`);
   }

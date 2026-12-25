@@ -14,7 +14,7 @@ test('an investor reads the facts, asks, and is answered in the app', async ({ p
 });
 test('videos load from X only when asked, and only as its embedded post', async ({ page }) => {
   const asked: string[] = []; await page.route(/twitter\.com|x\.com|twimg/, (r) => { asked.push(r.request().url()); return r.fulfill({ contentType: 'text/html', body: "<script>parent.postMessage({'twttr.embed':{method:'twttr.private.resize',params:[{height:777}]}},'*')</script>" }); });
-  await page.goto('./#/ar'); const film = page.locator('.cinema'), frames = film.locator('.frame'); await film.scrollIntoViewIfNeeded(); await page.waitForTimeout(500); expect(asked).toEqual([]);
+  await page.goto('./#/ar/invest'); const film = page.locator('.cinema'), frames = film.locator('.frame'); await film.scrollIntoViewIfNeeded(); await page.waitForTimeout(500); expect(asked).toEqual([]);
   // One tap sets our own pictures moving inside the frame; the next video stops the first.
   await film.getByRole('button', { name: /مقطع: أبها وواديها/ }).first().click(); await expect(frames.nth(0)).toHaveAttribute('data-live', 'true'); await film.getByRole('button', { name: 'المقطع التالي' }).click(); await expect(film.locator('[data-live]')).toHaveCount(0); await film.getByRole('button', { name: /حرّك المشهد. مقطع: سوق الثلاثاء/ }).click(); await expect(film.locator('[data-live]')).toHaveCount(1); await expect(frames.nth(1)).toHaveAttribute('data-live', 'true');
   await page.evaluate(() => scrollTo(0, 0)); await expect(film.locator('[data-live]')).toHaveCount(0); expect(asked).toEqual([]);

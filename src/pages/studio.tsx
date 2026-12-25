@@ -45,7 +45,7 @@ function Curtains({ list, onShow, onMake }: { list: string[]; onShow: (name: str
           <img src={`photos/${name}.webp`} srcSet={srcSetOf(name)} sizes="(min-width: 64rem) 60rem, 100vw" alt="" loading={start === 0 ? 'eager' : 'lazy'} style={{ objectPosition: p.focus }} />
           <button className="absolute inset-0 cursor-pointer rounded-[inherit] outline-offset-[-6px]" aria-label={on ? `${s.full}: ${p[l]}` : p[l]} aria-expanded={on} onClick={() => (on ? onShow(name, false) : setOpen(i))} />
           <span aria-hidden className="curtain-name pointer-events-none">{p[l]}</span>
-          <div inert={!on} className="curtain-text pointer-events-none grid gap-3 bg-linear-to-t from-[#0b1007] via-[#0b1007]/75 to-transparent p-5 pt-20 sm:p-9 sm:pt-36">
+          <div inert={!on} className="curtain-text pointer-events-none grid gap-3 bg-linear-to-t from-[#061413] via-[#061413]/75 to-transparent p-5 pt-20 sm:p-9 sm:pt-36">
             <h2 className="max-w-2xl text-2xl leading-snug text-ivory! sm:text-4xl">{p.head?.[l]}</h2><p className="max-w-xl leading-relaxed sm:text-lg">{p.note?.[l]}</p>
             <div className="pointer-events-auto flex flex-wrap items-center gap-x-5 gap-y-1"><Link to="search" params={{ category: p.trip }} className="btn btn-lime">{s.trips}</Link><button className="min-h-11 underline underline-offset-4" onClick={() => onMake(name)}>{s.makeOf}</button></div>
             <PhotoCredit name={name} short className="pointer-events-auto text-ivory/90" />
@@ -70,7 +70,7 @@ function Show({ list, start, playing, onClose, onMake }: { list: string[]; start
   useEffect(() => { const d = box.current!; d.showModal(); document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = ''; d.close(); }; }, []);
   useEffect(() => { new Image().src = `photos/${list[(at + 1) % list.length]}.webp`; if (!play) return; const timer = setTimeout(() => step(1), 5000); return () => clearTimeout(timer); }, [at, play]);
   return (
-    <dialog ref={box} aria-label={s.title} onCancel={(e) => { e.preventDefault(); onClose(); }} className="m-0 h-dvh max-h-none w-screen max-w-none bg-[#0b1007] text-ivory"
+    <dialog ref={box} aria-label={s.title} onCancel={(e) => { e.preventDefault(); onClose(); }} className="m-0 h-dvh max-h-none w-screen max-w-none bg-[#061413] text-ivory"
       onKeyDown={(e) => { const by = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (by) { setPlay(false); step(l === 'ar' ? -by : by); } }}>
       <div className="grid h-full grid-rows-[1fr_auto]">
         <img key={name} src={`photos/${name}.webp`} alt={p[l]} className="show-in size-full min-h-0 object-contain" />
@@ -107,11 +107,11 @@ function Card({ name, onChoose }: { name: string; onChoose: (n: string) => void 
       const k = Math.max(SIZE / picture.width, SIZE / picture.height), w = picture.width * k, h = picture.height * k, edge = l === 'ar' ? SIZE - 80 : 80, far = SIZE - edge;
       g.drawImage(picture, (SIZE - w) / 2, (SIZE - h) / 2, w, h);
       const shade = g.createLinearGradient(0, SIZE * 0.3, 0, SIZE); shade.addColorStop(0, 'rgb(16 24 10 / 0)'); shade.addColorStop(0.6, 'rgb(16 24 10 / .72)'); shade.addColorStop(1, 'rgb(16 24 10 / .94)'); g.fillStyle = shade; g.fillRect(0, 0, SIZE, SIZE);
-      g.direction = l === 'ar' ? 'rtl' : 'ltr'; g.textAlign = 'start'; g.fillStyle = '#fbfcf6'; g.font = "500 78px 'Alexandria Variable'";
+      g.direction = l === 'ar' ? 'rtl' : 'ltr'; g.textAlign = 'start'; g.fillStyle = '#ffffff'; g.font = "500 78px 'Alexandria Variable'";
       const lines = wrap(g, words.trim(), SIZE - 160); lines.forEach((line, i) => g.fillText(line, edge, SIZE - 190 - (lines.length - 1 - i) * 112));
-      g.fillStyle = '#cfd944'; g.fillRect(80, SIZE - 134, SIZE - 160, 3);
-      g.save(); g.translate(l === 'ar' ? far : far - 236, SIZE - 112); g.scale(0.16, 0.16); g.fillStyle = '#fbfcf6'; g.fill(new Path2D(word.body), 'evenodd'); g.fillStyle = '#d9b077'; g.fill(new Path2D(word.arrow)); g.restore();
-      if (!own) { g.fillStyle = '#fbfcf6'; g.font = "400 25px 'IBM Plex Sans Arabic'"; g.fillText(photos[name].page ? `${t.aseer.photo}: ${authorOf(photos[name], l)}, ${photos[name].licence}` : s.madeShort, edge, SIZE - 78); }
+      g.fillStyle = '#f3b62f'; g.fillRect(80, SIZE - 134, SIZE - 160, 3);
+      g.save(); g.translate(l === 'ar' ? far : far - 236, SIZE - 112); g.scale(0.16, 0.16); g.fillStyle = '#ffffff'; g.fill(new Path2D(word.body), 'evenodd'); g.fillStyle = '#d9b077'; g.fill(new Path2D(word.arrow)); g.restore();
+      if (!own) { g.fillStyle = '#ffffff'; g.font = "400 25px 'IBM Plex Sans Arabic'"; g.fillText(photos[name].page ? `${t.aseer.photo}: ${authorOf(photos[name], l)}, ${photos[name].licence}` : s.madeShort, edge, SIZE - 78); }
     })();
     return () => { live = false; };
   }, [name, own, words, l]);
@@ -124,7 +124,7 @@ function Card({ name, onChoose }: { name: string; onChoose: (n: string) => void 
   return (
     <div className="grid gap-7 md:grid-cols-2 md:gap-12">
       <canvas ref={canvas} width={SIZE} height={SIZE} role="img" aria-label={`${s.preview}: ${own ? s.ownPhoto : photos[name][l]}`} className="aspect-square w-full rounded-3xl bg-sand" />
-      <div className="grid content-start gap-5"><div><h2 tabIndex={-1} className="text-3xl font-light outline-none sm:text-4xl">{s.card}</h2><p className="mt-1">{s.cardText}</p></div>
+      <div className="grid content-start gap-5"><div><h2 tabIndex={-1} className="text-3xl outline-none sm:text-4xl">{s.card}</h2><p className="mt-1">{s.cardText}</p></div>
         <label className="grid gap-1.5 font-medium">{s.words}<input className="input font-normal" maxLength={60} value={words} onChange={(e) => { setWords(e.target.value); setSaved(false); }} /></label>
         <fieldset><legend className="mb-2 font-medium">{s.pick}</legend><div className="grid grid-cols-6 gap-2">{all.map((n) => <label key={n} className="relative block cursor-pointer"><input type="radio" name="card-photo" className="peer absolute inset-0 size-full cursor-pointer opacity-0" checked={!own && n === name} onChange={() => { setOwn(undefined); setSaved(false); onChoose(n); }} /><img src={`photos/s/${n}.webp`} alt={photos[n][l]} loading="lazy" className="aspect-square w-full rounded-xl object-cover outline-offset-2 peer-checked:outline-3 peer-checked:outline-forest peer-focus-visible:outline-3 peer-focus-visible:outline-copper" /></label>)}</div></fieldset>
         <div className="grid gap-1"><label className="btn btn-line w-fit cursor-pointer focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-copper">{s.own}<input type="file" accept="image/*" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; try { setOwn(await createImageBitmap(f)); setBad(false); setSaved(false); } catch { setBad(true); } }} /></label><p className="text-sm">{s.ownText}</p>{bad && <p role="alert" className="note note-bad">{s.ownBad}</p>}</div>

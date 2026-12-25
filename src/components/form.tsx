@@ -103,7 +103,7 @@ export function Submit({ children, quiet }: { children: ReactNode; quiet?: boole
 /** Reads a form into values, keeping what was typed for the next render. */
 export function read(form: FormData) {
   const values: Record<string, string | string[]> = {};
-  for (const k of new Set(form.keys())) values[k] = ['languages', 'specialties', 'weekdays', 'items', 'places'].includes(k) ? form.getAll(k).map(String) : String(form.get(k)).trim();
+  for (const k of new Set(form.keys())) values[k] = ['languages', 'specialties', 'weekdays', 'items', 'places', 'fit'].includes(k) ? form.getAll(k).map(String) : String(form.get(k)).trim();
   return values;
 }
 /** Turns errors raised by the database rules into messages; anything unknown is logged and kept generic. */

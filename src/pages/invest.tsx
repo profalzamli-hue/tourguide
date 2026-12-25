@@ -1,3 +1,4 @@
+import { PartnerTabs } from '../components/mine';
 import { Cinema } from '../components/clip';
 import { ActionForm, Area, Select, Submit } from '../components/form';
 import { Roles } from '../components/roles';
@@ -14,8 +15,9 @@ const guide = 'https://tourism.sa/ar/investor-hub';
 export function Invest() {
   const { t, locale: l } = useApp(), v = t.invest;
   return (
-    <div className="mx-auto grid max-w-6xl gap-3 px-3 pt-4 pb-3 sm:gap-4">
-      <section className="relative isolate grid items-center gap-10 overflow-hidden rounded-[1.75rem] bg-deep p-6 pb-12 text-ivory sm:p-12 md:grid-cols-[1.3fr_1fr]">
+    <div className="mx-auto grid max-w-6xl gap-3 px-4.5 py-7 sm:gap-6 sm:px-8 sm:py-12">
+      <div className="-mb-3"><PartnerTabs at="invest" /></div>
+      <section className="relative isolate grid items-center gap-10 overflow-hidden rounded-xl bg-deep p-6 pb-12 text-ivory sm:p-12 md:grid-cols-[1.3fr_1fr]">
         <img src={green} alt="" className="absolute inset-0 -z-10 size-full object-cover" /><div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-[#07231f]/90 via-[#07231f]/70 to-[#07231f]/55" />
         <div className="grid gap-5 pt-4"><h1 className="text-5xl text-ivory! sm:text-6xl">{v.title}</h1><p className="max-w-xl text-xl">{v.lead}</p><Link to="invest/request" className="btn btn-lime w-fit">{v.cta}</Link></div>
         <a href={guide} target="_blank" rel="noreferrer" className="group mx-auto grid w-64 gap-4 sm:w-72">
@@ -25,16 +27,16 @@ export function Invest() {
           <span className="text-center font-semibold underline underline-offset-4">{v.openGuide}</span></a>
       </section>
 
-      <section className="panel p-6 sm:p-10"><h2 className="text-3xl font-light sm:text-4xl">{v.numbers}</h2>
+      <section className="panel p-6 sm:p-10"><h2 className="text-3xl sm:text-4xl">{v.numbers}</h2>
         <dl className="mt-6 grid gap-x-10 gap-y-7 sm:grid-cols-2">{v.facts.map(([n, text, source, url]) => <div key={text}><dt className="font-display text-4xl font-light text-brand sm:text-5xl">{n}</dt><dd className="mt-1">{text} <a className="link text-sm" href={url} target="_blank" rel="noreferrer">{source}</a></dd></div>)}</dl><p className="note note-warm mt-7">{v.numbersNote}</p></section>
 
       <Roles to="investor" />
 
       <Cinema />
 
-      <section className="pt-6 sm:pt-10"><h2 className="mb-5 px-2 text-3xl font-light sm:text-4xl">{v.where}</h2><ul className="grid gap-3 sm:grid-cols-2 sm:gap-4">{(['stay', 'trails', 'food', 'transport'] as const).map((k) => <li key={k} className="panel p-6 sm:p-8"><h3 className="text-2xl">{v.fields[k]}</h3><p className="mt-1">{v.about[k]}</p></li>)}</ul></section>
+      <section className="pt-6 sm:pt-10"><h2 className="mb-5 px-2 text-3xl sm:text-4xl">{v.where}</h2><ul className="grid gap-3 sm:grid-cols-2 sm:gap-4">{(['stay', 'trails', 'food', 'transport'] as const).map((k) => <li key={k} className="panel p-6 sm:p-8"><h3 className="text-2xl">{v.fields[k]}</h3><p className="mt-1">{v.about[k]}</p></li>)}</ul></section>
 
-      <section className="panel-dark mt-3 grid gap-8 p-6 sm:p-12 md:grid-cols-[1fr_1.4fr]"><div><h2 className="text-3xl font-light sm:text-5xl">{v.how}</h2><p className="mt-3">{v.howNote}</p></div>
+      <section className="panel-dark mt-3 grid gap-8 p-6 sm:p-12 md:grid-cols-[1fr_1.4fr]"><div><h2 className="text-3xl sm:text-5xl">{v.how}</h2><p className="mt-3">{v.howNote}</p></div>
         <ol className="grid gap-6">{v.steps.map(([h, text, url], i) => <li key={h} className="grid grid-cols-[3rem_1fr]"><span aria-hidden className="grid size-9 place-items-center rounded-full bg-lime font-display text-lg leading-none text-stone">{num(i + 1)}</span><div><h3 className="text-xl">{h}</h3><p>{text}</p>{url && <a className="inline-grid min-h-11 content-center underline underline-offset-4" href={url} target="_blank" rel="noreferrer" dir="ltr">{url.split('/')[2]}</a>}</div></li>)}</ol></section>
 
       <section className="panel-sky flex flex-wrap items-center justify-between gap-6 p-6 sm:p-10"><div className="max-w-xl"><h2 className="text-2xl">{v.ask}</h2><p className="mt-1">{v.askText}</p></div><Link to="invest/request" className="btn">{v.cta}</Link></section>

@@ -27,6 +27,7 @@ export function ContentReview({ id, me }: { id: string; me: Me }) {
     ['languages', f.languages, (c) => list(c.languages.map((x: string) => t.languages[x]), l)],
     ['includes_ar', f.includesAr, (c) => items(c.includes_ar)], ['includes_en', f.includesEn, (c) => items(c.includes_en)], ['excludes_ar', f.excludesAr, (c) => items(c.excludes_ar)], ['excludes_en', f.excludesEn, (c) => items(c.excludes_en)],
     ['meeting_ar', f.meetingAr, (c) => c.meeting_ar], ['meeting_en', f.meetingEn, (c) => c.meeting_en], ['safety_ar', f.safetyAr, (c) => c.safety_ar], ['safety_en', f.safetyEn, (c) => c.safety_en],
+    ['steps_ar', t.steps.ar, (c) => items(c.steps_ar ?? [])], ['steps_en', t.steps.en, (c) => items(c.steps_en ?? [])], ['fit', t.steps.fit, (c) => (c.fit?.length ? list(c.fit.map((x: string) => t.steps.fits[x]), l) : '—')], ['drive_min', t.steps.driveMin, (c) => (c.drive_min == null ? '—' : String(c.drive_min))], ['prayer_ar', t.steps.prayerAr, (c) => c.prayer_ar || '—'], ['prayer_en', t.steps.prayerEn, (c) => c.prayer_en || '—'],
   ];
   const diff = show.filter(([, , get]) => !v.old || get(v.c) !== get(v.old));
   const decide = act(async (x) => {

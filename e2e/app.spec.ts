@@ -12,11 +12,11 @@ test.afterEach(() => expect(problems).toEqual([]));
 test('T01 Arabic visitor searches by destination and date, opens an experience and sees the final price', async ({ page }) => {
   await page.goto('./');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
-  await expect(page.getByRole('heading', { name: 'السودة', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'من سيستقبلك' })).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   await shot(page, '1-home', false); await shot(page, '1-home-full');
   await page.getByRole('search').getByLabel('الوجهة').selectOption('abha');
-  await page.getByRole('button', { name: 'اعرض المتاح' }).click();
+  await page.getByRole('button', { name: 'اعرض التجارب' }).click();
   await expect(page).toHaveURL(/dest=abha/);
   await expect(page.getByText('عدد النتائج: 13')).toBeVisible();
   await shot(page, '2-search', false);
@@ -25,13 +25,13 @@ test('T01 Arabic visitor searches by destination and date, opens an experience a
   await page.getByRole('button', { name: 'شخص إضافي' }).click();
   await expect(page.getByText('540 ر.س').first()).toBeVisible();
   await page.locator('.slot').first().click();
-  await expect(page.getByRole('button', { name: 'سجّل الدخول للحجز' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'عندي حساب' })).toBeVisible();
   await shot(page, '3-experience');
   await page.goBack();
   await expect(page.getByLabel('الوجهة')).toHaveValue('abha');
   await page.getByRole('list', { name: 'أقسام التجارب والخدمات' }).getByRole('link', { name: 'المائدة والضيافة' }).click();
   await expect(page.getByText('عدد النتائج: 2')).toBeVisible();
-  await page.getByText('مزيد من خيارات البحث').click(); await page.getByLabel('كلمة البحث').fill('لا يوجد');
+  await page.getByRole('button', { name: 'غيّر البحث' }).click(); await page.getByText('مزيد من خيارات البحث').click(); await page.getByLabel('كلمة البحث').fill('لا يوجد');
   await expect(page.getByText('لا نتائج بهذه الخيارات.')).toBeVisible();
 });
 
@@ -41,9 +41,9 @@ test('T02 English visitor takes the same path left to right, and the language is
   await expect(page.locator('html')).toHaveAttribute('dir', 'ltr');
   await page.getByRole('link', { name: /stone houses/ }).click();
   await expect(page.getByText('SAR 600').first()).toBeVisible();
-  await expect(page.getByText('for the whole group')).toBeVisible();
+  await expect(page.getByText('for the whole group').first()).toBeVisible();
   await page.goto('./'); await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByRole('heading', { name: 'Al Soudah', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Who will welcome you' })).toBeVisible();
   await page.evaluate(() => document.fonts.ready); await shot(page, '4-home-en', false);
 });
 
@@ -95,7 +95,7 @@ test('data survives a reload, a second tab works, and erasing starts again', asy
   await page.close(); await second.goto('./#/ar/search'); await expect(second.getByText('عدد النتائج: 27')).toBeVisible();
   await second.goto('./#/ar/trust'); await shot(second, '6-trust');
   await second.getByRole('button', { name: 'امسح بياناتي' }).click(); await second.getByRole('button', { name: 'نعم، امسح' }).click();
-  await expect(second.getByRole('heading', { name: 'السودة', exact: true })).toBeVisible();
+  await expect(second.getByRole('heading', { name: 'من سيستقبلك' })).toBeVisible();
   await second.goto('./#/ar/account'); await expect(second.getByRole('heading', { name: 'الدخول' })).toBeVisible();
 });
 
@@ -121,8 +121,8 @@ test('Sabr logo and link to its X account are in the footer', async ({ page }) =
 });
 
 test('opens with no connection after the first visit', async ({ page, context }) => {
-  await page.goto('./#/ar'); await expect(page.getByRole('heading', { name: 'السودة', exact: true })).toBeVisible();
+  await page.goto('./#/ar'); await expect(page.getByRole('heading', { name: 'من سيستقبلك' })).toBeVisible();
   await page.evaluate(() => navigator.serviceWorker.ready); await page.waitForTimeout(1500);
   await context.setOffline(true); await page.reload();
-  await expect(page.getByRole('heading', { name: 'السودة', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'من سيستقبلك' })).toBeVisible();
 });

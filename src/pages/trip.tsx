@@ -1,3 +1,4 @@
+import { MyQuestions } from '../components/trust';
 import { useEffect, type ReactNode } from 'react';
 import { NotFound } from '../app';
 import { ActionForm, Area, Field, Select, Submit } from '../components/form';
@@ -22,7 +23,7 @@ export function Messages({ id, open }: { id: string; open: boolean }) {
   if (!rows || (!open && !rows.length)) return null;
   return (
     <section className="no-print mt-9" aria-labelledby="messages"><h2 id="messages" className="mb-1 text-2xl">{m.messages}</h2><p className="mb-4 text-stone/80">{m.messagesText}</p>
-      {!!rows.length && <ol className="mb-5 grid gap-3">{rows.map((x) => <li key={x.id} className={`max-w-[85%] rounded-3xl px-5 py-3 ${x.mine ? 'bg-[#e6edd3]' : 'justify-self-end bg-[#f7e6c6]'}`}><p className="break-words whitespace-pre-wrap" dir="auto">{x.body}</p><p className="mt-1 text-sm text-stone/80">{x.mine ? m.you : t.book.actors[x.sender]} <bdi className="ms-3">{day(x.at, l)} {time(x.at, l)}</bdi></p></li>)}</ol>}
+      {!!rows.length && <ol className="mb-5 grid gap-3">{rows.map((x) => <li key={x.id} className={`max-w-[85%] rounded-3xl px-5 py-3 ${x.mine ? 'bg-[#e4efed]' : 'justify-self-end bg-[#fdf0d2]'}`}><p className="break-words whitespace-pre-wrap" dir="auto">{x.body}</p><p className="mt-1 text-sm text-stone/80">{x.mine ? m.you : t.book.actors[x.sender]} <bdi className="ms-3">{day(x.at, l)} {time(x.at, l)}</bdi></p></li>)}</ol>}
       {open ? <ActionForm key={rows.at(-1)?.id ?? 0} action={act((f) => run('send_message', { booking: id, body: f.body }))} errors={t.errors}><Area name="body" label={m.write} /><Submit quiet>{m.send}</Submit></ActionForm> : <p>{m.closed}</p>}
     </section>
   );
@@ -33,7 +34,7 @@ export function BeforeTrip({ id, code, canMove, changes }: { id: string; code: s
   const { t, locale: l } = useApp(), m = t.trip, act = useAct();
   const times = useRead<{ id: number; starts_at: Date; n: number }>(canMove ? 'other_times' : null, { p_booking: id });
   return <>
-    {code && <section className="panel-dark mt-6 px-6 py-6"><h2 className="text-xl">{m.code}</h2><p className="my-2 font-display text-5xl font-light tracking-[.14em] text-lime"><bdi>{code}</bdi></p><p>{m.codeText}</p></section>}
+    {code && <section className="panel-dark mt-4 px-5 py-5"><h2 className="font-sans text-lg font-semibold">{m.code}</h2><p className="my-2 text-5xl font-semibold tracking-[.14em] text-lime"><bdi>{code}</bdi></p><p>{m.codeText}</p></section>}
     <div className="no-print mt-4 grid gap-2">
       {canMove && times && <details><summary className="link min-h-11 cursor-pointer content-center">{m.move}</summary><p className="my-3">{m.moveText}{changes ? ` ${m.moveLast}` : ''}</p>
         {times.length ? <ActionForm action={act((f) => run('move_booking', { booking: id, slot: Number(f.slot) }))} errors={t.errors}><Select name="slot" label={m.newDate} initial={String(times[0].id)} options={times.map((s) => [String(s.id), `${weekday(s.starts_at, l)} ${time(s.starts_at, l)}`])} /><Submit quiet>{m.moveGo}</Submit></ActionForm> : <p>{m.noTimes}</p>}</details>}
@@ -70,12 +71,12 @@ export function OfficeBooking({ p, id }: { p: Office; id: string }) {
 type Notice = { id: number; kind: string; booking_id: string; at: Date; fresh: boolean; mine: boolean; starts_at: Date; title: string };
 export function Notices() {
   const { t, locale: l } = useApp(), m = t.trip;
-  const rows = useRead<Notice>('notice_list', { p_lang: l });
+  const rows = useRead<Notice>('notice_list', { p_lang: l }), office = useRead<{ id: string }>('my_office', { p_lang: l })?.[0], asked = useRead<{ answer: string | null }>(office ? 'office_questions' : null, { p_lang: l, p_provider: office?.id })?.some((q) => !q.answer);
   if (!rows) return <Narrow><p role="status">{t.loading}</p></Narrow>;
   return (
-    <Narrow><h1 className="mb-7 text-4xl">{m.notices}</h1>
+    <Narrow><h1 className="mb-7 text-3xl sm:text-4xl">{m.notices}</h1><MyQuestions />{asked && <p className="note mb-6"><Link to="work/bookings" className="link">{t.ask.office}</Link></p>}
       {rows.some((n) => n.fresh) && <div className="mb-5"><Button run={() => run('read_notices', { booking: null })}>{m.readAll}</Button></div>}
-      {rows.length ? <ul className={ul}>{rows.map((n) => <li key={n.id}><Link to={n.mine ? `trips/${n.booking_id}` : `work/bookings/${n.booking_id}`} className={`my-1 block rounded-2xl px-4 py-3 hover:bg-white ${n.fresh ? 'bg-[#edf1c4]' : ''}`}>
+      {rows.length ? <ul className={ul}>{rows.map((n) => <li key={n.id}><Link to={n.mine ? `trips/${n.booking_id}` : `work/bookings/${n.booking_id}`} className={`my-1 block rounded-2xl px-4 py-3 hover:bg-white ${n.fresh ? 'bg-[#e4efed]' : ''}`}>
         <span className={`block ${n.fresh ? 'font-semibold' : ''}`}>{m.kinds[n.kind]}{n.fresh && <span className="sr-only"> ({m.fresh})</span>}</span><span className="block">{n.title}</span><span className="text-sm text-stone/80">{day(n.at, l)} {time(n.at, l)}</span></Link></li>)}</ul> : <p>{m.noNotices}</p>}
     </Narrow>
   );

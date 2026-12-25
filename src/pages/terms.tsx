@@ -1,3 +1,4 @@
+import { Pending } from '../components/review';
 import { useEffect } from 'react';
 import { href, go, Link, useApp } from '../router';
 import { By, Photo } from '../components/photo';
@@ -23,7 +24,7 @@ export default function TermsPage() {
   const d = data, partner = role !== 'guest';
   return (
     <div className="tm mx-auto max-w-5xl px-3 py-5 sm:py-9" lang="ar" dir="rtl">
-      <header className="panel-dark tm-top"><Photo name="majlis" plain eager className="tm-photo" sizes="(min-width: 64rem) 62rem, 96vw" /><h1>{d.intro.title}</h1><p className="tm-sub">{d.intro.sub}</p><p className="tm-idea">{d.intro.idea}</p><p className="tm-draft">{d.intro.status}</p><By name="majlis" className="tm-by" /></header>
+      <header className="panel-dark tm-top"><Photo name="majlis" plain eager className="tm-photo" sizes="(min-width: 64rem) 62rem, 96vw" /><h1>{d.intro.title}</h1><p className="tm-sub">{d.intro.sub}</p><p className="tm-idea">{d.intro.idea}</p><p className="tm-draft"><Pending className="me-2" />{d.intro.status}</p><By name="majlis" className="tm-by" /></header>
       <nav aria-label="من أنت؟" className="tabs tm-tabs">{roles.map(([r, name]) => <a key={r} href={href(l, 'terms', { for: r })} aria-current={r === role ? 'page' : undefined} onClick={(e) => { e.preventDefault(); go(href(l, 'terms', { for: r }), true); }}>{name}</a>)}</nav>
 
       {!partner && <Vow />}
@@ -60,7 +61,7 @@ function Vow() {
 }
 function English() {
   const e = data.en;
-  return <div className="tm mx-auto max-w-5xl px-3 py-5 sm:py-9"><header className="panel-dark tm-top"><Photo name="majlis" plain eager className="tm-photo" sizes="(min-width: 64rem) 62rem, 96vw" /><h1>{e.title}</h1><p className="tm-sub">{e.sub}</p><p className="tm-idea">{e.idea}</p><p className="tm-draft">{e.status}</p><By name="majlis" className="tm-by" /></header><Vow />
+  return <div className="tm mx-auto max-w-5xl px-3 py-5 sm:py-9"><header className="panel-dark tm-top"><Photo name="majlis" plain eager className="tm-photo" sizes="(min-width: 64rem) 62rem, 96vw" /><h1>{e.title}</h1><p className="tm-sub">{e.sub}</p><p className="tm-idea">{e.idea}</p><p className="tm-draft"><Pending className="me-2" />{e.status}</p><By name="majlis" className="tm-by" /></header><Vow />
     <section className="panel tm-sec"><h2>What every partner owes you</h2><ol className="tm-promises">{e.guest.map((x) => <li key={x}>{x}</li>)}</ol></section>
     <section className="panel tm-sec"><h2>Seven principles</h2><dl className="tm-roots">{e.principles.map(([n, x]) => <div key={n}><dt>{n}</dt><dd>{x}</dd></div>)}</dl><p className="mt-6"><a href={href('ar', 'terms')} className="link" hrefLang="ar">Read the full terms in Arabic</a></p></section></div>;
 }

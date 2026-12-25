@@ -1,5 +1,12 @@
 # سجل التغييرات
 
+## 0.22.0
+
+- New identity and new order for the whole site: white quartz courses, dark stone, saffron, the green mountains between them; four tabs, a shorter front page, Discover Asir, My trip, Partners.
+- Search with one-tap days and results on the first screen; party totals; a guest books in one step and keeps a recovery code; a confirmation that starts with the trip, the place and the emergency numbers, and opens without a signal.
+- Guide pages with a person behind them, steps, suitability, prayer, questions before booking, reviews after finished trips, sharing with the family, booking again.
+- Anonymous step counts for the staff. Database migrations 0021 and 0022.
+
 ## 0.21.1
 - The shared server has migration 0020: licences show on cards and experiences, and a partner's confirmation is stored. The temporary fallback is gone.
 

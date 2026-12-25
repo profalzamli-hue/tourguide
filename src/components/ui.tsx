@@ -6,4 +6,4 @@ export function Facts({ rows }: { rows: [string, ReactNode][] }) {
     </dl>
   );
 }
-export const Narrow = ({ children }: { children: ReactNode }) => <div className="mx-auto w-full max-w-2xl px-3 py-5 sm:py-10"><div className="panel px-5 py-8 sm:px-10 sm:py-11">{children}</div></div>;
+export const Narrow = ({ children }: { children: ReactNode }) => <div className="mx-auto w-full max-w-2xl px-4.5 py-8 sm:px-6 sm:py-14">{children}</div>;

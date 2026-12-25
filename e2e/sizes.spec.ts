@@ -20,9 +20,10 @@ test('pages fit every width', async ({ page }) => {
   expect(bad).toEqual([]);
 });
 test('a date field keeps our size and says what it is when empty', async ({ page }) => {
-  await page.goto('./#/ar'); const date = page.getByRole('search').getByLabel('الموعد'), people = page.getByRole('search').getByLabel('الوجهة'); await expect(date).toHaveCSS('appearance', 'none'); const [a, b] = [(await date.boundingBox())!, (await people.boundingBox())!];
-  expect(Math.abs(a.y - b.y)).toBeLessThan(1); expect(Math.abs(a.height - b.height)).toBeLessThan(1); await expect(page.getByRole('search').getByText('أي يوم')).toBeVisible(); await date.fill('2027-02-05'); await expect(page.getByRole('search').getByText('أي يوم')).toBeHidden();
+  await page.goto('./#/ar'); const form = page.getByRole('search'), place = form.getByLabel('الوجهة'); await form.getByRole('button', { name: 'تاريخ آخر' }).click(); const date = form.getByLabel('تاريخ آخر'); await expect(date).toHaveCSS('appearance', 'none');
+  expect(Math.abs((await date.boundingBox())!.height - (await place.boundingBox())!.height)).toBeLessThan(1); await expect(form.getByText('اختر التاريخ')).toBeVisible(); await date.fill('2027-02-05'); await expect(form.getByText('اختر التاريخ')).toBeHidden();
+  await form.getByRole('button', { name: 'غدًا' }).click(); await expect(date).toHaveCount(0); await form.getByRole('button', { name: 'اعرض التجارب' }).click(); await expect(page).toHaveURL(/date=\d{4}-\d\d-\d\d&party=2/); await expect(page.getByRole('button', { name: 'غدًا' })).toHaveAttribute('aria-pressed', 'true');
 });
 test('on a phone the booking bar replaces the tabs, and the tabs return beside the form', async ({ page }) => {
-  await page.goto('./#/ar/experiences/ridge-hike'); const go = page.getByRole('button', { name: 'اختر الموعد' }), tabs = page.locator('.tab-bar'); await expect(go).toBeVisible(); await expect(tabs).toBeHidden(); await go.click(); await expect(tabs).toBeVisible(); await expect(go).toBeHidden();
+  await page.goto('./#/ar/experiences/ridge-hike'); const go = page.getByRole('button', { name: 'اختر الموعد' }), tabs = page.locator('.tab-bar'), bar = page.locator('.book-bar'); await expect(go).toBeVisible(); await expect(tabs).toBeHidden(); await go.click(); await expect(page.locator('.slot').first()).toBeInViewport(); await page.locator('.slot').first().click(); await expect(bar).toContainText('500 ر.س'); await bar.getByRole('button', { name: 'إلى الحجز' }).click(); await expect(page.getByRole('button', { name: 'احجز كضيف' })).toBeInViewport(); await expect(bar).toHaveCount(0); await expect(tabs).toBeVisible();
 });

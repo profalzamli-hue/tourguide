@@ -11,7 +11,7 @@ const fmt = (l: Locale, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeForma
 const date = (v: string | Date) => (typeof v === 'string' ? new Date(`${v}T12:00:00Z`) : v);
 export const day = (v: string | Date, l: Locale) => fmt(l, { day: 'numeric', month: 'long', year: 'numeric' }).format(date(v));
 export const weekday = (v: string | Date, l: Locale) => fmt(l, { weekday: 'long', day: 'numeric', month: 'long' }).format(date(v));
-export const time = (v: Date, l: Locale) => fmt(l, { hour: 'numeric', minute: '2-digit' }).format(v);
+export const time = (v: Date, l: Locale) => fmt(l, { hour: 'numeric', minute: '2-digit', hour12: true }).format(v);
 export const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' }).format(new Date());
 export const num = (n: number) => new Intl.NumberFormat('en-US').format(n);
 export const money = (halalas: number, l: Locale) => {

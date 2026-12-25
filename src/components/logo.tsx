@@ -22,7 +22,7 @@ export const Wordmark = ({ className, arrow = GOLD, turn }: Props) => {
 
 /** Opening the site: the page waits a second behind frosted glass, the arrow leaves the large logo and comes home, then the logo settles into its place in the header. Any touch, key or scroll ends it at once. */
 export function Opening({ by }: { by: string }) {
-  const [on, setOn] = useState(() => !calm() && !document.hidden), glass = useRef<HTMLDivElement>(null), mark = useRef<HTMLDivElement>(null);
+  const [on, setOn] = useState(() => { try { if (sessionStorage.getItem('tg-opened')) return false; sessionStorage.setItem('tg-opened', '1'); } catch { /* shown again next time */ } return !calm() && !document.hidden; }), glass = useRef<HTMLDivElement>(null), mark = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     if (!on) return;
     const seat = document.querySelector<SVGElement>('[data-seat] svg'), events = ['pointerdown', 'keydown', 'wheel', 'touchmove'] as const; if (seat) seat.style.opacity = '0';

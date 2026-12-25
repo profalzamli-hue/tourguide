@@ -17,7 +17,7 @@ export function T({ children }: { children: string }) {
 }
 const tags: Record<Tag, [string, string]> = { src: ['مصدر', 'M5 12.5l4.500 4.500L19 7.500'], est: ['تقدير منّا', 'M4 14c3-6 5 4 8-1s5 2 8-3'], check: ['يحتاج تحققًا', 'M12 6v7M12 17.500v.5'] };
 export const Chip = ({ tag }: { tag: Tag }) => <span className={`st-chip st-chip-${tag}`}><svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d={tags[tag][1]} /></svg>{tags[tag][0]}</span>;
-export function Head({ n, title, children }: { n?: string; title: string; children?: ReactNode }) { return <div className="st-head">{n && <span aria-hidden className="st-num">{n}</span>}<div><h2 className="text-3xl font-light sm:text-5xl">{title}</h2>{children && <p className="mt-3 max-w-2xl text-lg">{children}</p>}</div></div>; }
+export function Head({ n, title, children }: { n?: string; title: string; children?: ReactNode }) { return <div className="st-head">{n && <span aria-hidden className="st-num">{n}</span>}<div><h2 className="text-3xl sm:text-5xl">{title}</h2>{children && <p className="mt-3 max-w-2xl text-lg">{children}</p>}</div></div>; }
 export const H3 = ({ children, note }: { children: ReactNode; note?: ReactNode }) => <div className="st-h3 mt-12 mb-5 max-w-3xl first:mt-0"><h3 className="text-2xl sm:text-3xl">{children}</h3>{note && <p className="mt-1.5">{note}</p>}</div>;
 /** A table that becomes a list of cards on a phone. The roles stay, so a screen reader still hears a table. */
 export function Table({ label, head, rows, className = '' }: { label: string; head: string[]; rows: ReactNode[][]; className?: string }) {

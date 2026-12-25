@@ -10,14 +10,15 @@ const useCare = (id: string) => useRead<Care>('trip_care', { p_booking: id })?.[
 const fold = 'link min-h-11 cursor-pointer content-center';
 
 /** The numbers come before the form, for either side. */
-export function Urgent({ id, office }: { id: string; office?: boolean }) {
+export function Urgent({ id, office, open }: { id: string; office?: boolean; /** The numbers stand open for the traveller; only the report form folds. */ open?: boolean }) {
   const { t, locale: l } = useApp(), c = t.care, act = useAct(), care = useCare(id);
   const mine = useRead<{ id: string; kind: string; note: string; status: string; answer: string | null; at: Date }>('my_reports', { p_booking: id });
+  const calls = <ul className="my-4 grid grid-cols-2 gap-2 sm:grid-cols-4">{c.numbers.map(([n, name]) => <li key={n}><a href={`tel:${n}`} className="grid min-h-16 content-center rounded-2xl bg-danger px-3 text-center text-ivory hover:opacity-90"><bdi className="text-2xl font-semibold tabular-nums">{n}</bdi><span className="text-sm">{name}</span></a></li>)}</ul>;
   return (
-    <section id="care-urgent" className="no-print mt-9 rounded-3xl border-2 border-danger/50 bg-white/70 px-5 py-4" aria-label={c.urgent}>
-      <details><summary className="min-h-11 cursor-pointer content-center text-xl font-semibold text-danger">{c.urgent}</summary>
-        <p className="mt-2 font-medium">{c.urgentText}</p>
-        <ul className="my-4 grid grid-cols-2 gap-2 sm:grid-cols-4">{c.numbers.map(([n, name]) => <li key={n}><a href={`tel:${n}`} className="grid min-h-16 content-center rounded-2xl bg-danger px-3 text-center text-ivory hover:opacity-90"><bdi className="text-2xl font-semibold tabular-nums">{n}</bdi><span className="text-sm">{name}</span></a></li>)}</ul>
+    <section id="care-urgent" className={`no-print rounded-xl border-2 border-danger/50 bg-white px-5 py-4 ${open ? 'my-4' : 'mt-9'}`} aria-label={c.urgent}>
+      {open && <><h2 className="font-sans text-xl font-semibold text-danger">{c.urgent}</h2><p className="mt-1">{c.urgentText}</p>{calls}</>}
+      <details><summary className={open ? fold : 'min-h-11 cursor-pointer content-center text-xl font-semibold text-danger'}>{open ? c.more2 : c.urgent}</summary>
+        {!open && <><p className="mt-2 font-medium">{c.urgentText}</p>{calls}</>}
         <p className="note note-warm mb-4">{c.trial}</p>
         <p className="mb-4">{office ? c.officeNote : c.privateNote}</p>
         <ActionForm key={mine?.length} className="grid gap-4" errors={t.errors} action={act(async (f) => { if (!f.kind) return { fields: { kind: 'required' } }; await run('send_report', { booking: id, kind: f.kind, note: f.report, quiet: f.quiet === 'yes' }); })}>
@@ -37,8 +38,8 @@ const jump = (id: string, tries = 40) => { const el = document.getElementById(id
 export function SafeStrip({ id }: { id: string }) {
   const { t } = useApp(), v = t.vow, c = t.care, k = useCare(id), p = k?.photo;
   if (!k) return null;
-  const items: [string, string, string][] = [['care-photo', v.stripPhoto, !p ? c.state.noneMine : p.withdrawn_at ? c.state.noneMine : c.state[p.level]], ['care-health', v.stripHealth, k.items ? c.saved : c.choose], ['care-urgent', v.stripUrgent, '997  998  999']];
-  return <section className="no-print mt-4" aria-label={v.strip}><ul className="grid gap-2 sm:grid-cols-3">{items.map(([to, name, state], i) => <li key={to}><button type="button" onClick={() => jump(to)} className={`grid h-full min-h-20 w-full content-center rounded-3xl px-5 py-3 text-start ${i === 2 ? 'bg-danger text-ivory hover:opacity-90' : 'bg-white/80 hover:bg-white'}`}><span className="font-display text-xl">{name}</span><span className="text-sm">{state}</span></button></li>)}</ul></section>;
+  const items: [string, string, string][] = [['care-photo', v.stripPhoto, !p ? c.state.noneMine : p.withdrawn_at ? c.state.noneMine : c.state[p.level]], ['care-health', v.stripHealth, k.items ? c.saved : c.choose]];
+  return <section className="no-print mt-4" aria-label={v.strip}><ul className="grid gap-2 sm:grid-cols-2">{items.map(([to, name, state]) => <li key={to}><button type="button" onClick={() => jump(to)} className={`grid h-full min-h-20 w-full content-center rounded-xl px-5 py-3 text-start bg-[#f1f5f4] hover:bg-[#e4efed]`}><span className="text-lg font-semibold">{name}</span><span className="text-sm">{state}</span></button></li>)}</ul></section>;
 }
 
 function PhotoState({ p, office }: { p: Photo | null; office?: boolean }) {

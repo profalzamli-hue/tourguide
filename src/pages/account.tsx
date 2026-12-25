@@ -4,6 +4,8 @@ import { Narrow } from '../components/ui';
 import { changed, leave, run, session, shared, stopTrying, theHome, tryAs, useRead, type Me } from '../db';
 import { day, today, type Locale } from '../i18n';
 import { go, href, Link, useApp } from '../router';
+import { asGuest, backAsGuest, forgetGuest, guestCode } from '../guest';
+import { RecoveryCode } from './trips';
 import { isProvider } from '../app';
 import { useDestinations } from './home';
 
@@ -56,13 +58,15 @@ function SharedLogin() {
     async (v) => (await theHome()).signUp!({ username: v.new_username, password: v.new_password, name: v.name, lang: locale }));
   const demo = attempt((v) => (v.code ? {} : { code: 'required' }) as Record<string, string>, async (v) => (await theHome()).enterDemo!(v.account, v.code));
   const [busy, setBusy] = useState(''), [wrong, setWrong] = useState('');
-  const guest = async () => { setBusy('guest'); setWrong(''); const pick = (n: number) => [...crypto.getRandomValues(new Uint8Array(n))].map((x) => (x % 36).toString(36)).join(''); try { await (await theHome()).signUp!({ username: `guest-${pick(12)}`, password: pick(40), name: a.guestName, lang: locale }); arrive(); } catch (e) { setBusy(''); setWrong(failure(e, {}, t.errors).error ?? 'unexpected'); } };
+  const recover = attempt((v) => (v.recovery ? {} : { recovery: 'required' }) as Record<string, string>, (v) => backAsGuest(v.recovery));
+  const guest = async () => { setBusy('guest'); setWrong(''); try { await asGuest(a.guestName, locale); arrive(); } catch (e) { setBusy(''); setWrong(failure(e, {}, t.errors).error ?? 'unexpected'); } };
   const others = ['guide', 'company_owner', 'admin', 'compliance_officer'].map((r) => accounts?.find((x) => x.role === r)).filter((x) => !!x);
   const act = 'link min-h-11 cursor-pointer content-center text-lg';
   return <>
     <section className="grid gap-3 rounded-3xl bg-deep px-6 py-6 text-ivory"><h2 className="text-2xl text-ivory!">{a.guestTitle}</h2><p>{a.guestText}</p><button className="btn btn-lime justify-self-start px-8! text-lg" disabled={!!busy} onClick={guest}>{busy === 'guest' ? a.wait : a.guestGo}</button>{wrong && <p role="alert" className="rounded-2xl bg-[#f8ded6] px-4 py-3 text-danger">{t.errors[wrong] ?? t.errors.unexpected}</p>}</section>
     {!!others.length && <section className="mt-9"><h2 className="text-2xl">{a.tryTitle}</h2><p className="mt-1 mb-4">{a.tryText}</p><ul className="grid gap-2 sm:grid-cols-2">{others.map((x) => <li key={x.id}><button disabled={!!busy} onClick={() => { setBusy(x.id); tryAs(x.id, href(locale, x.role === 'guide' || x.role === 'company_owner' ? 'work' : 'admin')); }} className="grid h-full min-h-24 w-full content-center rounded-3xl bg-white/80 px-5 py-4 text-start hover:bg-white"><span className="font-display text-xl text-forest">{busy === x.id ? a.wait : t.roles[x.role]}</span><span className="text-sm text-stone/80">{a.about[x.role]}</span></button></li>)}</ul></section>}
     <section className="mt-9 grid gap-1 border-t border-stone/12 pt-5">
+      <details><summary className={act}>{t.trip2.back}</summary><p className="my-3">{t.trip2.backText}</p><ActionForm className="mb-4 grid gap-5" action={recover} errors={t.errors}><Field name="recovery" label={t.trip2.codeTitle} ltr autoComplete="off" /><Submit>{t.trip2.backGo}</Submit></ActionForm></details>
       <details><summary className={act}>{a.have}</summary><ActionForm className="my-4 grid gap-5" action={signIn} errors={t.errors}><Field name="username" label={a.username} ltr autoComplete="username" /><Field name="password" label={a.password} type="password" ltr autoComplete="current-password" /><Submit>{a.signIn}</Submit></ActionForm></details>
       <details><summary className={act}>{a.newTitle}</summary><p className="my-3">{a.newText}</p><ActionForm className="mb-4 grid gap-5" action={signUp} errors={t.errors}><Field name="name" label={a.shown} autoComplete="nickname" /><Field name="new_username" label={a.username} hint={a.usernameHint} ltr autoComplete="username" /><Field name="new_password" label={a.password} hint={a.passwordHint} type="password" ltr autoComplete="new-password" /><Submit quiet>{a.create}</Submit></ActionForm></details>
       {accounts && !!accounts.length && <details><summary className={act}>{a.demoTitle}</summary><p className="my-3">{a.demoText}</p><ActionForm className="mb-4 grid gap-5" action={demo} errors={t.errors}><Select name="account" label={a.demoAccount} initial={accounts.find((x) => x.role !== 'tourist')?.id ?? accounts[0].id} options={accounts.filter((x) => x.role !== 'tourist').map((x) => [x.id, `${x.full_name} | ${t.roles[x.role]}`])} /><Field name="code" label={a.code} type="password" ltr autoComplete="off" /><Submit quiet>{a.enter}</Submit></ActionForm></details>}
@@ -101,13 +105,6 @@ export function Account({ me }: { me: Me }) {
       <h1 className="mb-8 text-4xl break-words"><bdi>{me.full_name}</bdi></h1>
       {staff && <section className="mb-12"><p className="mb-4">{a.adminText}</p><Link to="admin" className="btn">{a.openAdmin}</Link></section>}
       {!roles.length && app?.status === 'submitted' && <section className="mb-12 note note-warm"><h2 className="text-2xl">{a.pendingTitle}</h2><p>{a.pendingText} {day(app.created_at, l)}. {a.pendingNext}</p></section>}
-      {!roles.length && app?.status !== 'submitted' && (
-        <section className="mb-12">
-          {app?.status === 'rejected' && <div className="mb-8 note note-bad"><h2 className="text-2xl">{a.rejectedTitle}</h2><p className="break-words">{a.reason}: <bdi>{app.decision_reason}</bdi></p><p>{a.again}</p></div>}
-          <h2 className="text-2xl">{a.applyTitle}</h2><p className="mt-1 mb-4">{a.applyText}</p>
-          <div className="flex flex-wrap gap-3"><Link to="apply" params={{ kind: 'guide' }} className="btn">{a.applyGuide}</Link><Link to="apply" params={{ kind: 'company' }} className="btn btn-line">{a.applyCompany}</Link></div>
-        </section>
-      )}
       {isProvider(me) && <section className="mb-12"><Link to="work" className="btn">{t.work.openWork}</Link></section>}
       {!roles.length && app?.status !== 'submitted' && (
         <section className="mb-12">
@@ -118,9 +115,17 @@ export function Account({ me }: { me: Me }) {
       <section>
         <h2 className="mb-4 text-2xl">{a.settings}</h2>
         <ActionForm action={save} errors={t.errors} saved={a.saved}><Field name="name" label={t.auth.name} initial={me.full_name} /><Select name="language" label={a.language} initial={me.locale} options={[['ar', 'العربية'], ['en', 'English']]} /><Submit>{a.save}</Submit></ActionForm>
-        <div className="mt-10 border-t border-stone/12 pt-4"><button className="link min-h-11" onClick={async () => { await leave(); go(href(l)); }}>{t.auth.logout}</button></div>
+        <RecoveryCode />
+        <div className="mt-10 border-t border-stone/12 pt-4">{guestCode() && <p className="text-sm">{t.trip2.leaveWarn}</p>}<button className="link min-h-11" onClick={async () => { await leave(); forgetGuest(); go(href(l)); }}>{t.auth.logout}</button></div>
         {shared && <Close />}
       </section>
+      {!roles.length && app?.status !== 'submitted' && (
+        <section className="mt-12 border-t border-stone/12 pt-8">
+          {app?.status === 'rejected' && <div className="mb-8 note note-bad"><h2 className="text-2xl">{a.rejectedTitle}</h2><p className="break-words">{a.reason}: <bdi>{app.decision_reason}</bdi></p><p>{a.again}</p></div>}
+          <h2 className="text-2xl">{a.applyTitle}</h2><p className="mt-1 mb-4">{a.applyText}</p>
+          <div className="flex flex-wrap gap-3"><Link to="apply" params={{ kind: 'guide' }} className="btn">{a.applyGuide}</Link><Link to="apply" params={{ kind: 'company' }} className="btn btn-line">{a.applyCompany}</Link></div>
+        </section>
+      )}
     </Narrow>
   );
 }
@@ -128,7 +133,7 @@ export function Account({ me }: { me: Me }) {
 function Close() {
   const { t, locale: l } = useApp(), a = t.account;
   const [sure, setSure] = useState(false);
-  const close = async (s: State): Promise<State> => { try { await (await theHome()).close!(); await leave(); go(href(l)); return {}; } catch (e) { return failure(e, s.values, t.errors); } };
+  const close = async (s: State): Promise<State> => { try { await (await theHome()).close!(); await leave(); forgetGuest(); go(href(l)); return {}; } catch (e) { return failure(e, s.values, t.errors); } };
   if (!sure) return <button className="link min-h-11 text-danger" onClick={() => setSure(true)}>{a.close}</button>;
   return <div className="mt-4 note note-bad"><p className="mb-4">{a.closeText}</p><ActionForm action={close} errors={t.errors}><Submit quiet>{a.closeSure}</Submit></ActionForm></div>;
 }

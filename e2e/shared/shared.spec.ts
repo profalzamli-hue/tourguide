@@ -68,7 +68,7 @@ test('login and safety pages pass the automated accessibility checks, and claim 
 });
 
 test('a guest goes on with one tap, and comes back to what was being booked', async ({ page }) => {
-  await page.goto('./#/ar/experiences/old-abha-morning'); await page.locator('.slot').nth(1).click(); await page.getByRole('button', { name: 'سجّل الدخول للحجز' }).click(); await page.getByRole('button', { name: 'ابدأ الآن' }).click();
+  await page.goto('./#/ar/experiences/old-abha-morning'); await page.locator('.slot').nth(1).click(); await page.getByRole('button', { name: 'عندي حساب' }).click(); await page.getByRole('button', { name: 'ابدأ الآن' }).click();
   await expect(page).toHaveURL(/old-abha-morning/); await page.getByRole('button', { name: 'احجز المقاعد' }).click(); await page.getByText('أوافق').first().waitFor(); await page.locator('form,main').getByRole('checkbox').last().check(); await page.getByRole('button', { name: 'ادفع تجريبيًا' }).click(); await expect(page.getByRole('heading', { name: 'رحلتك مؤكدة' })).toBeVisible(); await page.reload(); await expect(page.getByRole('heading', { name: 'رحلتك مؤكدة' })).toBeVisible();
 });
 test('any role opens with one tap in a copy of the visitor’s own, and nothing done there reaches the site', async ({ page, browser }) => {
@@ -78,4 +78,11 @@ test('any role opens with one tap in a copy of the visitor’s own, and nothing 
   const url = page.url(); await page.getByRole('button', { name: /علّق/ }).first().waitFor(); await page.getByLabel('سبب الإجراء').fill('تجربة في نسختي'); await page.getByRole('button', { name: 'علّق الرخصة' }).click(); await expect(page.getByRole('button', { name: 'علّق الرخصة' })).toHaveCount(0); await page.goto('./#/ar/guides/salem'); await expect(page.getByText('هذه الصفحة غير موجودة')).toBeVisible(); expect(url).toContain('providers');
   const other = await device(browser); await other.goto('./#/ar/guides/salem'); await expect(other.getByRole('heading', { level: 1 })).toContainText('سالم');
   await bar.getByRole('button', { name: 'عد إلى الموقع' }).click(); await expect(page.getByRole('note')).toHaveCount(0); await page.goto('./#/ar/guides/salem'); await expect(page.getByRole('heading', { level: 1 })).toContainText('سالم');
+});
+
+test('a guest books in one step, and the recovery code opens the trip on another phone', async ({ browser }) => {
+  const a = await device(browser), b = await device(browser); await a.goto('./#/ar/experiences/old-abha-morning'); await a.locator('.slot').nth(4).click(); await a.getByRole('button', { name: 'احجز كضيف' }).click(); await expect(a.getByRole('heading', { name: 'إتمام الحجز' })).toBeVisible(); await a.getByRole('checkbox').check(); await a.getByRole('button', { name: 'ادفع تجريبيًا' }).click(); await expect(a.getByRole('heading', { name: 'رحلتك مؤكدة' })).toBeVisible();
+  const code = (await a.getByText(/^[A-Z2-9]{4}(-[A-Z2-9]{4}){3}$/).textContent())!, url = a.url(); await shot(a, 's-guest-trip');
+  await b.goto('./#/ar/login'); await unfold(b); await b.locator('#recovery').fill('ABCD'); await b.getByRole('button', { name: 'استرجع رحلاتي' }).click(); await expect(b.getByText('الرمز 16 حرفًا ورقمًا')).toBeVisible(); await b.locator('#recovery').fill(code.toLowerCase().replace(/-/g, ' ')); await b.getByRole('button', { name: 'استرجع رحلاتي' }).click(); await expect(b).toHaveURL(/account/); await b.goto(url); await expect(b.getByRole('heading', { name: 'رحلتك مؤكدة' })).toBeVisible();
+  await a.route('**/rest/v1/**', (r) => r.abort()); await a.goto('./#/ar'); await a.goto(url); await expect(a.getByText('هذه بيانات رحلتك المحفوظة')).toBeVisible();
 });
