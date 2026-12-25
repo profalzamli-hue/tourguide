@@ -1,26 +1,55 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 /** The product's logo: the owner's approved "tour guide" wordmark (25 December 2026), traced: one arrow leaves the compass, the tip of another shows under the u.
  *  The app icon (public/icon.svg) is that compass alone. */
 export const word = { body: 'M752.6 312.3C732.3 310.3 717.1 304.8 703.4 294.5C686.5 281.9 686.5 275.1 703.2 260.5C711.4 253.3 712.9 253.4 723.9 260.7C739.5 271.1 750.7 274.7 765.3 274.1C785.9 273.2 800.2 261.0 803.0 242.2C803.7 237.4 803.9 223.4 803.2 223.0C803.0 222.9 801.0 224.6 798.7 226.7C769.8 254.3 720.4 246.3 696.1 210.1C674.6 178.1 676.5 129.5 700.3 101.1C726.5 70.0 773.2 65.6 799.1 91.9C801.3 94.1 803.3 96.0 803.5 96.0C803.7 96.0 804.1 93.5 804.3 90.5C804.8 83.5 806.3 80.8 810.5 79.2C813.1 78.2 839.6 78.5 841.6 79.5C843.8 80.7 845.5 82.5 846.3 84.8C847.2 87.3 847.6 225.9 846.7 237.6C844.0 273.4 826.3 297.4 795.0 307.8C783.2 311.8 765.7 313.6 752.6 312.3ZM202.3 247.3C149.6 242.3 115.6 193.5 127.6 140.1C139.0 89.5 191.1 61.1 241.1 78.2C249.2 81.0 264.0 89.4 264.7 91.6C265.1 92.8 264.8 93.1 251.0 106.9C236.9 120.9 237.1 120.8 234.8 119.3C224.1 111.6 206.0 110.1 193.1 115.7C170.5 125.4 159.0 152.3 166.3 178.1C167.6 182.7 170.8 189.0 171.8 189.2C172.7 189.3 178.7 179.6 188.6 162.2C193.2 154.1 194.0 152.9 194.7 152.9C194.9 152.9 198.3 157.8 202.3 163.8C206.2 169.8 209.9 175.6 210.6 176.6C212.6 179.7 213.1 179.1 221.5 164.1C223.7 160.1 224.2 160.2 228.3 166.0C238.9 181.1 246.9 191.6 247.7 191.6C249.7 191.6 254.4 182.3 256.4 174.2C259.7 161.3 257.8 146.2 251.6 134.8C249.7 131.3 249.6 131.7 257.1 123.8C260.9 119.9 266.6 113.9 269.8 110.5C277.2 102.6 277.1 102.6 281.3 109.1C297.2 133.1 301.5 164.4 292.5 190.4C279.6 227.6 242.3 251.1 202.3 247.3ZM383.0 247.2C350.4 243.0 329.9 224.3 324.6 193.7C323.0 184.8 323.0 181.1 323.1 133.1L323.2 86.7L324.1 84.7C326.7 79.0 328.1 78.6 343.8 78.6C360.3 78.6 362.7 79.3 364.9 85.2L365.8 87.5L365.9 131.1C366.0 168.7 366.1 175.3 366.6 178.6C369.9 198.2 380.7 208.2 397.7 207.3C414.0 206.4 423.2 197.4 426.6 179.1C427.5 174.5 427.5 173.6 427.7 130.4C428.0 81.3 427.7 85.1 430.7 81.8C433.4 78.8 434.6 78.6 449.2 78.6C465.3 78.6 467.3 79.2 469.6 84.5L470.5 86.5L470.4 131.8C470.4 179.9 470.3 185.5 468.6 193.8C462.8 223.0 441.2 242.4 409.6 246.8C403.2 247.6 388.4 247.9 383.0 247.2ZM1192.8 247.1C1157.7 241.6 1132.3 214.7 1126.7 177.1C1119.3 126.3 1147.1 81.7 1190.1 75.4C1210.7 72.4 1230.3 78.1 1243.7 90.9C1245.7 92.8 1247.7 94.4 1248.0 94.4C1248.6 94.4 1248.7 90.5 1248.8 55.2L1248.9 15.9L1249.8 13.9C1252.4 8.0 1254.9 7.2 1270.6 7.3C1285.7 7.3 1288.5 8.2 1291.2 14.0L1292.1 15.9L1292.1 126.0L1292.1 236.1L1291.2 238.1C1288.8 243.2 1286.8 243.8 1271.4 243.8C1252.3 243.8 1250.2 242.6 1249.9 231.6C1249.8 225.0 1249.7 224.9 1245.6 229.0C1233.5 241.4 1220.4 246.9 1202.4 247.2C1197.8 247.2 1193.4 247.2 1192.8 247.1ZM1389.6 246.9C1338.2 241.1 1306.9 194.0 1317.9 139.0C1326.1 98.2 1363.0 70.7 1404.0 75.0C1445.8 79.3 1473.2 110.1 1474.6 154.3C1475.0 165.5 1473.9 169.9 1470.0 172.3L1468.3 173.4L1414.1 173.4C1353.2 173.4 1358.7 173.1 1359.1 176.5C1360.5 188.5 1370.0 201.3 1381.6 207.0C1392.8 212.5 1409.8 212.3 1421.2 206.5C1424.6 204.8 1427.4 202.9 1432.4 198.6C1440.8 191.4 1444.2 191.2 1455.8 197.2C1471.0 205.1 1471.6 211.9 1458.0 225.4C1441.5 241.8 1415.8 249.8 1389.6 246.9ZM72.4 246.4C49.7 243.1 34.4 228.4 29.8 205.6C28.3 198.4 28.2 193.3 28.2 154.6C28.2 126.0 28.0 117.0 27.7 116.6C27.3 116.3 24.7 116.1 18.4 116.1C8.4 116.1 6.7 115.8 3.9 113.3C0.5 110.4 0.3 109.4 0.2 98.2C0.0 85.2 0.7 82.9 6.0 79.9L7.8 78.8L17.5 78.6C24.8 78.4 27.4 78.2 27.9 77.9C28.4 77.4 28.5 75.1 28.6 57.5C28.8 33.9 28.9 33.5 34.6 30.4L36.7 29.4L49.9 29.4C64.7 29.4 64.6 29.4 67.7 32.4C70.7 35.4 70.6 34.9 70.7 57.4C70.8 76.4 70.8 77.6 71.5 78.1C72.1 78.5 75.2 78.6 87.8 78.5L103.4 78.4L105.9 79.5C108.8 80.8 110.3 82.3 111.8 85.3L112.9 87.5L112.9 97.5L112.9 107.6L111.9 109.6C108.7 115.6 107.7 115.9 88.0 116.0C73.6 116.2 71.6 116.2 71.2 116.8C70.1 118.1 70.4 187.4 71.5 191.7C74.9 204.9 81.1 208.2 100.3 207.3C111.4 206.7 112.6 208.4 113.0 225.1L113.2 234.7L112.2 236.9C110.0 241.3 105.2 244.0 96.5 245.8C91.5 246.9 77.9 247.2 72.4 246.4ZM933.1 246.7C918.2 244.6 906.7 239.4 897.2 230.4C886.5 220.3 881.3 209.3 878.5 191.4C877.6 186.3 877.3 154.4 877.5 114.7L877.7 86.3L878.9 84.0C880.0 81.6 882.0 79.9 884.6 79.0C885.5 78.7 890.2 78.6 899.1 78.6L912.2 78.6L914.6 79.8C920.6 82.8 920.3 81.1 920.5 120.9C920.7 175.1 920.8 179.8 921.7 183.9C925.3 199.9 934.9 208.2 950.0 208.2C967.4 208.2 977.6 198.5 981.8 178.2C982.3 175.7 982.4 168.6 982.6 130.9C982.9 81.5 982.7 85.3 985.6 81.8C988.2 78.8 988.3 78.8 1004.2 78.8C1017.3 78.8 1018.6 78.8 1019.8 79.5C1021.8 80.5 1023.7 82.4 1024.7 84.3L1025.6 85.9L1025.6 120.1C1025.6 155.9 1025.5 158.3 1023.7 168.1C1016.6 208.4 989.3 239.4 955.3 245.8C951.0 246.6 936.6 247.2 933.1 246.7ZM1069.2 243.4C1062.5 243.1 1059.5 241.0 1057.9 235.6C1056.9 232.2 1057.3 87.9 1058.3 85.3C1059.3 82.8 1060.7 81.1 1062.8 79.9L1064.7 78.8L1078.7 78.8L1092.8 78.8L1094.7 79.8C1097.2 81.1 1098.6 82.6 1099.7 85.1L1100.7 87.1L1100.8 160.0C1100.8 211.2 1100.7 233.5 1100.4 235.0C1099.8 238.2 1097.9 240.6 1094.9 242.1L1092.4 243.3L1083.1 243.5C1078.0 243.6 1071.7 243.5 1069.2 243.4ZM508.2 242.8C505.8 242.0 503.9 240.2 502.6 237.6L501.5 235.3L501.5 161.4C501.5 102.5 501.6 87.1 502.0 85.8C502.7 83.5 504.7 80.9 506.8 79.8L508.6 78.8L521.5 78.7C536.2 78.5 537.4 78.7 540.3 81.1C543.3 83.7 543.7 85.2 544.0 94.0C544.2 103.1 544.6 103.7 547.0 99.3C554.0 86.9 564.8 78.9 577.9 76.4C591.1 74.0 599.7 76.6 601.9 83.8C602.7 86.7 602.7 110.3 601.9 113.1C601.0 116.1 599.5 118.0 597.0 119.2L594.8 120.2L588.9 119.8C567.5 118.1 553.4 127.2 547.3 146.7C545.0 153.9 545.0 154.0 544.8 197.0C544.5 240.8 544.7 237.4 541.9 240.3C538.9 243.3 538.3 243.4 523.2 243.4C512.8 243.4 509.4 243.2 508.2 242.8ZM1214.2 208.6C1239.8 205.7 1255.3 178.5 1248.6 147.8C1243.2 122.9 1221.1 108.5 1198.4 115.1C1156.7 127.2 1159.2 201.2 1201.5 208.2C1206.7 209.0 1209.4 209.1 1214.2 208.6ZM769.8 204.9C791.8 201.6 805.7 183.1 804.7 158.2C803.7 133.0 789.7 116.0 768.1 113.8C748.3 111.8 731.7 124.3 726.1 145.2C723.9 153.5 724.2 167.3 726.8 175.6C733.3 196.3 750.2 207.8 769.8 204.9ZM1432.3 144.0C1432.9 143.3 1432.9 142.7 1431.9 138.0C1428.8 124.2 1418.4 113.6 1405.3 110.9C1387.6 107.3 1371.2 114.9 1363.4 130.6C1360.2 136.8 1358.6 143.1 1360.0 144.1C1361.2 144.9 1431.4 144.8 1432.3 144.0ZM1073.4 57.4C1058.4 54.1 1049.5 38.5 1054.3 23.8C1062.1 0.2 1096.9 0.0 1104.6 23.5C1111.0 42.9 1093.6 61.8 1073.4 57.4Z', arrow: 'M295.0 104.1C287.8 88.7 274.4 76.5 256.6 69.1C249.1 65.9 249.2 65.7 259.8 63.2C262.5 62.6 271.5 60.4 279.7 58.5C312.8 50.6 310.0 50.9 308.9 55.3C308.6 56.7 307.5 62.1 306.4 67.3C305.3 72.5 303.6 81.0 302.5 86.1C301.3 91.2 300.0 97.5 299.5 100.1C297.6 109.0 297.4 109.2 295.0 104.1ZM1001.7 243.9C989.6 243.8 989.0 243.6 992.1 241.8C1003.3 234.8 1017.5 218.4 1023.9 205.1C1025.2 202.3 1026.3 200.0 1026.4 199.9C1027.1 199.1 1027.3 202.9 1027.3 217.9C1027.3 237.7 1027.3 237.9 1024.2 241.0C1021.2 244.0 1020.1 244.1 1001.7 243.9Z' };
 const [compass, tip] = word.arrow.split(/(?=M)/);
-type Props = { className?: string; arrow?: string; fly?: boolean };
-export const Wordmark = ({ className, arrow = '#b5894f', fly }: Props) => {
+type Props = { className?: string; arrow?: string; /** The arrow flies again each time this changes, when the logo is pointed at, and when the visitor comes back to the app. */ turn?: string };
+/** The page the header last flew for. The header is built anew on each page, so this lives outside it. */
+let seen: string | undefined;
+const GOLD = '#b5894f', calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const Wordmark = ({ className, arrow = GOLD, turn }: Props) => {
   const ref = useRef<SVGPathElement>(null);
-  useEffect(() => (fly && ref.current ? flight(ref.current) : undefined), [fly]);
+  useEffect(() => { if (turn === undefined) return; const first = seen === undefined, same = seen === turn; seen = turn; if (!first && !same) return flight(ref.current!); }, [turn]);
+  useEffect(() => {
+    if (turn === undefined) return;
+    const link = ref.current!.closest('a'); let stop: (() => void) | undefined;
+    const again = () => { stop?.(); stop = flight(ref.current!); }, back = () => { if (!document.hidden) again(); };
+    link?.addEventListener('pointerenter', again); document.addEventListener('visibilitychange', back);
+    return () => { stop?.(); link?.removeEventListener('pointerenter', again); document.removeEventListener('visibilitychange', back); };
+  }, [turn === undefined]);
   return <svg viewBox="0 0 1475 314" className={`${className ?? ''} overflow-visible`} fillRule="evenodd" aria-hidden><path ref={ref} fill={arrow} d={compass} /><path fill="currentColor" d={word.body} /><path fill={arrow} d={tip} /></svg>;
 };
 
-/** Once per visit the compass arrow leaves, passes behind the word "tour" and comes home. It ends with no transform at all, so the logo at rest is exactly the approved one. */
-const ROUTE = 'M281 80C345 4 420-44 510-40C600-36 655 40 650 150C645 270 560 322 420 322C300 322 130 330 110 268C96 224 210 164 281 80', MS = 1300;
-let flown = false;
-function flight(arrow: SVGPathElement) {
-  if (flown || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+/** Opening the site: the page waits a second behind frosted glass, the arrow leaves the large logo and comes home, then the logo settles into its place in the header. Any touch, key or scroll ends it at once. */
+export function Opening({ by }: { by: string }) {
+  const [on, setOn] = useState(() => !calm() && !document.hidden), glass = useRef<HTMLDivElement>(null), mark = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!on) return;
+    const seat = document.querySelector<SVGElement>('[data-seat] svg'), events = ['pointerdown', 'keydown', 'wheel', 'touchmove'] as const; if (seat) seat.style.opacity = '0';
+    let timer = 0; const end = () => setOn(false);
+    const settle = () => {
+      const a = mark.current!.getBoundingClientRect(), b = seat?.getBoundingClientRect(), how = { duration: 560, easing: 'cubic-bezier(.6, 0, .15, 1)', fill: 'forwards' } as const;
+      if (!b?.width) return end();
+      mark.current!.animate([{ transform: 'none' }, { transform: `translate(${b.left - a.left}px, ${b.top - a.top}px) scale(${b.width / a.width})` }], how); glass.current!.animate([{ opacity: 1 }, { opacity: 0 }], how); timer = window.setTimeout(end, how.duration);
+    };
+    const stop = flight(mark.current!.querySelector('path')!, 1000, 150, settle);
+    events.forEach((e) => addEventListener(e, end, { once: true, passive: true }));
+    return () => { stop?.(); clearTimeout(timer); events.forEach((e) => removeEventListener(e, end)); if (seat) seat.style.opacity = ''; };
+  }, [on]);
+  if (!on) return null;
+  return <div className="opening" aria-hidden><div ref={glass} className="opening-glass"><span>{by}</span></div><div ref={mark} className="opening-mark text-brand"><Wordmark className="h-auto w-full" /></div></div>;
+}
+
+/** The compass arrow leaves, passes behind the word "tour" and comes home. It ends with no transform at all, so the logo at rest is exactly the approved one. */
+const ROUTE = 'M281 80C345 4 420-44 510-40C600-36 655 40 650 150C645 270 560 322 420 322C300 322 130 330 110 268C96 224 210 164 281 80';
+function flight(arrow: SVGPathElement, ms = 1300, wait = 250, done?: () => void) {
+  if (calm()) return;
   const route = document.createElementNS('http://www.w3.org/2000/svg', 'path'); route.setAttribute('d', ROUTE);
   const length = route.getTotalLength(), at = (v: number) => route.getPointAtLength(v), turn = (v: number) => { const a = at(Math.max(0, v - 2)), b = at(Math.min(length, v + 2)); return Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI; }, home = turn(0);
   let frame = 0, start = 0;
   const step = (now: number) => {
-    start ||= now; const k = Math.min(1, Math.max(0, (now - start - 700) / MS));
-    if (k === 1) { flown = true; arrow.removeAttribute('transform'); return; }
+    start ||= now; const k = Math.min(1, Math.max(0, (now - start - wait) / ms));
+    if (k === 1) { arrow.removeAttribute('transform'); done?.(); return; }
     if (k > 0) { const e = k < .5 ? 2 * k * k : 1 - 2 * (1 - k) ** 2, p = at(e * length), near = 1 + .9 * Math.sin(Math.PI * e); arrow.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${turn(e * length) - home}) scale(${near}) translate(-281 -80)`); }
     frame = requestAnimationFrame(step);
   };

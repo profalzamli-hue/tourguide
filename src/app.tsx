@@ -9,7 +9,7 @@ import { changed, run, useDown, useMe, type Me } from './db';
 import { dict, type Locale } from './i18n';
 import { arrive, href, Link, rememberLocale, RouteCtx, useApp, useRoute } from './router';
 import { Gate } from './components/gate';
-import { Wordmark } from './components/logo';
+import { Opening, Wordmark } from './components/logo';
 import { Narrow } from './components/ui';
 import { Home } from './pages/home';
 import { Search } from './pages/search';
@@ -117,10 +117,10 @@ function Shell() {
   const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.700" strokeLinejoin="round" strokeLinecap="round" aria-hidden><path d={d} /></svg>;
   const count = (p: string) => p === 'day' && stops > 0 && <span className="count"><span className="sr-only">: </span>{stops}</span>;
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col"><Opening by={t.by} />
       <button className="btn sr-only focus:not-sr-only focus:absolute focus:z-30 focus:m-2" onClick={() => document.getElementById('main')?.focus()}>{t.skip}</button>
       <header className="paper sticky top-0 z-20"><div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-3 py-2 min-[25rem]:px-4 sm:gap-3 sm:px-5">
-        <Link to="" className="grid shrink-0 text-brand"><span className="sr-only">{t.title}, {n.home}</span><Wordmark fly className="h-7 w-[7.3rem] sm:h-8 sm:w-[8.3rem]" /><span aria-hidden className="-mt-0.5 text-[.8125rem] leading-tight font-medium text-gold">{t.by}</span></Link>
+        <Link to="" data-seat="" className="grid shrink-0 text-brand"><span className="sr-only">{t.title}, {n.home}</span><Wordmark turn={path} className="h-7 w-[7.3rem] sm:h-8 sm:w-[8.3rem]" /><span aria-hidden className="-mt-0.5 text-[.8125rem] leading-tight font-medium text-gold">{t.by}</span></Link>
         <nav aria-label={t.nav.label} className={`hidden gap-0.5 ${locale === 'en' ? 'xl:flex' : 'lg:flex'}`}>{main.map(([p, label]) => <Link key={p} to={p} aria-current={on(p) ? 'page' : undefined} className="top-link">{label}</Link>)}</nav>
         <div className="flex min-w-0 items-center gap-0.5 sm:gap-1.5">
           <span className="trial">{t.trial}</span>
