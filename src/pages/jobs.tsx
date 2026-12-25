@@ -1,8 +1,9 @@
 import { NotFound } from '../app';
-import { ActionForm, Area, Choices, Select, Submit } from '../components/form';
+import { ActionForm, Area, Choices, Select, Submit, Tick } from '../components/form';
 import { By, Photo, photos } from '../components/photo';
+import { Roles } from '../components/roles';
 import { Narrow } from '../components/ui';
-import { run, useRead, type Me } from '../db';
+import { run, runOwn, useRead, type Me } from '../db';
 import { day, list } from '../i18n';
 import { go, href, Link, useApp } from '../router';
 import { useDestinations } from './home';
@@ -25,6 +26,7 @@ export function Jobs() {
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3 px-6 pb-7 sm:px-9">{closed ? <p className="note note-warm">{t.jobs.closed}</p> : <Link to={to} params={k === 'guide' || k === 'company' ? { kind: k } : undefined} className="btn btn-lime">{k === 'invest' ? t.jobs.invest.cta : w.apply}</Link>}{k !== 'support' && k !== 'invest' && <Link to="terms" params={{ for: k === 'guide' ? 'guide' : 'company' }} className="link inline-grid min-h-11 content-center">{t.nav2.termsRead}</Link>}<p className="min-w-56 flex-1 text-sm">{w.track} {w.demo}</p></div>
         </article>
       </div>
+      <div className="mt-4"><Roles to="partner" /></div>
     </div>
   );
 }
@@ -37,8 +39,8 @@ export function JobForm({ me, opening }: { me: Me; opening: string }) {
     <Narrow><p><Link to="jobs" params={{ path: opening }} className="link inline-grid min-h-11 content-center">{j.back}</Link></p><h1 className="text-4xl">{t.work2.paths[opening as Path].name}</h1>
       {last && <div className={`mt-5 note ${last.status === 'declined' ? 'note-bad' : ''}`}><p className="font-semibold">{j.status[last.status]}</p>{last.note && <p className="break-words">{t.account.reason}: <bdi>{last.note}</bdi></p>}</div>}
       {last?.status !== 'submitted' && last?.status !== 'shortlisted' && <><p className="mt-3 mb-7">{j.formText}</p>
-        <ActionForm action={act(async (f) => { const bad: Record<string, string> = {}; if (!f.languages?.length) bad.languages = 'languages'; if (f.about.length < 20) bad.about = 'about'; else if (f.about.length > 800) bad.about = 'too_long'; if (Object.keys(bad).length) return { fields: bad }; await run('send_job', { opening, base: f.base, langs: f.languages, about: f.about }); })} errors={t.errors}>
-          <Select name="base" label={j.base} initial={places[0].slug} options={places.map((p) => [p.slug, p.name])} /><Choices name="languages" label={j.langs} type="checkbox" options={Object.entries(t.languages)} initial={[me.locale]} /><Area name="about" label={j.about} hint={j.aboutHint} /><Submit>{j.send}</Submit>
+        <ActionForm action={act(async (f) => { const bad: Record<string, string> = {}; if (!f.languages?.length) bad.languages = 'languages'; if (f.about.length < 20) bad.about = 'about'; else if (f.about.length > 800) bad.about = 'too_long'; if (opening !== 'support' && f.own !== 'yes') bad.own = 'own_service'; if (Object.keys(bad).length) return { fields: bad }; await runOwn('send_job', { opening, base: f.base, langs: f.languages, about: f.about }, { own: f.own === 'yes' }); })} errors={t.errors}>
+          <Select name="base" label={j.base} initial={places[0].slug} options={places.map((p) => [p.slug, p.name])} /><Choices name="languages" label={j.langs} type="checkbox" options={Object.entries(t.languages)} initial={[me.locale]} /><Area name="about" label={j.about} hint={j.aboutHint} />{opening !== 'support' && <Tick name="own" label={t.mid.own} />}<Submit>{j.send}</Submit>
         </ActionForm></>}
     </Narrow>
   );
@@ -49,7 +51,7 @@ export function JobQueue({ canDecide }: { canDecide: boolean }) {
   const rows = useRead('job_queue', { p_lang: l }), openings = useRead('opening_list', { p_lang: l });
   if (!canDecide) return null;
   return <section className="panel p-5 sm:p-7"><h2 className="mb-4 text-2xl">{j.queue}</h2>
-    {rows && (rows.length ? <ul className="divide-y divide-stone/12">{rows.map((r) => <li key={r.id} className="py-4"><p className="font-semibold"><bdi>{r.full_name}</bdi></p><p className="text-sm text-stone/80">{[r.title, r.base, list(r.languages.map((x: string) => t.languages[x]), l), day(r.created_at, l)].join(l === 'ar' ? '، ' : ', ')}</p><p className="my-2 break-words whitespace-pre-line" dir="auto">{r.about}</p>
+    {rows && (rows.length ? <ul className="divide-y divide-stone/12">{rows.map((r) => <li key={r.id} className="py-4"><p className="font-semibold"><bdi>{r.full_name}</bdi></p><p className="text-sm text-stone/80">{[r.title, r.base, list(r.languages.map((x: string) => t.languages[x]), l), day(r.created_at, l)].join(l === 'ar' ? '، ' : ', ')}</p><p className="my-2 break-words whitespace-pre-line" dir="auto">{r.about}</p>{r.partner && <p className="text-sm">{t.mid.ownFact}: {r.own_service ? t.mid.ownYes : t.mid.ownNo}</p>}
       <details><summary className="link min-h-11 cursor-pointer content-center">{j.answer}</summary><ActionForm className="mt-3 grid gap-4" action={act(async (f) => { if (!f.decision) return { fields: { decision: 'required' } }; await run('decide_job', { job: r.id, shortlist: f.decision === 'yes', note: f.note }); })} errors={t.errors}><Choices name="decision" label={t.admin.decision} type="radio" options={[['yes', j.yes], ['no', j.no]]} /><Area name="note" label={j.note} hint={j.noteHint} /><Submit quiet>{t.admin.submit}</Submit></ActionForm></details></li>)}</ul> : <p>{j.noQueue}</p>)}
     <ul className="mt-5 divide-y divide-stone/12 border-t border-stone/12">{openings?.map((o) => <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><span><span className="block">{o.title}</span><span className={`dot ${o.is_open ? '' : 'dot-warm'}`}>{o.is_open ? j.isOpen : j.isClosed}</span></span><ActionForm action={act(() => run('set_opening', { opening: o.id, open: !o.is_open }))} errors={t.errors}><Submit quiet>{o.is_open ? j.close : j.reopen}</Submit></ActionForm></li>)}</ul>
   </section>;

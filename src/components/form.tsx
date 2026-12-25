@@ -90,6 +90,11 @@ export function Choices({ name, label, options, type, initial = [] }: { name: st
     </fieldset>
   );
 }
+/** One statement the person has to agree to. */
+export function Tick({ name, label }: { name: string; label: string }) {
+  const { value, error } = useField(name);
+  return <div><label className="flex cursor-pointer items-start gap-3"><input key={String(value)} type="checkbox" name={name} value="yes" defaultChecked={value === 'yes'} className="mt-1.5 size-5 shrink-0 accent-forest" aria-describedby={error ? `${name}-error` : undefined} /><span>{label}</span></label>{error && <p id={`${name}-error`} className="mt-1.5 text-sm text-danger">{error}</p>}</div>;
+}
 export function Submit({ children, quiet }: { children: ReactNode; quiet?: boolean }) {
   const { pending } = useContext(FormCtx);
   return <button className={`btn justify-self-start ${quiet ? 'btn-line' : ''}`} aria-disabled={pending} disabled={pending}>{children}</button>;

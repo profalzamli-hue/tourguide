@@ -16,7 +16,7 @@ create or replace function destination_list(p_lang text) returns setof jsonb lan
 
 create or replace function experience_cards(p_lang text, p_text text, p_destination text, p_category text, p_language text, p_date date, p_party int, p_sort text, p_limit int) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
   select e.id, e.slug, e.scene, tr(p_lang, e.title_ar, e.title_en) title, tr(p_lang, e.summary_ar, e.summary_en) summary, e.category, tr(p_lang, d.name_ar, d.name_en) place, tr(p_lang, p.name_ar, p.name_en) provider,
-    e.duration_min, e.price_halalas, e.price_unit, e.max_group, e.distance_m, e.climb_m, e.effort, e.languages, p.slug provider_slug, s.seats, s.next_at
+    e.duration_min, e.price_halalas, e.price_unit, e.max_group, e.distance_m, e.climb_m, e.effort, e.languages, p.slug provider_slug, s.seats, s.next_at, p.license_number provider_licence
   from search_experiences(p_text, p_destination, p_category, p_language, p_date, p_party, p_sort) with ordinality s(id, next_at, seats, n)
   join experiences e on e.id = s.id join destinations d on d.slug = e.destination join providers p on p.id = e.provider_id order by s.n limit least(p_limit, 100)
 ) t $$;
@@ -28,7 +28,7 @@ create or replace function provider_cards(p_lang text, p_kind provider_kind, p_t
 
 create or replace function experience_page(p_lang text, p_slug text) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
   select e.*, tr(p_lang, e.title_ar, e.title_en) title, tr(p_lang, e.summary_ar, e.summary_en) summary, tr(p_lang, e.includes_ar, e.includes_en) includes, tr(p_lang, e.excludes_ar, e.excludes_en) excludes, tr(p_lang, e.meeting_ar, e.meeting_en) meeting, tr(p_lang, e.safety_ar, e.safety_en) safety, tr(p_lang, e.cancel_ar, e.cancel_en) cancel,
-    tr(p_lang, d.name_ar, d.name_en) place, d.slug place_slug, tr(p_lang, p.name_ar, p.name_en) provider, p.slug provider_slug, p.kind provider_kind, p.is_demo provider_demo, tr(p_lang, g.name_ar, g.name_en) lead, g.slug lead_slug
+    tr(p_lang, d.name_ar, d.name_en) place, d.slug place_slug, tr(p_lang, p.name_ar, p.name_en) provider, p.slug provider_slug, p.kind provider_kind, p.is_demo provider_demo, p.license_number provider_licence, tr(p_lang, g.name_ar, g.name_en) lead, g.slug lead_slug
   from experiences e left join providers g on g.id = e.lead_id join destinations d on d.slug = e.destination join providers p on p.id = e.provider_id where e.slug = p_slug
 ) t $$;
 
@@ -302,7 +302,7 @@ create or replace function my_job(p_opening text) returns setof jsonb language s
 ) t $$;
 
 create or replace function job_queue(p_lang text) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
-  select j.id, p.full_name, tr(p_lang, o.title_ar, o.title_en) title, tr(p_lang, d.name_ar, d.name_en) base, j.languages, j.about, j.created_at
+  select j.id, j.own_service, j.opening_id <> 'support' partner, p.full_name, tr(p_lang, o.title_ar, o.title_en) title, tr(p_lang, d.name_ar, d.name_en) base, j.languages, j.about, j.created_at
   from job_applications j join profiles p on p.id = j.user_id join openings o on o.id = j.opening_id join destinations d on d.slug = j.base_destination where j.status = 'submitted' order by j.created_at limit 100
 ) t $$;
 
@@ -320,9 +320,13 @@ create or replace function set_language(p_lang text) returns void language sql s
 create or replace function save_profile(p_name text, p_lang text) returns void language sql set search_path = public as $$ update profiles set full_name = p_name, locale = p_lang where id = auth.uid() $$;
 create or replace function save_office(p_provider uuid, p_bio_ar text, p_bio_en text, p_specialties text[]) returns void language sql set search_path = public as $$
   update providers set bio_ar = p_bio_ar, bio_en = p_bio_en, specialties = p_specialties where id = p_provider $$;
-create or replace function send_application(p_kind provider_kind, p_name text, p_license text, p_category text, p_expires date, p_registration text, p_languages text[], p_base text, p_bio text) returns void language sql set search_path = public as $$
-  insert into provider_applications (kind, display_name, license_number, license_category, license_expires_on, registration_number, languages, base_destination, bio)
-  values (p_kind, p_name, p_license, p_category, p_expires, p_registration, p_languages, p_base, p_bio) $$;
+drop function if exists send_application(provider_kind, text, text, text, date, text, text[], text, text);
+create or replace function send_application(p_kind provider_kind, p_name text, p_license text, p_category text, p_expires date, p_registration text, p_languages text[], p_base text, p_bio text, p_own boolean default false) returns void language plpgsql set search_path = public as $$
+begin
+  if p_own is not true then raise exception 'own_service'; end if;
+  insert into provider_applications (kind, display_name, license_number, license_category, license_expires_on, registration_number, languages, base_destination, bio, own_service)
+  values (p_kind, p_name, p_license, p_category, p_expires, p_registration, p_languages, p_base, p_bio, true);
+end $$;
 
 -- The guest charter: permission for pictures, the health note, and urgent reports
 create or replace function trip_care(p_booking uuid) returns setof jsonb language sql stable set search_path = public as $$ select to_jsonb(t) from (
@@ -406,7 +410,7 @@ revoke execute on function demo_list(text), trip_care(uuid), my_reports(uuid), r
   set_language(text),
   save_profile(text, text),
   save_office(uuid, text, text, text[]),
-  send_application(provider_kind, text, text, text, date, text, text[], text, text) from public;
+  send_application(provider_kind, text, text, text, date, text, text[], text, text, boolean) from public;
 
 grant execute on function demo_list(text), extra_list(uuid), opening_list(text), me(), destination_list(text), experience_cards(text, text, text, text, text, date, int, text, int), provider_cards(text, provider_kind, text, text, text), experience_page(text, text), open_times(uuid, int, int), full_times(uuid, int, int), extra_offers(text, text), day_options(text, date, int), plan_lines(text, jsonb, int), current_policy(), provider_page(text, text, provider_kind), provider_offers(text, uuid), tr(text, text, text), tr(text, text[], text[]) to anon;
 
@@ -475,4 +479,4 @@ grant execute on function demo_list(text), trip_care(uuid), my_reports(uuid), re
   set_language(text),
   save_profile(text, text),
   save_office(uuid, text, text, text[]),
-  send_application(provider_kind, text, text, text, date, text, text[], text, text) to authenticated;
+  send_application(provider_kind, text, text, text, date, text, text[], text, text, boolean) to authenticated;

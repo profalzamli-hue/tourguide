@@ -60,14 +60,14 @@ test('T04 a new user applies, compliance approves, visitors see the guide, then 
   await page.getByLabel('رقم الرخصة').fill('x'); await page.getByLabel('فئة الرخصة').fill('عام'); await page.getByLabel('تاريخ انتهاء الرخصة').fill('2099-01-01');
   await page.getByLabel('الوجهة الرئيسة').selectOption('tanomah'); await page.getByLabel('الإنجليزية').check();
   await page.getByRole('button', { name: 'أرسل الطلب' }).click();
-  await expect(page.getByText('اكتب من 4 إلى 30')).toBeVisible();
+  await expect(page.getByText('اكتب من 4 إلى 30')).toBeVisible(); await expect(page.getByText('يلزم هذا الإقرار')).toBeVisible(); await page.getByLabel(/أقرّ بأنني من يقدّم الخدمة/).check();
   await expect(page.getByLabel('الإنجليزية')).toBeChecked(); await expect(page.getByLabel('الوجهة الرئيسة')).toHaveValue('tanomah');
   await page.getByLabel('رقم الرخصة').fill('demo-900'); await page.getByRole('button', { name: 'أرسل الطلب' }).click();
   await expect(page.getByText('طلبك قيد المراجعة')).toBeVisible();
   await leave(page); await enter(page, /مسؤول الامتثال/);
   await page.getByRole('link', { name: 'افتح لوحة الإدارة' }).click();
   await page.getByRole('link', { name: /مرشد جديد/ }).click();
-  await page.getByLabel('اعتماد').check(); await page.getByRole('button', { name: 'سجّل القرار' }).click();
+  await expect(page.getByText('أقرّ به عند التقديم')).toBeVisible(); await page.getByLabel('اعتماد').check(); await page.getByRole('button', { name: 'سجّل القرار' }).click();
   await expect(page.getByText('حدّد مصدر التحقق')).toBeVisible();
   await page.getByLabel('مرجع التحقق').fill('مراجعة تجريبية'); await page.getByRole('button', { name: 'سجّل القرار' }).click();
   await expect(page.getByText('اعتماد طلب', { exact: true })).toBeVisible();

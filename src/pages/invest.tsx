@@ -1,5 +1,6 @@
 import { Cinema } from '../components/clip';
 import { ActionForm, Area, Select, Submit } from '../components/form';
+import { Roles } from '../components/roles';
 import { Narrow } from '../components/ui';
 import green from '../green.webp';
 import { run, useRead } from '../db';
@@ -26,6 +27,8 @@ export function Invest() {
 
       <section className="panel p-6 sm:p-10"><h2 className="text-3xl font-light sm:text-4xl">{v.numbers}</h2>
         <dl className="mt-6 grid gap-x-10 gap-y-7 sm:grid-cols-2">{v.facts.map(([n, text, source, url]) => <div key={text}><dt className="font-display text-4xl font-light text-brand sm:text-5xl">{n}</dt><dd className="mt-1">{text} <a className="link text-sm" href={url} target="_blank" rel="noreferrer">{source}</a></dd></div>)}</dl><p className="note note-warm mt-7">{v.numbersNote}</p></section>
+
+      <Roles to="investor" />
 
       <Cinema />
 

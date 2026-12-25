@@ -4,9 +4,10 @@ import { useRead } from '../db';
 import { day, duration, list, money, num } from '../i18n';
 import { ExpPhoto, photoOf, photos } from './photo';
 import { byDay, kindOf, perText } from '../unit';
+import { RunBy } from './roles';
 import { isTrail, TrailBar } from './trail';
 
-export type Exp = { id: string; slug: string; scene: string; title: string; summary: string; category: string; place: string; provider: string; duration_min: number; price_halalas: number; price_unit: 'person' | 'group' | 'day' | 'night'; max_group: number; next_at: Date | null; distance_m: number | null; climb_m: number | null; effort: number; languages?: string[] };
+export type Exp = { id: string; slug: string; scene: string; title: string; summary: string; category: string; place: string; provider: string; provider_licence: string; duration_min: number; price_halalas: number; price_unit: 'person' | 'group' | 'day' | 'night'; max_group: number; next_at: Date | null; distance_m: number | null; climb_m: number | null; effort: number; languages?: string[] };
 export type Args = { text?: string; dest?: string; category?: string; lang?: string; date?: string; party?: string; sort?: string };
 export function useExperiences(a: Args, limit = 60) {
   const { locale: l } = useApp();
@@ -26,6 +27,7 @@ export function ExperienceCard({ e, onDark, params }: { e: Exp; onDark?: boolean
       <span className="grid content-start gap-1 px-2.5 pt-4 max-sm:content-center max-sm:gap-0.5 max-sm:py-2 max-sm:ps-3.5">
         <span className="font-display text-lg leading-snug font-medium sm:text-xl group-hover:underline group-hover:underline-offset-4">{e.title}</span>
         <span className="opacity-80 max-sm:text-sm">{[e.place, ...(byDay(e.price_unit) || e.category === 'gift' ? [] : [duration(e.duration_min, l)]), t.categories[e.category]].join(comma)}</span>
+        <RunBy e={e} className="text-sm opacity-90" />
         {isTrail(e) && <><span className="my-2 max-sm:hidden"><TrailBar e={e} /></span><span className="text-sm sm:hidden">{num(e.distance_m! / 1000)} {t.exp.km}{comma}{t.exp.climb} {num(e.climb_m!)} {t.home.unit}{comma}{t.exp.efforts[e.effort]}</span></>}
         <span><strong className="text-lg">{money(e.price_halalas, l)}</strong> {perText(e, t)}</span>
         <span className={`dot mt-2 max-sm:mt-1 max-sm:px-2.5 max-sm:text-xs ${e.next_at ? '' : 'dot-warm'}`}>{e.next_at ? `${t.exp.next}: ${day(e.next_at, l)}` : t.svc.soldOut}</span>

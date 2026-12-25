@@ -79,7 +79,7 @@ export const productOf = (id: string | undefined) => products.find((p) => p.id =
 
 const ar = {
   title: 'خذ عسير معك', lead: 'هدايا من تراث المنطقة، وأدوات لرحلتك، تحمل شعار tour\u00a0guide.', see: 'شاهد المنتجات', plan: 'صمّم رحلتك',
-  concept: 'صورة تصوّرية للمنتج', conceptAll: 'الصور تصوّر للمنتجات قبل تصنيعها. والأسعار مقترحة وتشمل الضريبة، ولم يبدأ البيع بعد.',
+  sellerIs: 'البائع', seller: 'سبر، عند بدء البيع', concept: 'صورة تصوّرية للمنتج', conceptAll: 'منتجات المتجر تحمل شعارنا وتبيعها سبر بنفسها. الصور تصوّر للمنتجات قبل تصنيعها. والأسعار مقترحة وتشمل الضريبة، ولم يبدأ البيع بعد.',
   whole: 'احجز رحلتك كاملة، وتأتيك الهدية', wholeText: 'الرحلة الكاملة إقامةٌ وتنقّلٌ وتجربة في خطة واحدة.', parts: { stay: 'الإقامة', ride: 'التنقّل', joy: 'التجربة' }, have: 'في خطتك', add: 'أضفها',
   always: 'مع كل رحلة كاملة', perks: ['خصم 20٪ على كل منتج', 'جواز عسير باسمك، مجانًا', 'استقبال باسمك في المطار، وقهوة عند الوصول'], level: 'وهدية تختارها بنفسك', from: 'رحلة من', upTo: 'هدية حتى',
   worth: 'كم قيمة رحلتك؟', worthNote: 'حرّك المؤشر لترى هديتك', yours: 'قيمة خطتك الآن', whatIf: 'هذا تقدير. خطتك الآن تنقصها:', and: ' و', noGift: 'تبدأ الهدية من رحلة قيمتها',
@@ -93,7 +93,7 @@ const ar = {
 };
 const en: typeof ar = {
   title: 'Take Asir with you', lead: 'Gifts from the region’s heritage and things for the road, carrying the tour\u00a0guide mark.', see: 'See the products', plan: 'Plan your trip',
-  concept: 'Concept picture of the product', conceptAll: 'The pictures show products before they are made. Prices are proposals including tax, and nothing is on sale yet.',
+  sellerIs: 'Sold by', seller: 'Sabr, once sales begin', concept: 'Concept picture of the product', conceptAll: 'Products here carry our logo and are sold by Sabr itself. The pictures show products before they are made. Prices are proposals including tax, and nothing is on sale yet.',
   whole: 'Book your whole trip and the gift comes with it', wholeText: 'A whole trip is a stay, transport and an experience in one plan.', parts: { stay: 'A stay', ride: 'Transport', joy: 'An experience' }, have: 'In your plan', add: 'Add it',
   always: 'With every whole trip', perks: ['20% off every product', 'The Asir passport in your name, free', 'A welcome by name at the airport, and coffee on arrival'], level: 'And a gift you choose yourself', from: 'Trip from', upTo: 'Gift up to',
   worth: 'What is your trip worth?', worthNote: 'Move the slider to see your gift', yours: 'Your plan is worth', whatIf: 'This is an estimate. Your plan still needs:', and: ' and ', noGift: 'Gifts begin with a trip worth',

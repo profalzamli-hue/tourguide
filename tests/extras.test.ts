@@ -46,4 +46,9 @@ describe.each(engines)('%s', (_, open) => {
     await db.as(admin, "select decide_job($1, true, 'سنراسلك للمقابلة')", [j.id]); expect((await db.as(u, "select v from my_job('support') v"))[0].v).toMatchObject({ status: 'shortlisted', note: 'سنراسلك للمقابلة' });
     await db.as(admin, "select set_opening('support', false)"); await expect(send(u)).rejects.toThrow('job_closed'); await expect(db.as(u, "select set_opening('support', true)")).rejects.toThrow('not_authorized');
   });
+  test('a partner confirms that they provide the service, and the reviewers see it', async () => {
+    const u = await who(), apply = (own: string) => db.as(u, `select send_application('guide', 'دليل جديد', 'DEMO-77', 'عام', '2099-01-01', null, '{ar}', 'abha', ''${own})`), job = (own: string) => db.as(u, `select send_job('photographer', 'abha', '{ar}', 'أصوّر في عسير منذ خمس سنوات'${own})`);
+    for (const f of [apply, job]) { await expect(f('')).rejects.toThrow('own_service'); await expect(f(', null')).rejects.toThrow('own_service'); await f(', true'); }
+    expect((await db.as(compliance, 'select own_service from provider_applications where user_id = $1', [u]))[0].own_service).toBe(true); expect((await db.as(admin, "select v from job_queue('ar') v")).map((r) => r.v).find((r) => r.partner)).toMatchObject({ own_service: true });
+  });
 });

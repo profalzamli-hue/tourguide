@@ -1,5 +1,11 @@
 # سجل التغييرات
 
+## 0.21.0
+- The site says it connects and does not run the service: one sentence under the slogan, the provider's name and licence on cards, before booking, at checkout and in the booking document.
+- "Who does what?" on the home, help, partners and investors pages, worded for each reader.
+- Partners confirm they provide the service when applying; reviewers see it (needs migration 0020 on the shared server).
+- The shop names Sabr as the seller of products with our logo.
+
 ## 0.20.0
 - Login: one tap goes on as a guest. No code, no form.
 - Guide, company, admin and compliance roles open with one tap in a copy on the visitor's own device (about 10 MB, fetched only then). A bar on every page says so and leads back.

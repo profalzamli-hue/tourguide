@@ -63,6 +63,7 @@ export function Review({ id, me }: { id: string; me: Me }) {
   if (r.registration_number) facts.push([t.account.cr, r.registration_number]);
   facts.push([v.speaks, list(r.languages.map((x: string) => t.languages[x]), l)]);
   if (r.bio) facts.push([t.apply.bio, r.bio]);
+  facts.push([t.mid.ownFact, r.own_service ? t.mid.ownYes : t.mid.ownNo]);
   if (r.status !== 'submitted') facts.push([a.decision, a.status[r.status]]);
   if (r.verification_source) facts.push([a.source, a.sources[r.verification_source]], [a.note, r.verification_note]);
   if (r.decision_reason) facts.push([a.reason, r.decision_reason]);

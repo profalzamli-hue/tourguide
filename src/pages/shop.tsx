@@ -89,7 +89,7 @@ export function ShopItem({ id }: { id: string }) {
   return <div className="mx-auto max-w-6xl px-3 py-5 sm:py-8"><p className="px-2"><Link to="shop" className="link inline-grid min-h-11 content-center">{s.back}</Link></p>
     <article className="panel mt-2 grid gap-6 p-3 sm:p-5 lg:grid-cols-[1.05fr_1fr] lg:gap-10"><figure><Shot name={p.id} alt={p.name[l]} eager sizes="(min-width: 64rem) 40rem, 94vw" className="aspect-square rounded-[1.4rem]" /><figcaption className="mt-2 px-2 text-sm">{s.concept}</figcaption></figure>
       <div className="grid content-start gap-5 px-2 pb-4 sm:py-4 lg:pe-6"><div><h1 className="text-4xl sm:text-5xl">{p.name[l]}</h1><p className="mt-2 text-xl">{p.line[l]}</p></div><p className="text-lg">{p.story[l]}{p.craft && <> <a className="link text-base" href={craftUrl} target="_blank" rel="noreferrer">{s.craft} ({s.craftSource})</a></>}</p>
-        <Prices p={p} big /><div className="grid max-w-sm gap-2"><GiftLine p={p} worth={w.worth} /><Count p={p} /></div>
+        <Prices p={p} big /><p>{s.sellerIs}: <strong>{s.seller}</strong></p><div className="grid max-w-sm gap-2"><GiftLine p={p} worth={w.worth} /><Count p={p} /></div>
         <div><h2 className="text-xl">{s.specs}</h2><ul className="mt-1 grid gap-0.5">{p.specs[l].map((x) => <li key={x} className="shop-tick">{x}</li>)}</ul></div><p className="note note-warm">{s.conceptAll}</p></div></article>
     <Link to={`shop/${next.id}`} className="panel mt-4 grid grid-cols-[5.5rem_1fr] items-center gap-4 p-3 hover:bg-white"><Shot name={next.id} className="aspect-square rounded-2xl" sizes="6rem" /><span><span className="block text-sm">{s.next}</span><span className="font-display text-xl">{next.name[l]}</span></span></Link></div>;
 }

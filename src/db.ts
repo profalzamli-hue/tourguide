@@ -88,3 +88,7 @@ export function useMe(): Me | null | undefined {
   const rows = useRead<Me>(uid && 'me');
   return uid ? rows && (rows[0] ?? null) : null;
 }
+
+/** Sends a partner's request with their confirmation. A server that has not had migration 0020 yet does not know the last parameter, so it gets the request without it.
+ *  Remove once the shared server is updated. */
+export async function runOwn(fn: string, args: Record<string, unknown>, own: Record<string, boolean>) { try { await run(fn, { ...args, ...own }); } catch (e) { if (!/Could not find the function/.test(String((e as Error)?.message))) throw e; await run(fn, args); } }

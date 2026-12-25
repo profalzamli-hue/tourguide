@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ActionForm, Area, Choices, failure, Field, read, Select, Submit, type State } from '../components/form';
+import { ActionForm, Area, Choices, failure, Field, read, Select, Submit, Tick, type State } from '../components/form';
 import { Narrow } from '../components/ui';
-import { changed, leave, run, session, shared, stopTrying, theHome, tryAs, useRead, type Me } from '../db';
+import { changed, leave, run, runOwn, session, shared, stopTrying, theHome, tryAs, useRead, type Me } from '../db';
 import { day, today, type Locale } from '../i18n';
 import { go, href, Link, useApp } from '../router';
 import { isProvider } from '../app';
@@ -149,17 +149,18 @@ export function Apply({ me }: { me: Me }) {
     if (!v.license_expires_on) f.license_expires_on = 'required'; else if (v.license_expires_on < today()) f.license_expires_on = 'license_expired';
     if (company && !/^\d{10}$/.test(v.registration_number)) f.registration_number = 'cr';
     if (!v.languages.length) f.languages = 'languages';
+    if (v.own !== 'yes') f.own = 'own_service';
     if (v.bio.length > 600) f.bio = 'too_long';
     if (Object.keys(f).length) return { error: 'check', fields: f, values: v };
     try {
-      await run('send_application', { p_kind: company ? 'company' : 'guide', p_name: v.display_name, p_license: lic, p_category: v.license_category, p_expires: v.license_expires_on, p_registration: company ? v.registration_number : null, p_languages: v.languages, p_base: v.base_destination, p_bio: v.bio });
+      await runOwn('send_application', { p_kind: company ? 'company' : 'guide', p_name: v.display_name, p_license: lic, p_category: v.license_category, p_expires: v.license_expires_on, p_registration: company ? v.registration_number : null, p_languages: v.languages, p_base: v.base_destination, p_bio: v.bio }, { p_own: v.own === 'yes' });
       changed(); go(href(l, 'account')); return {};
     } catch (e) { return failure(e, v, t.errors); }
   };
   if (!places || !open || blocked) return <Narrow><p role="status">{t.loading}</p></Narrow>;
   return (
     <Narrow>
-      <h1 className="text-4xl">{company ? a.companyTitle : a.guideTitle}</h1><p className="mt-2 mb-8">{a.intro}</p>
+      <h1 className="text-4xl">{company ? a.companyTitle : a.guideTitle}</h1><p className="mt-2 mb-8">{t.mid.partner} {a.intro}</p>
       <ActionForm action={send} errors={t.errors}>
         <Field name="display_name" label={company ? a.companyName : a.guideName} initial={company ? '' : me.full_name} />
         {company && <Field name="registration_number" label={a.cr} hint={a.crHint} inputMode="numeric" ltr />}
@@ -169,6 +170,7 @@ export function Apply({ me }: { me: Me }) {
         <Select name="base_destination" label={a.base} initial={places[0].slug} options={places.map((p) => [p.slug, p.name])} />
         <Choices name="languages" label={a.languages} type="checkbox" options={Object.entries(t.languages)} />
         <Area name="bio" label={a.bio} hint={a.bioHint} />
+        <Tick name="own" label={t.mid.own} />
         <Submit>{a.submit}</Submit>
       </ActionForm>
     </Narrow>

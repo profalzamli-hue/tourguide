@@ -1,3 +1,4 @@
+import { RunBy } from '../components/roles';
 import { useEffect, useRef, useState } from 'react';
 import { NotFound } from '../app';
 import { Avatar, Demo, ExperienceCard, Skeleton, type Exp } from '../components/cards';
@@ -44,14 +45,14 @@ export function Experience({ slug }: { slug: string }) {
           {([[x.meeting, e.meeting], [x.safety, e.safety], [x.cancel, e.cancel]] as [string, string][]).map(([h, v]) => <section key={h} className="mt-7"><h2 className="mb-1 text-xl">{h}</h2><p>{v}</p></section>)}
           <section className="mt-9 border-t border-stone/12 pt-5">
             <h2 className="mb-3 text-xl">{x.by}</h2>
-            <Link to={`${e.provider_kind === 'guide' ? 'guides' : 'companies'}/${e.provider_slug}`} className="flex items-center gap-4"><Avatar name={e.provider} kind={e.provider_kind} /><span className="grid"><span className="link text-lg"><bdi>{e.provider}</bdi></span>{e.provider_demo && <span className="text-sm text-stone/75">{t.provider.verifiedDemo}</span>}</span></Link>
+            <Link to={`${e.provider_kind === 'guide' ? 'guides' : 'companies'}/${e.provider_slug}`} className="flex items-center gap-4"><Avatar name={e.provider} kind={e.provider_kind} /><span className="grid"><span className="link text-lg"><bdi>{e.provider}</bdi></span>{e.provider_licence && <span>{t.mid.licence} <bdi>{e.provider_licence}</bdi></span>}{e.provider_demo && <span className="text-sm text-stone/75">{t.provider.verifiedDemo}</span>}</span></Link><p className="mt-4">{t.mid.line}</p>
             {e.lead && <p className="mt-4">{t.work.leads} <Link to={`guides/${e.lead_slug}`} className="link"><bdi>{e.lead}</bdi></Link></p>}
             <p className="mt-5 text-stone/75">{x.noReviews}</p>
           </section>
           {photoOf(e.scene) && <div className="mt-6 text-stone/80"><PhotoCredit name={photoOf(e.scene)!} />{photos[photoOf(e.scene)!].place && <p className="text-sm">{t.aseer.notThisTrip}</p>}</div>}
           </div>
         </div>
-        <Booking id={e.id} slug={slug} max={e.max_group} unit={e.price_unit} from={e.price_halalas} category={e.category} />
+        <Booking id={e.id} slug={slug} max={e.max_group} unit={e.price_unit} from={e.price_halalas} category={e.category} by={e as Exp} />
       </div>
     </article>
   );
@@ -59,7 +60,7 @@ export function Experience({ slug }: { slug: string }) {
 
 /** Choices that are no secret stay in the address, so they survive a refresh, the other language and signing in. What is typed stays on this device. */
 const memo = { get(k: string): Record<string, string> { try { return JSON.parse(sessionStorage.getItem(`tg-${k}`) ?? '{}'); } catch { return {}; } }, set(k: string, v: object) { try { sessionStorage.setItem(`tg-${k}`, JSON.stringify(v)); } catch { /* this page only */ } } };
-function Booking({ id, slug, max, unit, from, category }: { id: string; slug: string; max: number; unit: 'person' | 'group' | 'day' | 'night'; from: number; category: string }) {
+function Booking({ id, slug, max, unit, from, category, by }: { by: Exp; id: string; slug: string; max: number; unit: 'person' | 'group' | 'day' | 'night'; from: number; category: string }) {
   const { t, locale: l, params } = useApp();
   const x = t.exp, b = t.book, v = t.svc, long = byDay(unit);
   // What is chosen shows at once; the address follows.
@@ -119,6 +120,7 @@ function Booking({ id, slug, max, unit, from, category }: { id: string; slug: st
             {unit === 'group' && <p className="text-sm">{perText({ price_unit: unit, category }, t)}</p>}
           </div>
         )}
+        <p className="mt-4 rounded-2xl bg-[#edf1c4] px-4 py-3"><RunBy e={by} className="block font-medium" /><span className="text-sm">{t.mid.via} {t.mid.us}</span></p>
         {!!clashes?.length && <p role="status" className="note note-warm mt-4">{v.clashes} {clashes.map((c) => c.title).join(l === 'ar' ? '، ' : ', ')}.</p>}
         {error && <p role="alert" className="mt-4 note note-bad text-danger">{error}</p>}
         <button className="btn btn-lime mt-5 w-full" disabled={busy || !slots} onClick={book}>{session.get() ? clashes?.length ? v.anyway : (long || kindOf(category) === 'service' ? b.holdDay : b.hold) : b.login}</button>

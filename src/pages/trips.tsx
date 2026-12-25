@@ -49,7 +49,8 @@ export function Checkout({ id }: { id: string }) {
       <p className="mt-4 flex items-baseline justify-between gap-4 note note-warm"><span>{b.left}</span><bdi className="text-2xl font-semibold tabular-nums" role="timer">{Math.floor(left / 60)}:{String(left % 60).padStart(2, '0')}</bdi></p>
       {!!clashes?.length && <p className="note note-warm mt-3">{t.svc.clashes} {clashes.map((c) => c.title).join(l === 'ar' ? '، ' : ', ')}.</p>}
       <h2 className="mt-8 mb-3 text-2xl">{e[`title_${l}`]}</h2>
-      <Facts rows={[[b.when, `${weekday(k.starts_at, l)} ${time(k.starts_at, l)}`], [b.party, people(k.party, l)], ...(byDay(e.price_unit) ? [[e.price_unit === 'night' ? t.svc.nights : t.svc.days, units(k.units, e.price_unit, t, l)] as [string, string]] : []), [b.seller, k.snapshot.seller[`name_${l}`]], ...(k.snapshot.lead ? [[b.lead, k.snapshot.lead[`name_${l}`]] as [string, string]] : []), [b.total, money(k.total_halalas, l)]]} />
+      <Facts rows={[[b.when, `${weekday(k.starts_at, l)} ${time(k.starts_at, l)}`], [b.party, people(k.party, l)], ...(byDay(e.price_unit) ? [[e.price_unit === 'night' ? t.svc.nights : t.svc.days, units(k.units, e.price_unit, t, l)] as [string, string]] : []), [b.seller, k.snapshot.seller[`name_${l}`]], [b.licence, k.snapshot.seller.license_number], [t.mid.via, t.mid.us], ...(k.snapshot.lead ? [[b.lead, k.snapshot.lead[`name_${l}`]] as [string, string]] : []), [b.total, money(k.total_halalas, l)]]} />
+      <p className="note mt-4">{t.mid.line}</p>
       <TripExtras id={id} /><RequestSeen value={k.request} />
       <h2 className="mt-8 mb-1 text-xl">{b.policy}</h2><Policy {...k.snapshot.policy} />
       {failed?.at(-1)?.status === 'failed' && <p role="alert" className="mt-6 note note-bad text-danger">{b.failed}</p>}
@@ -110,8 +111,8 @@ export function Trip({ id }: { id: string }) {
       <Messages id={id} open={k.can_message} />
       <TripCare id={id} live={['confirmed', 'in_progress'].includes(k.status)} after={k.status === 'completed'} />
       {k.can_message && <Urgent id={id} />}
-      <h2 className="mt-9 text-2xl">{b.passport}</h2><p className="mt-1 mb-4 text-stone/80">{b.passportText}</p>
-      <Facts rows={[[t.work.experience, e[`title_${l}`]], [b.when, `${weekday(k.starts_at, l)} ${time(k.starts_at, l)}`], [b.party, people(k.party, l)], ...(byDay(e.price_unit) ? [[e.price_unit === 'night' ? t.svc.nights : t.svc.days, units(k.units, e.price_unit, t, l)] as [string, string]] : []), [x.meeting, e[`meeting_${l}`]], [b.seller, s.seller[`name_${l}`]], [b.licence, s.seller.license_number], [b.checked, day(new Date(s.seller.checked_at), l)],
+      <h2 className="mt-9 text-2xl">{b.passport}</h2><p className="mt-1 mb-4 text-stone/80">{b.passportText} {t.mid.line}</p>
+      <Facts rows={[[t.work.experience, e[`title_${l}`]], [b.when, `${weekday(k.starts_at, l)} ${time(k.starts_at, l)}`], [b.party, people(k.party, l)], ...(byDay(e.price_unit) ? [[e.price_unit === 'night' ? t.svc.nights : t.svc.days, units(k.units, e.price_unit, t, l)] as [string, string]] : []), [x.meeting, e[`meeting_${l}`]], [b.seller, s.seller[`name_${l}`]], [b.licence, s.seller.license_number], [b.checked, day(new Date(s.seller.checked_at), l)], [t.mid.via, t.mid.us],
         ...(s.lead ? [[b.lead, s.lead[`name_${l}`]] as [string, string]] : []), [b.version, num(s.version)], [x.includes, e[`includes_${l}`].join(l === 'ar' ? '، ' : ', ') || '—'], [x.excludes, e[`excludes_${l}`].join(l === 'ar' ? '، ' : ', ') || '—'], [x.safety, e[`safety_${l}`]], [b.total, money(k.total_halalas, l)]]} />
       <h3 className="mt-6 mb-1 text-xl">{b.policy}</h3><Policy {...s.policy} />{k.refund_cap < 100 && <p className="mt-2 font-medium">{t.trip.cap.replace('{p}', String(k.refund_cap))}</p>}
       {(!!pays?.length || !!backs?.length) && <section className="mt-9"><h2 className="mb-3 text-2xl">{b.money}</h2><ul className={ul}>
