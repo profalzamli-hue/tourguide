@@ -3,7 +3,7 @@ import { ActionForm, Area, Choices, Select, Submit, Tick } from '../components/f
 import { By, Photo, photos } from '../components/photo';
 import { Roles } from '../components/roles';
 import { Narrow } from '../components/ui';
-import { run, runOwn, useRead, type Me } from '../db';
+import { run, useRead, type Me } from '../db';
 import { day, list } from '../i18n';
 import { go, href, Link, useApp } from '../router';
 import { useDestinations } from './home';
@@ -39,7 +39,7 @@ export function JobForm({ me, opening }: { me: Me; opening: string }) {
     <Narrow><p><Link to="jobs" params={{ path: opening }} className="link inline-grid min-h-11 content-center">{j.back}</Link></p><h1 className="text-4xl">{t.work2.paths[opening as Path].name}</h1>
       {last && <div className={`mt-5 note ${last.status === 'declined' ? 'note-bad' : ''}`}><p className="font-semibold">{j.status[last.status]}</p>{last.note && <p className="break-words">{t.account.reason}: <bdi>{last.note}</bdi></p>}</div>}
       {last?.status !== 'submitted' && last?.status !== 'shortlisted' && <><p className="mt-3 mb-7">{j.formText}</p>
-        <ActionForm action={act(async (f) => { const bad: Record<string, string> = {}; if (!f.languages?.length) bad.languages = 'languages'; if (f.about.length < 20) bad.about = 'about'; else if (f.about.length > 800) bad.about = 'too_long'; if (opening !== 'support' && f.own !== 'yes') bad.own = 'own_service'; if (Object.keys(bad).length) return { fields: bad }; await runOwn('send_job', { opening, base: f.base, langs: f.languages, about: f.about }, { own: f.own === 'yes' }); })} errors={t.errors}>
+        <ActionForm action={act(async (f) => { const bad: Record<string, string> = {}; if (!f.languages?.length) bad.languages = 'languages'; if (f.about.length < 20) bad.about = 'about'; else if (f.about.length > 800) bad.about = 'too_long'; if (opening !== 'support' && f.own !== 'yes') bad.own = 'own_service'; if (Object.keys(bad).length) return { fields: bad }; await run('send_job', { opening, base: f.base, langs: f.languages, about: f.about, own: f.own === 'yes' }); })} errors={t.errors}>
           <Select name="base" label={j.base} initial={places[0].slug} options={places.map((p) => [p.slug, p.name])} /><Choices name="languages" label={j.langs} type="checkbox" options={Object.entries(t.languages)} initial={[me.locale]} /><Area name="about" label={j.about} hint={j.aboutHint} />{opening !== 'support' && <Tick name="own" label={t.mid.own} />}<Submit>{j.send}</Submit>
         </ActionForm></>}
     </Narrow>

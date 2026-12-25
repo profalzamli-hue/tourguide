@@ -1,5 +1,8 @@
 # سجل التغييرات
 
+## 0.21.1
+- The shared server has migration 0020: licences show on cards and experiences, and a partner's confirmation is stored. The temporary fallback is gone.
+
 ## 0.21.0
 - The site says it connects and does not run the service: one sentence under the slogan, the provider's name and licence on cards, before booking, at checkout and in the booking document.
 - "Who does what?" on the home, help, partners and investors pages, worded for each reader.

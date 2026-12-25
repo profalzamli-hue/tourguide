@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ActionForm, Area, Choices, failure, Field, read, Select, Submit, Tick, type State } from '../components/form';
 import { Narrow } from '../components/ui';
-import { changed, leave, run, runOwn, session, shared, stopTrying, theHome, tryAs, useRead, type Me } from '../db';
+import { changed, leave, run, session, shared, stopTrying, theHome, tryAs, useRead, type Me } from '../db';
 import { day, today, type Locale } from '../i18n';
 import { go, href, Link, useApp } from '../router';
 import { isProvider } from '../app';
@@ -153,7 +153,7 @@ export function Apply({ me }: { me: Me }) {
     if (v.bio.length > 600) f.bio = 'too_long';
     if (Object.keys(f).length) return { error: 'check', fields: f, values: v };
     try {
-      await runOwn('send_application', { p_kind: company ? 'company' : 'guide', p_name: v.display_name, p_license: lic, p_category: v.license_category, p_expires: v.license_expires_on, p_registration: company ? v.registration_number : null, p_languages: v.languages, p_base: v.base_destination, p_bio: v.bio }, { p_own: v.own === 'yes' });
+      await run('send_application', { p_kind: company ? 'company' : 'guide', p_name: v.display_name, p_license: lic, p_category: v.license_category, p_expires: v.license_expires_on, p_registration: company ? v.registration_number : null, p_languages: v.languages, p_base: v.base_destination, p_bio: v.bio, p_own: v.own === 'yes' });
       changed(); go(href(l, 'account')); return {};
     } catch (e) { return failure(e, v, t.errors); }
   };
