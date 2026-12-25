@@ -1,7 +1,7 @@
 // Built files have content hashes in their names, so a stored copy is always right. The page itself is fetched fresh when online.
 const NAME = '__NAME__', CACHE = NAME + '__VERSION__', PHOTOS = NAME + 'photos-__PHOTOS__';
 const FILES = __FILES__;
-const SHELL = ['./', 'manifest.webmanifest', 'icon.svg?2', 'app-192.png', 'sabr-logo.svg'];
+const SHELL = ['./', 'manifest.webmanifest', 'icon.svg?3', 'app2-192.png', 'sabr-logo.svg'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll([...SHELL, ...FILES])).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith(NAME) && k !== CACHE && k !== PHOTOS).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
