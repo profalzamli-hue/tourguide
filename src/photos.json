@@ -314,7 +314,7 @@
  "tanomah": {
   "ar": "جبال تنومة",
   "en": "Tanomah mountains under clouds",
-  "place": false,
+  "place": true,
   "author": "وكالة الأنباء السعودية (واس)",
   "author_en": "Saudi Press Agency (SPA)",
   "page": "https://cc.spa.gov.sa/ar/keyword?key=%D8%AA%D9%86%D9%88%D9%85%D8%A9",

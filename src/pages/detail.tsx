@@ -121,7 +121,7 @@ function Booking({ id, slug, max, unit, from, category }: { id: string; slug: st
         )}
         {!!clashes?.length && <p role="status" className="note note-warm mt-4">{v.clashes} {clashes.map((c) => c.title).join(l === 'ar' ? '، ' : ', ')}.</p>}
         {error && <p role="alert" className="mt-4 note note-bad text-danger">{error}</p>}
-        <button className="btn btn-lime mt-5 w-full" disabled={busy || !slots} onClick={book}>{session.get() ? (long || kindOf(category) === 'service' ? b.holdDay : b.hold) : b.login}</button>
+        <button className="btn btn-lime mt-5 w-full" disabled={busy || !slots} onClick={book}>{session.get() ? clashes?.length ? v.anyway : (long || kindOf(category) === 'service' ? b.holdDay : b.hold) : b.login}</button>
         {saved ? <p role="status" className="note mt-2 flex flex-wrap items-center justify-between gap-x-4">{t.day.added}<Link to="day" params={{ date: chosen && riyadhDay(chosen.starts_at) }} className="link inline-grid min-h-11 content-center">{t.day.openPlan}</Link></p> : <button className="btn btn-line mt-2 w-full" onClick={keep}>{t.day.addAll}</button>}
         <p className="mt-2 text-sm">{b.holdText} {t.trialNote}</p>
         {policy && <details className="mt-2"><summary className="link min-h-11 cursor-pointer content-center">{b.policy}</summary><Policy tiers={policy.tiers} approved={policy.approved} /></details>}

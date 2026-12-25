@@ -8,7 +8,7 @@ export function FocusAd({ of, children, className = '' }: { of: Focus; children:
   const { locale: l } = useApp(), [x, y, w, h] = of.box, clear: CSSProperties = { clipPath: `inset(${y}% ${100 - x - w}% ${100 - y - h}% ${x}% round .9rem)` };
   const picture = (soft: boolean) => <img src={`photos/${of.photo}.webp`} srcSet={srcSetOf(of.photo)} sizes={soft ? '20rem' : '(min-width: 48rem) 40rem, 100vw'} alt={soft ? '' : photos[of.photo][l]} loading="lazy" className="size-full object-cover" style={{ objectPosition: of.at ?? photos[of.photo].focus }} />;
   return (
-    <article className={`focus group relative isolate aspect-[4/5] md:max-xl:aspect-[1/2] overflow-hidden rounded-[1.75rem] bg-deep text-ivory ${className}`}>
+    <article className={`focus group relative isolate aspect-[4/5] max-[24rem]:aspect-[2/3] md:max-xl:aspect-[1/2] overflow-hidden rounded-[1.75rem] bg-deep text-ivory ${className}`}>
       <div aria-hidden className="absolute inset-0 blur-[2px] brightness-[.5] saturate-[.75]">{picture(true)}</div>
       <div aria-hidden className="absolute inset-0 bg-linear-to-b from-[#10180a]/75 via-transparent to-[#10180a]/85" />
       <div className="focus-clear absolute inset-0" style={clear}>{picture(false)}</div>
