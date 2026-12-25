@@ -43,3 +43,11 @@ test('it fits every width and prints whole', async ({ page }) => {
   await open(page); for (const width of [360, 390, 768, 1024, 1440]) { await page.setViewportSize({ width, height: 900 }); await clean(page); }
   await page.emulateMedia({ media: 'print' }); await page.evaluate(() => dispatchEvent(new Event('beforeprint'))); for (const n of ['القسم الأول', 'القسم الثاني']) await expect(page.getByRole('heading', { name: n })).toBeVisible(); await expect(page.getByText('نص البند')).toBeVisible();
 });
+test('on a phone every section is reached, by its tab and by scrolling, and the page never jumps back', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 }); await open(page); const top = () => page.evaluate(() => Math.round(scrollY)), tab = (n: string) => page.getByRole('navigation', { name: 'أقسام الدراسة' }).getByRole('button', { name: n, exact: true });
+  for (const [n, h] of [['ثانٍ', 'القسم الثاني'], ['المصادر', /المصادر/], ['أول', 'القسم الأول']] as const) {
+    await tab(n).click(); await page.waitForTimeout(500); await expect(page.getByRole('heading', { level: 2, name: h }).first()).toBeInViewport(); await expect(tab(n)).toHaveAttribute('aria-current', 'true'); await expect(tab(n)).toBeInViewport();
+  }
+  await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(300); const end = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+  for (let y = await top(); y < end - 400;) { await page.evaluate(() => scrollBy(0, 350)); await page.waitForTimeout(120); const now = await top(); expect(now).toBeGreaterThan(y + 200); y = now; }
+});

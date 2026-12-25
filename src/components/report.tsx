@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import type { Tag } from '../plan';
 
 /* The pieces a study is made of, shared by the studies. No study text here. */
@@ -36,3 +36,6 @@ export function Num({ id, value, min, max, step, onChange }: { id: string; value
     onKeyDown={(e) => { const d = e.key === 'ArrowUp' ? step : e.key === 'ArrowDown' ? -step : 0; if (d) { e.preventDefault(); set(null); onChange(Number(clamp(value + d).toFixed(2))); } }}
     onChange={(e) => { const s = e.target.value.replace(/[٠-٩]/g, (x) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(x))).replace('٫', '.').replace(/[^\d.]/g, ''); set(s); const v = Number(s); if (s && Number.isFinite(v)) onChange(clamp(v)); }} />;
 }
+
+/** Brings the current section's name into the strip by moving the strip alone. scrollIntoView would also move the page, back up to the strip. */
+export const useStrip = (at: string) => useEffect(() => { const b = document.querySelector<HTMLElement>('.st-index [aria-current]'), nav = b?.parentElement; if (b && nav) { const x = b.getBoundingClientRect(), n = nav.getBoundingClientRect(); nav.scrollBy({ left: x.left + x.width / 2 - n.left - n.width / 2 }); } }, [at]);

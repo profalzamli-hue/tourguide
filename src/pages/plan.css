@@ -153,3 +153,6 @@
   .st-stages { gap: .7rem; } .st-stages > li { grid-template-columns: 1.05fr 1.2fr .9fr 1.4fr; gap: .4rem; } .st-gap { grid-column: span 2; } .st-rule, .st-phases { grid-template-columns: repeat(3, 1fr); } .st-phases > article { padding: .8rem; border: 1px solid var(--rule); } .st-list { grid-template-columns: 1fr 1fr; }
   .st .mt-12 { margin-top: 1.6rem; } .st-table :is(th, td) { padding: .35rem .3rem .35rem .6rem; } .st-pull { margin-top: 1.2rem; padding: 1rem; } .st-more > summary { display: none; } .st-src { min-width: 1.2rem; min-height: 1.2rem; }
 }
+
+/* On a phone the names of the sections stay under the header while reading */
+@media screen and (width < 64rem) { .st-body { display: block; } .st-body > .st-index { position: sticky; top: 4.75rem; z-index: 6; margin-bottom: 1rem; background: rgb(251 252 246 / .97); box-shadow: 0 6px 18px rgb(26 32 22 / .12); } .st-sec { scroll-margin-top: 4rem; } }

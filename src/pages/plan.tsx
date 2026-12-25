@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Gate } from '../components/gate';
 import { Narrow } from '../components/ui';
-import { Bill, Chip, DAY, date, fmt, H3, Head, Num, SourcesOf, T, Table, Tick, useKept } from '../components/report';
+import { useStrip, Bill, Chip, DAY, date, fmt, H3, Head, Num, SourcesOf, T, Table, Tick, useKept } from '../components/report';
 import { closePlan, usePlan, type Plan } from '../plan';
 import { go, href, useApp } from '../router';
 import './plan.css';
@@ -25,6 +25,7 @@ function Study({ plan }: { plan: Plan }) {
     addEventListener('beforeprint', open); addEventListener('afterprint', back);
     return () => { o.disconnect(); removeEventListener('beforeprint', open); removeEventListener('afterprint', back); };
   }, []);
+  useStrip(at);
   return (
     <div lang="ar" dir="rtl" className="st mx-auto max-w-6xl px-3 pt-4 pb-3">
       <Decision plan={plan} />

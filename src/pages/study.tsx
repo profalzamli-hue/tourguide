@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Bill, Chip, DAY, date, fmt, H3, Head, Num, SourcesOf, T, Table, Tick, useKept } from '../components/report';
+import { useStrip, Bill, Chip, DAY, date, fmt, H3, Head, Num, SourcesOf, T, Table, Tick, useKept } from '../components/report';
 import { Gate } from '../components/gate';
 import { Narrow } from '../components/ui';
 import { closePlan, useStudy, type Tag } from '../plan';
@@ -40,7 +40,7 @@ function Study({ s }: { s: StudyFile }) {
     let shut: HTMLDetailsElement[] = []; const open = () => { shut = [...document.querySelectorAll<HTMLDetailsElement>('.st details:not([open])')]; shut.forEach((d) => { d.open = true; }); }, back = () => shut.forEach((d) => { d.open = false; });
     addEventListener('beforeprint', open); addEventListener('afterprint', back); return () => { o.disconnect(); removeEventListener('beforeprint', open); removeEventListener('afterprint', back); };
   }, []);
-  useEffect(() => { document.querySelector('.st-index [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); }, [at]);
+  useStrip(at);
   return (
     <div lang="ar" dir="rtl" className="st st-b mx-auto max-w-6xl px-3 pt-4 pb-3">
       <Cover s={s} />
