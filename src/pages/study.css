@@ -1,0 +1,29 @@
+/* The second study wears its own colours, and shares the bones of the first (plan.css). */
+.st-b { --color-brand: #0a2c55; --color-lime: #35d6c0; --color-gold: #0b5fb0; }
+.st-b .st-cover { position: relative; isolation: isolate; overflow: hidden; background: #0a2747; }
+.st-b .st-cover::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(115deg, transparent 58%, rgb(11 95 176 / .55) 58% 74%, transparent 74%), linear-gradient(115deg, transparent 72%, rgb(18 178 160 / .38) 72% 88%, transparent 88%); }
+.sb-brand { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; } .sb-brand img { width: clamp(9rem, 24vw, 14rem); height: auto; border-radius: 1.1rem; background: #fff; padding: .8rem 1rem; }
+.sb-list { display: grid; gap: .1rem 2.5rem; margin-bottom: 1.5rem; } .sb-list > li { border-top: 1px solid var(--rule); padding: .7rem 0; }
+.sb-cards { display: grid; gap: 1rem; margin: 1.25rem 0 1.75rem; } .sb-cards > li { border-radius: 1.35rem; background: rgb(255 255 255 / .78); padding: 1.2rem; }
+@media (min-width: 48rem) { .sb-cards { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); } .sb-cards:has(> :nth-child(4):last-child) { grid-template-columns: 1fr 1fr; } }
+
+/* Three levels, each standing on the one before it. */
+.sb-stairs { display: grid; gap: .6rem; margin: 1.5rem 0; }
+.sb-stairs > li { border-radius: 1.35rem; padding: 1.15rem; color: #fff; background: #0b4f96; } .sb-stairs > li:nth-child(2) { background: #0a5e73; } .sb-stairs > li:nth-child(3) { background: #0a5a50; }
+@media (min-width: 56rem) { .sb-stairs { grid-template-columns: repeat(3, 1fr); align-items: end; } .sb-stairs > li { padding: 1.4rem 1.4rem calc(1.4rem + var(--i) * 2.5rem); } }
+
+.sb-clause { border-radius: 1.1rem; background: rgb(255 255 255 / .75); } .sb-clause > summary { cursor: pointer; min-height: 3.25rem; padding: .7rem 1.1rem; font-weight: 600; } .sb-clause > div { padding: 0 1.1rem 1rem; }
+
+.sb-case { display: grid; gap: 1rem; margin-top: 1rem; border: 2px solid var(--color-brand); border-radius: 1.6rem; padding: 1.2rem; background: #fff; } .sb-msg { border-radius: 1.2rem 1.2rem .3rem 1.2rem; background: #e8eff6; padding: 1rem 1.1rem; }
+.sb-pick { min-height: 3rem; border: 1.5px solid var(--color-brand); border-radius: 999px; padding: 0 1.25rem; font-weight: 500; } .sb-pick:hover:not(:disabled) { background: #e8eff6; } .sb-pick[aria-pressed='true'] { background: var(--color-brand); color: #fff; } .sb-pick:disabled:not([aria-pressed='true']) { opacity: .7; border-style: dashed; }
+.sb-mark { flex: none; height: fit-content; min-width: 2.75rem; border-radius: 999px; text-align: center; font-size: .875rem; font-weight: 600; } .sb-ok { background: #d5ece8; color: #0a4540; } .sb-no { background: #f9e4bf; color: #5f3805; }
+.sb-score { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; } .sb-score > div { border-radius: 1.1rem; background: #e8eff6; padding: 1rem; } .sb-score dd { font-family: var(--font-display); font-size: 1.9rem; font-weight: 300; }
+.sb-paper { display: none; }
+.sb-split { display: flex; gap: 2px; height: 2.6rem; border-radius: .6rem; overflow: hidden; } .sb-split > span { flex: 0 1 0; min-width: 2px; }
+.sb-toggle { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: .4rem; } .sb-toggle button { min-height: 2.75rem; border: 1.5px solid var(--color-brand); border-radius: 999px; padding: 0 1rem; } .sb-toggle button[aria-pressed='true'] { background: var(--color-brand); color: #fff; }
+.st .sb-figs tbody tr:nth-child(n) :is(th, td) { background: none; font-weight: 400; } .st .sb-figs tbody tr:is(:nth-child(8), :nth-child(9)) :is(th, td) { font-weight: 600; background: #e3edf6; }
+@media (min-width: 64rem) { .sb-four { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+@media print { .sb-paper { display: grid; gap: .5rem; } .sb-paper em { display: block; font-style: normal; } .st-b .st-cover { print-color-adjust: exact; -webkit-print-color-adjust: exact; } .sb-clause, .sb-cards > li, .sb-stairs > li { break-inside: avoid; } .sb-stairs > li { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+.sb-money { white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (width < 40rem) { .sb-wide { display: none; } }
+@media (width < 40rem) { .sb-low small { margin-top: 1.15rem; } }

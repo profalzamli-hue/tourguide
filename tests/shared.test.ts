@@ -46,6 +46,7 @@ test.runIf(on)('nothing is open to the browser roles beyond what the migrations 
       "seats_left",
       "service_quote",
       "study_key",
+      "study_open",
       "today_riyadh",
       "tr",
       "tr",
@@ -80,10 +81,11 @@ test.runIf(on)('the trial code opens only when it is set and right', async () =>
   await db.query("insert into trial_code (hash) values (extensions.crypt('right-code', extensions.gen_salt('bf', 6)))");
   expect([await ask('right-code'), await ask('wrong'), await ask('')]).toEqual(['ok', 'wrong_code', 'wrong_code']);
 });
-test.runIf(on)('the study’s key leaves the server only for the right code, and guessing runs out of tries', async () => {
-  await db.query("insert into study_lock (hash, key) values (extensions.crypt('4821', extensions.gen_salt('bf', 6)), 'a-long-random-key-for-the-test')");
-  const ask = async (code: string, from: string) => { const c = await db.connect(); try { await c.query('begin'); await c.query('set local role anon'); await c.query("select set_config('request.headers', $1, true)", [JSON.stringify({ 'x-forwarded-for': from })]); const r = (await c.query('select study_key($1) k', [code])).rows[0].k; await c.query('commit'); return r; } finally { c.release(); } };
-  expect(await ask('4821', '1.1.1.1')).toBe('a-long-random-key-for-the-test'); expect(await ask('0000', '1.1.1.1')).toBe('wrong');
-  for (let i = 0; i < 5; i++) await ask(`100${i}`, '2.2.2.2'); expect(await ask('4821', '2.2.2.2')).toBe('wait'); expect(await ask('4821', '3.3.3.3')).toBe('a-long-random-key-for-the-test');
-  await expect((async () => { const c = await db.connect(); try { await c.query('begin'); await c.query('set local role anon'); await c.query('select * from study_lock'); } finally { await c.query('rollback'); c.release(); } })()).rejects.toThrow(/permission denied/);
+test.runIf(on)('each study’s key leaves the server only for its own code, and guessing runs out of tries', async () => {
+  await db.query("insert into study_lock (hash, key) values (extensions.crypt('4821', extensions.gen_salt('bf', 6)), 'first-long-random-key'); insert into study_locks (slot, hash, key) values ('b', extensions.crypt('7350', extensions.gen_salt('bf', 6)), 'second-long-random-key')");
+  const ask = async (code: string, from: string, fn = 'study_open') => { const c = await db.connect(); try { await c.query('begin'); await c.query('set local role anon'); await c.query("select set_config('request.headers', $1, true)", [JSON.stringify({ 'x-forwarded-for': from })]); const r = (await c.query(`select ${fn}($1) k`, [code])).rows[0].k; await c.query('commit'); return r; } finally { c.release(); } };
+  expect([await ask('4821', '1.1.1.1'), await ask('7350', '1.1.1.1'), await ask('0000', '1.1.1.1')]).toEqual(['a:first-long-random-key', 'b:second-long-random-key', 'wrong']);
+  expect([await ask('4821', '4.4.4.4', 'study_key'), await ask('7350', '4.4.4.4', 'study_key')]).toEqual(['first-long-random-key', 'wrong']);
+  for (let i = 0; i < 5; i++) await ask(`100${i}`, '2.2.2.2'); expect(await ask('4821', '2.2.2.2')).toBe('wait'); expect(await ask('7350', '3.3.3.3')).toBe('b:second-long-random-key');
+  await expect((async () => { const c = await db.connect(); try { await c.query('begin'); await c.query('set local role anon'); await c.query('select * from study_lock, study_locks'); } finally { await c.query('rollback'); c.release(); } })()).rejects.toThrow(/permission denied/);
 });

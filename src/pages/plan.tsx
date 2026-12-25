@@ -1,42 +1,17 @@
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Gate } from '../components/gate';
 import { Narrow } from '../components/ui';
-import { closePlan, usePlan, type Plan, type Tag } from '../plan';
+import { Bill, Chip, DAY, date, fmt, H3, Head, Num, SourcesOf, T, Table, Tick, useKept } from '../components/report';
+import { closePlan, usePlan, type Plan } from '../plan';
 import { go, href, useApp } from '../router';
 import './plan.css';
 
 /* Layout and generic labels only. Every word and number of the study comes from the sealed file (see ../plan.ts). */
-const DAY = 86_400_000;
-const date = (d: string | number, o: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' }) => new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { ...o, timeZone: 'UTC' }).format(typeof d === 'string' ? Date.parse(d) : d);
-const fmt = (x: number, digits = 0) => { const s = Math.abs(x).toLocaleString('en-US', { maximumFractionDigits: digits, minimumFractionDigits: digits }); return x < 0 && Number(s.replace(/,/g, '')) ? `\u2066\u2212${s}\u2069` : s; };
-const Data = createContext<Plan>(null!);
-const read = <T,>(key: string, or: T): T => { try { return JSON.parse(localStorage.getItem(key) ?? '') ?? or; } catch { return or; } };
-/** State kept on this device only. */
-function useKept<T>(key: string, or: T) { const [v, set] = useState<T>(() => read(key, or)); return [v, (n: T) => { set(n); try { localStorage.setItem(key, JSON.stringify(n)); } catch { /* this visit only */ } }] as const; }
-
-/** Text with [n] turned into links to the sources. */
-function T({ children }: { children: string }) {
-  const { sources } = useContext(Data);
-  return <>{children.split(/(\[\d+\])/).map((p, i) => { const s = /^\[\d+\]$/.test(p) && sources.find((x) => `[${x.n}]` === p); return s ? <a key={i} href={s.url} target="_blank" rel="noreferrer" className="st-src" aria-label={`المصدر ${s.n}: ${s.title}`} title={`${s.title}، ${s.date}`}>{s.n}</a> : p; })}</>;
-}
-const tags: Record<Tag, [string, string]> = { src: ['مصدر', 'M5 12.5l4.500 4.500L19 7.500'], est: ['تقدير منّا', 'M4 14c3-6 5 4 8-1s5 2 8-3'], check: ['يحتاج تحققًا', 'M12 6v7M12 17.500v.5'] };
-const Chip = ({ tag }: { tag: Tag }) => <span className={`st-chip st-chip-${tag}`}><svg aria-hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d={tags[tag][1]} /></svg>{tags[tag][0]}</span>;
-function Head({ n, title, children }: { n?: string; title: string; children?: ReactNode }) { return <div className="st-head">{n && <span aria-hidden className="st-num">{n}</span>}<div><h2 className="text-3xl font-light sm:text-5xl">{title}</h2>{children && <p className="mt-3 max-w-2xl text-lg">{children}</p>}</div></div>; }
-const H3 = ({ children, note }: { children: ReactNode; note?: ReactNode }) => <div className="st-h3 mt-12 mb-5 max-w-3xl first:mt-0"><h3 className="text-2xl sm:text-3xl">{children}</h3>{note && <p className="mt-1.5">{note}</p>}</div>;
-/** A table that becomes a list of cards on a phone. The roles stay, so a screen reader still hears a table. */
-function Table({ label, head, rows, className = '' }: { label: string; head: string[]; rows: ReactNode[][]; className?: string }) {
-  return <table role="table" aria-label={label} className={`st-table ${className}`}><thead role="rowgroup"><tr role="row">{head.map((h) => <th key={h} role="columnheader" scope="col">{h}</th>)}</tr></thead><tbody role="rowgroup">{rows.map((r, i) => <tr key={i} role="row">{r.map((c, j) => j ? <td key={j} role="cell" data-label={head[j]}><div>{c}</div></td> : <th key={j} role="rowheader" scope="row">{c}</th>)}</tr>)}</tbody></table>;
-}
-function Tick({ id, children }: { id: string; children: ReactNode }) {
-  const [on, set] = useKept(`plan-tick-${id}`, false);
-  return <label className="st-tick"><input type="checkbox" checked={on} onChange={() => set(!on)} /><span className={on ? 'opacity-75' : ''}>{children}</span></label>;
-}
-
 export function PlanPage() {
   const { locale } = useApp(), plan = usePlan();
   if (!plan) return <><Narrow><h1 className="text-4xl">إدارة المشروع</h1><p className="mt-2">هذه الصفحة لفريق المشروع.</p></Narrow><Gate onClose={() => { if (location.hash.includes('/plan')) go(href(locale, '')); }} /></>;
   if (plan.v !== 2) return <Narrow><h1 className="text-4xl">دراسة المشروع</h1><p className="note note-warm mt-4">ملف الدراسة من إصدار أقدم من هذه الصفحة. أعد ختمه ثم افتح الصفحة من جديد.</p></Narrow>;
-  return <Data value={plan}><Study plan={plan} /></Data>;
+  return <SourcesOf value={plan.sources}><Study plan={plan} /></SourcesOf>;
 }
 
 const parts: [string, string][] = [['decision', 'القرار'], ['customer', 'العميل الأول'], ['demand', 'الطلب'], ['model', 'النموذج المالي'], ['path', 'المسؤوليات'], ['test', 'خطة 90 يومًا'], ['sources', 'المصادر']];
@@ -163,14 +138,6 @@ function Model({ plan }: { plan: Plan }) {
       <div className="mt-12 grid gap-10 md:grid-cols-2"><div><h3 className="mb-3 text-2xl">التكاليف الثابتة</h3><Bill rows={m.fixed} total="المجموع في الشهر" /><p className="mt-3 text-sm">{m.fixed_note}</p></div><div><h3 className="mb-3 text-2xl">كيف نقرأ النموذج</h3><ul className="grid gap-3">{m.notes.map((n) => <li key={n} className="border-t border-stone/15 pt-3">{n}</li>)}</ul></div></div>
     </section>
   );
-}
-const Bill = ({ rows, total }: { rows: [string, number][]; total: string }) => <dl className="grid">{rows.map(([l, v]) => <div key={l} className="flex justify-between gap-4 border-t border-stone/15 py-2"><dt>{l}</dt><dd className="tabular-nums whitespace-nowrap">{fmt(v)} ر.س</dd></div>)}<div className="flex justify-between gap-4 border-t-2 border-stone/60 py-2 font-semibold"><dt>{total}</dt><dd className="tabular-nums whitespace-nowrap">{fmt(rows.reduce((a, r) => a + r[1], 0))} ر.س</dd></div></dl>;
-/** A number box that lets a figure be cleared and typed again, and keeps it inside its limits. Arabic digits are accepted. */
-function Num({ id, value, min, max, step, onChange }: { id: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void }) {
-  const [text, set] = useState<string | null>(null), clamp = (v: number) => Math.min(max, Math.max(min, v));
-  return <input id={id} dir="ltr" inputMode="decimal" autoComplete="off" value={text ?? value} onFocus={(e) => e.target.select()} onBlur={() => set(null)}
-    onKeyDown={(e) => { const d = e.key === 'ArrowUp' ? step : e.key === 'ArrowDown' ? -step : 0; if (d) { e.preventDefault(); set(null); onChange(Number(clamp(value + d).toFixed(2))); } }}
-    onChange={(e) => { const s = e.target.value.replace(/[٠-٩]/g, (x) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(x))).replace('٫', '.').replace(/[^\d.]/g, ''); set(s); const v = Number(s); if (s && Number.isFinite(v)) onChange(clamp(v)); }} />;
 }
 function Verdict({ o, a }: { o: Out; a: Nums }) {
   const state = o.need === null ? 'bad' : o.need > o.cap ? 'warm' : 'good';

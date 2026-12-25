@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 npx tsc --noEmit
 SITE_NAME=tgnext- npx vite build --outDir dist-next
-rm -f dist-next/plan.sealed.json # its key comes only from the shared server
+rm -f dist-next/plan.sealed.json dist-next/study-b.sealed.json # its key comes only from the shared server
 sed -i 's#<title>#<meta name="robots" content="noindex" /><title>#' dist-next/index.html
 url=$(git remote get-url origin); rev=$(git rev-parse --short HEAD); out=$(mktemp -d)
 git clone -q --depth 1 -b gh-pages "$url" "$out/site"

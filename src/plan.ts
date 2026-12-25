@@ -16,16 +16,27 @@ export type Plan = {
   open: string[]; method: string; sources: { n: number; title: string; url: string; date: string; note: string }[];
 };
 let plan: Plan | undefined; const listeners = new Set<() => void>();
+/** The other study: made of blocks, drawn by pages/study.tsx. */
+let study: { v: 'blocks' } | undefined;
+export const useStudy = () => useSyncExternalStore((f) => { listeners.add(f); return () => { listeners.delete(f); }; }, () => study);
 export const usePlan = () => useSyncExternalStore((f) => { listeners.add(f); return () => { listeners.delete(f); }; }, () => plan);
 const bytes = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-export async function openPlan(code: string): Promise<'ok' | 'wrong' | 'offline' | 'wait'> {
-  let box: { salt: string; iv: string; turns: number; data: string };
-  try { const r = await fetch('plan.sealed.json', { cache: 'no-cache' }); if (!r.ok) return 'offline'; box = await r.json(); } catch { return 'offline'; }
-  let secret = code;
-  if (shared) { try { secret = await run<string>('study_key', { p_code: code }); } catch { return 'offline'; } if (secret === 'wrong' || secret === 'wait') return secret; }
-  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), 'PBKDF2', false, ['deriveKey']);
-  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(box.salt), iterations: box.turns }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-  try { plan = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(box.iv) }, key, bytes(box.data)))); } catch { return 'wrong'; }
-  listeners.forEach((f) => f()); return 'ok';
+const FILES = { a: 'plan.sealed.json', b: 'study-b.sealed.json' } as const;
+type Slot = keyof typeof FILES;
+/** Each study has its own code and its own key. The answer says which page the code belongs to. */
+export async function openPlan(code: string): Promise<'plan' | 'study' | 'wrong' | 'offline' | 'wait'> {
+  let tries: [Slot, string][] = [['a', code], ['b', code]];
+  if (shared) { let got: string; try { got = await run<string>('study_open', { p_code: code }); } catch { return 'offline'; } if (got === 'wrong' || got === 'wait') return got; tries = [[got.slice(0, 1) as Slot, got.slice(2)]]; }
+  let read = false;
+  for (const [slot, secret] of tries) {
+    let box: { salt: string; iv: string; turns: number; data: string };
+    try { const r = await fetch(FILES[slot], { cache: 'no-cache' }); if (!r.ok) continue; box = await r.json(); } catch { continue; }
+    read = true;
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: bytes(box.salt), iterations: box.turns }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    try { const file = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(box.iv) }, key, bytes(box.data)))); if (file.v === 'blocks') { study = file; plan = undefined; } else { plan = file; study = undefined; } } catch { continue; }
+    listeners.forEach((f) => f()); return study ? 'study' : 'plan';
+  }
+  return read ? 'wrong' : 'offline';
 }
-export function closePlan() { plan = undefined; listeners.forEach((f) => f()); }
+export function closePlan() { plan = undefined; study = undefined; listeners.forEach((f) => f()); }

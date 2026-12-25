@@ -32,6 +32,7 @@ export const isProvider = (me: Me | null | undefined) => !!me?.roles.some((r) =>
 const GuidePage = lazy(() => import('./pages/guide').then((m) => ({ default: m.GuidePage })));
 const ShopPage = lazy(() => import('./pages/shop').then((m) => ({ default: m.Shop }))), ShopItem = lazy(() => import('./pages/shop').then((m) => ({ default: m.ShopItem })));
 /** Loaded only for the project team. */
+const StudyPage = lazy(() => import('./pages/study').then((m) => ({ default: m.StudyPage })));
 const PlanPage = lazy(() => import('./pages/plan').then((m) => ({ default: m.PlanPage })));
 export function App() {
   const route = useRoute();
@@ -78,6 +79,7 @@ function Page({ me }: { me: Me | null | undefined }) {
   if (a === 'studio') return <Studio />;
   if (a === 'invest' && !b) return <Invest />;
   if (a === 'choose') return <Choose />;
+  if (a === 'study') return <Suspense fallback={<Narrow><p role="status">{t.loading}</p></Narrow>}><StudyPage /></Suspense>;
   if (a === 'plan') return <Suspense fallback={<Narrow><p role="status">{t.loading}</p></Narrow>}><PlanPage /></Suspense>;
   if (a === 'credits') return <Credits />;
   if (a === 'jobs' && !b) return <Jobs />;
