@@ -116,7 +116,7 @@ function Shell() {
     <div className="flex min-h-dvh flex-col">
       <button className="btn sr-only focus:not-sr-only focus:absolute focus:z-30 focus:m-2" onClick={() => document.getElementById('main')?.focus()}>{t.skip}</button>
       <header className="paper sticky top-0 z-20"><div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-3 py-2 min-[25rem]:px-4 sm:gap-3 sm:px-5">
-        <Link to="" className="grid shrink-0 text-brand"><span className="sr-only">{t.title}, {n.home}</span><Wordmark className="h-7 w-[7.3rem] sm:h-8 sm:w-[8.3rem]" /><span aria-hidden className="-mt-0.5 text-[.8125rem] leading-tight font-medium text-gold">{t.by}</span></Link>
+        <Link to="" className="grid shrink-0 text-brand"><span className="sr-only">{t.title}, {n.home}</span><Wordmark fly className="h-7 w-[7.3rem] sm:h-8 sm:w-[8.3rem]" /><span aria-hidden className="-mt-0.5 text-[.8125rem] leading-tight font-medium text-gold">{t.by}</span></Link>
         <nav aria-label={t.nav.label} className={`hidden gap-0.5 ${locale === 'en' ? 'xl:flex' : 'lg:flex'}`}>{main.map(([p, label]) => <Link key={p} to={p} aria-current={on(p) ? 'page' : undefined} className="top-link">{label}</Link>)}</nav>
         <div className="flex min-w-0 items-center gap-0.5 sm:gap-1.5">
           <span className="trial">{t.trial}</span>
