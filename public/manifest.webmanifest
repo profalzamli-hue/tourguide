@@ -1,2 +1,30 @@
-{ "name": "المرشد السياحي | Tour Guide", "short_name": "المرشد", "lang": "ar", "dir": "rtl", "id": "./", "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#073f3b", "theme_color": "#073f3b",
-  "icons": [ { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }, { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }, { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" } ] }
+{
+ "name": "tour guide من سبر",
+ "short_name": "tour guide",
+ "lang": "ar",
+ "dir": "rtl",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0a3a30",
+ "theme_color": "#0a3a30",
+ "icons": [
+  {
+   "src": "app-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "app-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "app-mask.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

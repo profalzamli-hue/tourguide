@@ -8,7 +8,7 @@ const en: Dict = {
   pickDate: 'Pick a date', skip: 'Skip to content', loading: 'Loading', slow: 'The data is taking too long. Check your connection, then try again.', again: 'Try again', demoTag: 'Demo',
   nav: { label: 'Main navigation', explore: 'Explore', search: 'Search', trips: 'My trips', account: 'Account', admin: 'Admin' },
   footer: { product: 'Tour Guide is a product of Sabr Linguistic & Forensic Consultancy.', x: 'Sabr on X', site: 'Sabr website', trust: 'Help and safety' },
-  nav2: { aseer: 'Discover Asir', services: 'Experiences & services', studio: 'Asir studio', jobs: 'Work with us', home: 'Home', servicesShort: 'Browse', day: 'My day' },
+  nav2: { aseer: 'Discover Asir', services: 'Experiences & services', studio: 'Asir studio', shop: 'Shop', jobs: 'Work with us', home: 'Home', servicesShort: 'Browse', day: 'My day' },
   trial: 'Trial version', trialNote: 'This is a simulation: no booking is carried out and no money is taken.',
   mag: { title: 'Guest guide', full: 'Asir, in your own time: the tour guide guest book' },
   memory: { photo: 'This time, be in the picture.', gift: 'A gift from Asir, there before you.', dinner: 'The place has a taste, too.', photoGo: 'Choose a photographer', giftGo: 'Choose your gift', dinnerGo: 'Book your table' },

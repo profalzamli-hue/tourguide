@@ -12,6 +12,7 @@ import { go, href, Link, useApp } from '../router';
 import { byDay, nextDay, riyadhDay, units } from '../unit';
 import { Policy, type Tier } from './trips';
 import { useAct } from './work';
+import { TripGift } from '../components/tripgift';
 import { ActionForm } from '../components/form';
 
 export type Option = { slug: string; scene: string; title: string; category: string; door: string; place: string; place_slug: string; provider: string; price_unit: string; total_halalas: number; starts_at: Date; ends_at: Date | null; n: number };
@@ -91,6 +92,7 @@ export function Day() {
                 </article>
               </li>))}</ol>
             <div className="mt-5 border-t border-stone/15 pt-4" aria-live="polite"><p className="flex items-baseline justify-between gap-4 text-xl font-semibold"><span>{d.total}</span><bdi>{money(total, l)}</bdi></p><p className="text-sm text-stone/80">{makersText(makers, d)}. {d.road}</p></div>
+            <TripGift />
             {(note || bad) && <p role={note ? 'alert' : undefined} className="note note-warm mt-4">{note ?? d.fix}</p>}
             <button className="btn btn-lime mt-4 w-full" disabled={busy || bad} onClick={book}>{session.get() ? d.book : d.signIn}</button>
             <p className="mt-2 text-sm">{d.bookNote} {t.trialNote}</p>

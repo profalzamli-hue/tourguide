@@ -2,6 +2,7 @@ import { useEffect, type FormEvent } from 'react';
 import { useRead, type Me } from '../db';
 import { num, today } from '../i18n';
 import { go, href, Link, useApp } from '../router';
+import { shopText } from '../shop';
 import { ExperienceCard, ProviderCard, Skeleton, useExperiences, useProviders } from '../components/cards';
 import { Cinema } from '../components/clip';
 import { DayStrip } from '../components/daystrip';
@@ -50,6 +51,7 @@ export function Home({ me, place }: { me: Me | null | undefined; place?: string 
         </section>
         <div className="mt-6 sm:mt-10"><Cinema /></div>
         <Link to="studio" className="group panel mt-6 grid items-center gap-5 p-3 sm:mt-10 sm:grid-cols-[1fr_1.4fr] sm:p-4"><span className="grid gap-2 px-3 pt-2 sm:px-6"><span className="font-display text-3xl font-light group-hover:underline group-hover:underline-offset-8 sm:text-4xl">{t.studio.title}</span><span className="text-lg">{t.studio.lead}</span></span><span aria-hidden className="grid grid-cols-[1fr_1fr_2.2fr] gap-2">{studioThree.map((n) => <Photo key={n} name={n} plain className="h-40 rounded-2xl sm:h-60" sizes="26rem" />)}</span></Link>
+        <Link to="shop" className="group panel-dark mt-3 grid items-center gap-5 p-3 sm:mt-4 sm:grid-cols-[1.4fr_1fr] sm:p-4"><span className="grid grid-cols-3 gap-2 sm:gap-3">{['panel', 'box', 'honey'].map((k) => <img key={k} src={`shop/s/${k}.webp`} alt="" width="480" height="480" loading="lazy" className="aspect-square w-full rounded-[1.3rem] object-cover" />)}</span><span className="grid gap-2 px-3 pb-2 sm:px-6"><span className="font-display text-3xl font-light group-hover:underline group-hover:underline-offset-8 sm:text-4xl">{shopText(locale).title}</span><span className="text-lg">{shopText(locale).homeText}</span></span></Link>
         <section className="panel mt-6 grid gap-8 p-5 sm:mt-10 sm:p-9 lg:grid-cols-[1.2fr_1fr] lg:gap-14"><div><Head title={h.providers} to="search" params={{ type: 'guides' }} label={h.allProviders} />{guides && companies ? <div className="grid gap-x-10 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">{[...guides.slice(0, 2), ...companies.slice(0, 2)].map((p) => <ProviderCard key={p.id} p={p} />)}</div> : <Skeleton n={2} tall={false} />}</div>
           <div><h2 className="mb-4 text-2xl font-light sm:text-3xl">{h.trustTitle}</h2><ol className="grid gap-5">{h.trust.map(([title, text], i) => <li key={title} className="grid grid-cols-[3rem_1fr]"><span className="grid size-9 place-items-center rounded-full bg-lime font-display text-lg leading-none" aria-hidden>{i + 1}</span><div><h3 className="text-xl leading-tight">{title}</h3><p className="mt-1">{text}</p></div></li>)}</ol></div></section>
         {me !== undefined && (!me || me.roles.every((r) => r === 'tourist')) && <section className="panel-sky mt-3 flex flex-wrap items-center justify-between gap-6 p-6 sm:p-10"><div><h2 className="text-2xl sm:text-3xl">{h.joinTitle}</h2><p className="mt-1">{h.joinText}</p></div><Link to="jobs" className="btn">{h.joinCta}</Link></section>}

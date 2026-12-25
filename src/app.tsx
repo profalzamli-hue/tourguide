@@ -20,6 +20,7 @@ import { Trust } from './pages/trust';
 import { Add } from './pages/add';
 import { Day, DayConfirm } from './pages/day';
 import { usePlan } from './day';
+import { productOf } from './shop';
 import { Checkout, Trip, Trips } from './pages/trips';
 import { Work } from './pages/work';
 import { ContentReview, RenewalReview } from './pages/review';
@@ -29,6 +30,7 @@ const isStaff = (me: Me | null | undefined) => !!me?.roles.some((r) => r === 'ad
 export const isProvider = (me: Me | null | undefined) => !!me?.roles.some((r) => r === 'guide' || r === 'company_owner' || r === 'company_staff');
 
 const GuidePage = lazy(() => import('./pages/guide').then((m) => ({ default: m.GuidePage })));
+const ShopPage = lazy(() => import('./pages/shop').then((m) => ({ default: m.Shop }))), ShopItem = lazy(() => import('./pages/shop').then((m) => ({ default: m.ShopItem })));
 /** Loaded only for the project team. */
 const PlanPage = lazy(() => import('./pages/plan').then((m) => ({ default: m.PlanPage })));
 export function App() {
@@ -43,7 +45,8 @@ export function App() {
     if (first.current) { first.current = false; arrive(); return; }
     arrive(); document.getElementById('main')?.focus({ preventScroll: true });
   }, [path]);
-  const titles: Record<string, string> = { '': t.hero.title, search: t.svc.title, day: t.day.title, add: parts[1] === 'gift' ? t.add.gift.title : t.add.photographer.title, guide: t.mag.title, login: t.auth.title, account: t.account.title, apply: t.account.applyTitle, admin: t.admin.title, trips: t.book.trips, checkout: t.book.checkout, trust: t.trust.title, notices: t.trip.notices, aseer: t.nav2.aseer, studio: t.studio.title, choose: t.choose.title, plan: t.gate.title, invest: t.invest.title, credits: t.aseer.credits, jobs: t.nav2.jobs, work: t.work.nav };
+  const n0 = t.nav2;
+  const titles: Record<string, string> = { '': t.hero.title, search: t.svc.title, day: t.day.title, shop: n0.shop, add: parts[1] === 'gift' ? t.add.gift.title : t.add.photographer.title, guide: t.mag.title, login: t.auth.title, account: t.account.title, apply: t.account.applyTitle, admin: t.admin.title, trips: t.book.trips, checkout: t.book.checkout, trust: t.trust.title, notices: t.trip.notices, aseer: t.nav2.aseer, studio: t.studio.title, choose: t.choose.title, plan: t.gate.title, invest: t.invest.title, credits: t.aseer.credits, jobs: t.nav2.jobs, work: t.work.nav };
   useEffect(() => { document.title = titles[parts[0] ?? ''] ? `${titles[parts[0] ?? '']} | ${t.title}` : t.title; }, [path, locale]);
   return <RouteCtx value={route}><Guard key={path} t={t}><Shell /></Guard></RouteCtx>;
 }
@@ -68,6 +71,7 @@ function Page({ me }: { me: Me | null | undefined }) {
   if ((a === 'guides' || a === 'companies') && b) return <Provider slug={b} />;
   if (a === 'trust') return <Trust />;
   if (a === 'guide') return <Suspense fallback={<Narrow><p role="status">{t.loading}</p></Narrow>}><GuidePage /></Suspense>;
+  if (a === 'shop' && (!b || productOf(b))) return <Suspense fallback={<Narrow><p role="status">{t.loading}</p></Narrow>}>{b ? <ShopItem id={b} /> : <ShopPage />}</Suspense>;
   if (a === 'day' && !b) return <Day />;
   if (a === 'add' && (b === 'photographer' || b === 'gift')) return <Add kind={b} />;
   if (a === 'aseer') return <Aseer />;
@@ -104,7 +108,7 @@ function Shell() {
   const { t, locale, path, params, parts } = useApp(), n = t.nav2;
   const me = useMe(), down = useDown(), stops = usePlan().items.length;
   const other: Locale = locale === 'ar' ? 'en' : 'ar';
-  const main: [string, string][] = [['aseer', n.aseer], ['search', n.services], ['studio', n.studio], ['jobs', n.jobs]];
+  const main: [string, string][] = [['aseer', n.aseer], ['search', n.services], ['studio', n.studio], ['shop', n.shop], ['jobs', n.jobs]];
   const office: [string, string, string] = isProvider(me) ? ['work', t.work.nav, 'M4 6h16v14H4ZM4 10.5h16M8.500 3.500v4M15.500 3.500v4'] : isStaff(me) ? ['admin', t.nav.admin, 'M4 5h16M4 12h16M4 19h10'] : ['trips', t.nav.trips, 'M5 4h14v16l-3.500-2-3.500 2-3.500-2L5 20ZM9 9h6M9 13h6'];
   const account: [string, string, string] = ['account', t.nav.account, 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-8 8c1-4 4.500-5.500 8-5.500S19 16 20 20'], dayTab: [string, string, string] = ['day', n.day, 'M6 5.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM18 14.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM8 7.500h7a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h7'];
   const tabs: [string, string, string][] = [['', n.home, 'M3.500 19 10 7l3.500 6 2-3L20.500 19Z'], ['search', n.servicesShort, 'M10.500 17a6.500 6.500 0 1 0 0-13 6.500 6.500 0 0 0 0 13ZM15.500 15.500 21 21'], dayTab, office, account];
@@ -138,7 +142,7 @@ function Shell() {
 
 function Footer() {
   const { t } = useApp(), [gate, setGate] = useState(false), n = t.nav2;
-  const links = [['aseer', n.aseer], ['search', n.services], ['day', t.day.title], ['studio', n.studio], ['jobs', n.jobs], ['invest', t.invest.title], ['guide', t.mag.title], ['trust', t.footer.trust]] as const;
+  const links = [['aseer', n.aseer], ['search', n.services], ['day', t.day.title], ['studio', n.studio], ['shop', n.shop], ['jobs', n.jobs], ['invest', t.invest.title], ['guide', t.mag.title], ['trust', t.footer.trust]] as const;
   return (
     <footer className="px-3 pt-6 pb-28 md:pb-3">{gate && <Gate onClose={() => setGate(false)} />}<div className="panel-dark mx-auto grid max-w-6xl gap-8 px-6 py-9 sm:px-10 md:grid-cols-[1.2fr_1fr]">
       <div><Wordmark className="h-auto w-56 sm:w-72" arrow="#d9b077" /><p className="mt-3 max-w-md font-display text-lg">{t.slogan}</p>
