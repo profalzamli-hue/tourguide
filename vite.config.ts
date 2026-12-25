@@ -14,7 +14,7 @@ const finish = (server: string): Plugin => ({
     const files = Object.keys(bundle).filter((f) => /\.(js|css|wasm|data|woff2|webp|svg|gz)$/.test(f)).sort();
     const pictures = createHash('sha256'); for (const f of readdirSync('public/photos').filter((x) => x.endsWith('.webp')).sort()) pictures.update(f).update(readFileSync(`public/photos/${f}`));
     const version = createHash('sha256').update(files.join() + JSON.stringify(bundle['index.html'] ?? '')).digest('hex').slice(0, 12);
-    const source = readFileSync('src/sw.js', 'utf8').replace('__NAME__', 'tourguide-').replace('__VERSION__', version).replace('__PHOTOS__', pictures.digest('hex').slice(0, 12)).replace('__FILES__', JSON.stringify(files));
+    const source = readFileSync('src/sw.js', 'utf8').replace('__NAME__', process.env.SITE_NAME ?? 'tourguide-').replace('__VERSION__', version).replace('__PHOTOS__', pictures.digest('hex').slice(0, 12)).replace('__FILES__', JSON.stringify(files));
     this.emitFile({ type: 'asset', fileName: 'sw.js', source });
   },
 });
