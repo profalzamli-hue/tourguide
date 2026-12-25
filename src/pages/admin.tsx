@@ -1,5 +1,6 @@
 import { InvestQueue } from './invest';
 import { ReportQueue } from '../components/care';
+import { MediaQueue } from '../components/wall';
 import { Funnel, ReviewQueue } from '../components/trust';
 import { JobQueue } from './jobs';
 import type { ReactNode } from 'react';
@@ -32,6 +33,7 @@ export function Admin({ me }: { me: Me }) {
         <section className="panel p-5 sm:p-7"><h2 className="mb-4 text-2xl">{a.queue}</h2>{queue && (queue.length ? <ul className={ul}>{queue.map((q) => row(q.id, `admin/${q.id}`, q.display_name, t.provider[q.kind as 'guide'] + sep + day(q.created_at, l), <span className="link">{a.review}</span>))}</ul> : <p>{a.empty}</p>)}</section>
         {!decides(me) && <section className="panel p-5 sm:p-7"><h2 className="mb-4 text-2xl">{t.book.attention}</h2>{attention && (attention.length ? <ul className={ul}>{attention.map((b) => <li key={b.id} className="py-2.5"><span className="block font-semibold">{b.title}</span><span className="text-sm"><bdi>{b.reference}</bdi>{sep}<span className="text-danger">{b.why === 'licence' ? t.book.attentionLicence : b.why === 'money' ? t.book.attentionMoney : t.trip.attentionNotStarted}</span></span></li>)}</ul> : <p>{t.book.noAttention}</p>)}</section>}
         {!decides(me) && <section className="panel p-5 sm:p-7"><h2 className="mb-4 text-2xl">{a.content}</h2>{content && (content.length ? <ul className={ul}>{content.map((c) => row(c.id, `admin/content/${c.id}`, c.title, `${c.name}${sep}${a.version} ${c.version}`, <span className="link">{a.review}</span>))}</ul> : <p>{a.noContent}</p>)}</section>}
+        <MediaQueue />
         {!decides(me) && <ReviewQueue />}
         <InvestQueue canDecide={!decides(me)} />
         <JobQueue canDecide={!decides(me)} />
@@ -39,6 +41,7 @@ export function Admin({ me }: { me: Me }) {
         <section className="panel p-5 sm:p-7"><h2 className="mb-4 text-2xl">{a.providers}</h2><ul className={ul}>{providers?.map((p) => row(p.id, `admin/providers/${p.id}`, p.name, `${t.provider[p.kind as 'guide']}${sep}${t.provider.expires} ${day(p.expires, l)}`, <span className={p.state === 'verified' ? 'text-forest' : 'font-medium text-danger'}>{a.licence[p.state]}</span>))}</ul></section>
       </div>
       <div className="grid content-start gap-3 sm:gap-4">
+        <section className="panel p-5 sm:p-7"><h2 className="text-2xl">{t.board.title}</h2><p className="my-2">{t.board.lead}</p><Link to="board" className="btn">{t.board.enter}</Link></section>
         <Funnel />
         <section className="panel p-5 sm:p-7"><h2 className="mb-2 text-2xl">{a.gates}</h2><p className="mb-4 text-stone/80">{a.gatesText}</p><ul className={ul}>{gates?.map((g) => <li key={g.key} className="grid grid-cols-[1fr_auto] gap-4 py-2.5"><span>{g.title}</span><span className={g.approved_reference ? 'text-forest' : 'text-danger'}>{g.approved_reference ? a.done : a.open}</span></li>)}</ul></section>
         <section className="panel p-5 sm:p-7"><h2 className="mb-4 text-2xl">{a.audit}</h2>{audit && (audit.length ? <ol className={ul}>{audit.map((e) => <li key={e.id} className="py-2.5"><span className="block font-medium">{a.actions[e.action] ?? e.action}</span><span className="text-sm text-stone/75">{e.name && <><bdi>{e.name}</bdi>{sep}</>}<bdi>{day(e.at, l)} {time(e.at, l)}</bdi></span></li>)}</ol> : <p>{a.noAudit}</p>)}</section>

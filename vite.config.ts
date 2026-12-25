@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 import tailwind from '@tailwindcss/vite';
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 
-const csp = (server: string) => `default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' ${server}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; frame-src https://platform.twitter.com; base-uri 'none'; form-action 'none'`;
+const csp = (server: string) => `default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self' ${server}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; manifest-src 'self'; frame-src https://platform.twitter.com https://www.youtube-nocookie.com; base-uri 'none'; form-action 'none'`;
 
 /** Adds the security policy, and a service worker that knows every built file, so the app also opens offline. */
 const finish = (server: string): Plugin => ({

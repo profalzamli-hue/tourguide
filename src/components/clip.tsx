@@ -6,6 +6,8 @@ import { useApp } from '../router';
 export const clips = {
   world: { id: '2134936561989071047', by: 'ardara_sa', shots: ['abha', 'dusk', 'hero'] }, market: { id: '2130050415060541666', by: 'ardara_sa', shots: ['souk', 'honey', 'museum'] },
   winter: { id: '2126280588885991665', by: 'Discoveraseer', shots: ['dawn', 'fog', 'two'] }, village: { id: '2100897194643497382', by: 'asda_aseer', shots: ['tanomah', 'ardah', 'namas'] },
+  story: { id: '2083093538774945876', by: 'asda_aseer', shots: ['coffeeman', 'aseer', 'qahwa'] }, tanomah: { id: '2075521330506604906', by: 'asda_aseer', shots: ['tanomah', 'valley', 'fog'] }, build: { id: '2014639666209657314', by: 'asda_aseer', shots: ['rijal', 'houses', 'pillar'] },
+  rise: { id: '2009110331373637803', by: 'asda_aseer', shots: ['ridge', 'dhahran', 'slopes'] }, dawn: { id: '1972286974389346545', by: 'asda_aseer', shots: ['dusk', 'sunrise', 'abha'] }, moment: { id: '2002288277911376221', by: 'asda_aseer', shots: ['hero', 'green', 'village'] }, season: { id: '1968754070379790409', by: 'asda_aseer', shots: ['two', 'souk', 'falls'] },
 } as const;
 type Name = keyof typeof clips;
 const all = Object.keys(clips) as Name[], X = 'https://platform.twitter.com';
@@ -30,19 +32,19 @@ export function Cinema({ start = 'world' }: { start?: Name }) {
           <span aria-hidden className="reel z-1">{shotsOf(n).map((s, k) => <i key={s} style={{ '--k': k } as React.CSSProperties} />)}</span>
           {i === at && <button className="btn btn-lime absolute start-5 bottom-5 z-2 gap-2.5 sm:start-8 sm:bottom-8" onClick={() => { setOn(false); setFull(n); }}><Play />{c.play}<span className="sr-only">: {c.alts[n]}</span></button>}
         </li>); })}</ul>
-      {full && <Theatre name={full} onClose={() => { setFull(undefined); requestAnimationFrame(() => rail.current?.querySelector<HTMLElement>('[data-at] .btn')?.focus()); }} />}
+      {full && <Theatre clip={{ kind: 'x', id: clips[full].id, by: clips[full].by, title: c.alts[full] }} onClose={() => { setFull(undefined); requestAnimationFrame(() => rail.current?.querySelector<HTMLElement>('[data-at] .btn')?.focus()); }} />}
     </section>
   );
 }
-function Theatre({ name, onClose }: { name: Name; onClose: () => void }) {
-  const { t, locale } = useApp(), c = t.cinema, box = useRef<HTMLDialogElement>(null), frame = useRef<HTMLIFrameElement>(null), [height, setHeight] = useState(680), [off, setOff] = useState(!navigator.onLine), k = clips[name];
+export function Theatre({ clip: k, onClose }: { clip: { kind: 'x' | 'youtube'; id: string; by?: string; title: string }; onClose: () => void }) {
+  const { t, locale } = useApp(), c = t.cinema, box = useRef<HTMLDialogElement>(null), frame = useRef<HTMLIFrameElement>(null), [height, setHeight] = useState(680), [off, setOff] = useState(!navigator.onLine);
   useEffect(() => { const look = () => setOff(!navigator.onLine); addEventListener('online', look); return () => removeEventListener('online', look); }, []);
   useEffect(() => { const d = box.current!; d.showModal(); document.body.style.overflow = 'hidden'; return () => { document.body.style.overflow = ''; d.close(); }; }, []);
   useEffect(() => { const hear = (e: MessageEvent) => { if (e.origin !== X || e.source !== frame.current?.contentWindow) return; const h = Number(e.data?.['twttr.embed']?.params?.[0]?.height); if (h > 100 && h < 3000) setHeight(Math.ceil(h)); }; addEventListener('message', hear); return () => removeEventListener('message', hear); }, []);
   return (
-    <dialog ref={box} aria-label={c.alts[name]} onCancel={(e) => { e.preventDefault(); onClose(); }} onClick={(e) => { if (e.target === box.current) onClose(); }} className="m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto bg-[#061413]/94 text-ivory">
-      <div className="mx-auto grid w-full max-w-[36rem] gap-3 px-3 py-4"><div className="flex items-center justify-between gap-4"><p className="text-sm">{c.source} <a href={`https://x.com/${k.by}/status/${k.id}`} target="_blank" rel="noreferrer" className="underline underline-offset-4">{c.open}</a></p><button className="round shrink-0" aria-label={c.close} onClick={onClose}><svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
-        {off ? <p role="alert" className="note note-warm text-stone">{c.offline} <button className="link min-h-11" onClick={() => setOff(!navigator.onLine)}>{t.again}</button></p> : <iframe ref={frame} title={`${c.alts[name]} (X)`} src={`${X}/embed/Tweet.html?id=${k.id}&lang=${locale}&dnt=true&hideThread=true&theme=dark`} style={{ height }} className="w-full" allow="autoplay; fullscreen; picture-in-picture" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation" referrerPolicy="strict-origin-when-cross-origin" />}</div>
+    <dialog ref={box} aria-label={k.title} onCancel={(e) => { e.preventDefault(); onClose(); }} onClick={(e) => { if (e.target === box.current) onClose(); }} className="m-0 h-dvh max-h-none w-screen max-w-none overflow-y-auto bg-[#061413]/94 text-ivory">
+      <div className="mx-auto grid w-full max-w-[36rem] gap-3 px-3 py-4"><div className="flex items-center justify-between gap-4"><p className="text-sm">{k.kind === 'x' ? c.source : c.sourceYt} <a href={k.kind === 'x' ? `https://x.com/${k.by ?? 'i'}/status/${k.id}` : `https://www.youtube.com/watch?v=${k.id}`} target="_blank" rel="noreferrer" className="underline underline-offset-4">{c.open}</a></p><button className="round shrink-0" aria-label={c.close} onClick={onClose}><svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden><path d="M6 6l12 12M18 6 6 18" /></svg></button></div>
+        {off ? <p role="alert" className="note note-warm text-stone">{c.offline} <button className="link min-h-11" onClick={() => setOff(!navigator.onLine)}>{t.again}</button></p> : <iframe ref={frame} title={`${k.title} (${k.kind === 'x' ? 'X' : 'YouTube'})`} src={k.kind === 'x' ? `${X}/embed/Tweet.html?id=${k.id}&lang=${locale}&dnt=true&hideThread=true&theme=dark` : `https://www.youtube-nocookie.com/embed/${k.id}`} style={{ height: k.kind === 'x' ? height : 320 }} className="w-full" allow="autoplay; fullscreen; picture-in-picture" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation" referrerPolicy="strict-origin-when-cross-origin" />}</div>
     </dialog>
   );
 }

@@ -1,0 +1,32 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test, type Page } from '@playwright/test';
+test.use({ reducedMotion: 'reduce' } as never);
+const enter = async (page: Page, who: RegExp) => { await page.goto('./#/ar/login'); await page.getByRole('button', { name: who }).click(); await expect(page).toHaveURL(/#\/ar\/account/); };
+const leave = async (page: Page) => { await page.goto('./#/ar/account'); await page.getByRole('button', { name: 'خروج' }).click(); await expect(page).toHaveURL(/#\/ar$/); };
+const clean = async (page: Page) => { await page.evaluate(() => scrollTo(0, 0)); const size = page.viewportSize()!; await page.setViewportSize({ width: size.width, height: 6500 }); await page.waitForTimeout(400); expect((await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze()).violations.map((v) => `${page.url()} ${v.id} ${v.nodes.map((n) => n.html.slice(0, 160))}`)).toEqual([]); expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true); await page.setViewportSize(size); };
+const shot = async (page: Page, n: string) => { if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${n}.png`, fullPage: true }); };
+
+test('two opened experiences can be put side by side, and the help offers it', async ({ page }) => {
+  for (const s of ['old-abha-morning', 'ridge-hike', 'old-abha-morning', 'ridge-hike', 'old-abha-morning', 'ridge-hike']) { await page.goto(`./#/ar/experiences/${s}`); await expect(page.getByRole('heading', { level: 1 })).toBeVisible(); await page.waitForTimeout(2300); }
+  await expect(page.locator('.helper')).toContainText('جنبًا إلى جنب'); await clean(page); await shot(page, 'b-help'); await page.locator('.helper').getByRole('button', { name: 'قارن بينها' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'قارن بين التجارب' })).toBeVisible(); await expect(page.locator('.compare thead th, .compare thead td')).toHaveCount(3); await clean(page); await shot(page, 'b-compare'); await expect(page.locator('.helper')).toHaveCount(0);
+});
+test('the counting can be switched off', async ({ page }) => {
+  await page.goto('./#/ar/trust'); const box = page.getByLabel('أسمح بهذا العدّ'); await expect(box).toBeChecked(); await box.uncheck(); await page.reload(); await expect(page.getByLabel('أسمح بهذا العدّ')).not.toBeChecked();
+});
+test('the provider changes a price, adds a picture and an account; staff approve; visitors see them; the board counts', async ({ page }) => {
+  test.setTimeout(150_000); page.setDefaultTimeout(12_000);
+  await enter(page, /سالم/); await page.goto('./#/ar/work/growth'); await expect(page.getByRole('heading', { name: 'قوة صفحتك' })).toBeVisible(); await shot(page, 'b-growth');
+  const card = page.locator('li', { has: page.getByRole('heading', { name: 'صباح في أبها القديمة' }) }).last(); await card.getByLabel('السعر الجديد بالريال').fill('1000'); await card.getByRole('button', { name: 'غيّر السعر' }).click(); await expect(page.getByText('يزيد على نصف السعر')).toBeVisible(); await card.getByLabel('السعر الجديد بالريال').fill('200'); await card.getByRole('button', { name: 'غيّر السعر' }).click(); await expect(card).toContainText('200'); await clean(page);
+  await card.getByText('مساعد التسعير').click(); await card.getByLabel('ساعات عملك كلها').fill('5'); await card.getByLabel('أجر ساعتك').fill('60'); await card.getByLabel('العدد الذي تتوقعه').fill('4'); await expect(card.getByText(/تغطي كلفتك من/)).toBeVisible(); await clean(page); await shot(page, 'b-calc');
+  await page.getByText('أضف صورة').click(); await page.locator('input[type=file]').first().setInputFiles('public/photos/hero.webp'); await page.getByLabel('وصف قصير بالعربية').first().fill('الغيم تحت الجرف'); await page.getByLabel('الوصف بالإنجليزية').first().fill('Cloud below the cliff'); await page.getByLabel(/أملك هذه المادة/).first().check(); await page.getByRole('button', { name: 'أرسلها للمراجعة' }).first().click(); await expect(page.getByText('الغيم تحت الجرف').first()).toBeVisible(); await clean(page);
+  await page.locator('form', { has: page.getByRole('button', { name: 'احفظ الحسابات' }) }).locator('input').first().fill('salem_tours'); await page.getByRole('button', { name: 'احفظ الحسابات' }).click(); await expect(page.getByText('حُفظت، ونراجعها')).toBeVisible(); await leave(page);
+  await page.goto('./#/ar/guides/salem'); await expect(page.getByRole('heading', { level: 1 })).toBeVisible(); await expect(page.getByText('الغيم تحت الجرف')).toHaveCount(0);
+  await enter(page, /إدارة المنصة|مدير/); await page.goto('./#/ar/admin'); await expect(page.getByRole('heading', { name: 'صور ومقاطع وحسابات تنتظر' })).toBeVisible(); const ok = page.getByRole('button', { name: 'أظهرها للزوار' }); await expect(ok).toHaveCount(2); await clean(page); await shot(page, 'b-queue'); await ok.first().click(); await expect(ok).toHaveCount(1); await ok.first().click(); await expect(page.getByText('لا شيء ينتظر.').first()).toBeVisible();
+  await page.goto('./#/ar/board'); await expect(page.getByRole('heading', { level: 1, name: 'لوحة المؤشرات' })).toBeVisible(); await expect(page.getByRole('heading', { name: 'ما يحتاج تدخلًا الآن' })).toBeVisible(); await clean(page); await shot(page, 'b-board'); await page.getByRole('button', { name: 'اعرض مثالًا بأرقام مختلقة' }).click(); await expect(page.getByText('هذه أرقام مختلقة')).toBeVisible(); await expect(page.getByText('بلغ الهدف.').first()).toBeVisible(); await clean(page); await shot(page, 'b-board-example'); await leave(page);
+  await page.goto('./#/ar/guides/salem'); await expect(page.getByText('الغيم تحت الجرف')).toBeVisible(); await expect(page.locator('main a[href="https://x.com/salem_tours"]')).toBeVisible(); await clean(page); await shot(page, 'b-wall');
+});
+test('the front moves for fifteen seconds, can be stopped, and stands still for those who ask', async ({ browser, page }) => {
+  await page.goto('./#/ar'); await page.waitForTimeout(2500); await expect(page.getByRole('button', { name: 'أوقف الحركة' })).toHaveCount(0);
+  const p = await (await browser.newContext({ reducedMotion: 'no-preference' })).newPage(); await p.goto('http://localhost:4173/#/ar'); const stop = p.getByRole('button', { name: 'أوقف الحركة' }); await expect(stop).toBeVisible({ timeout: 10_000 }); await expect(p.locator('.film-shot[data-on]')).toHaveCount(1, { timeout: 9000 }); await stop.click(); await expect(stop).toHaveCount(0); await expect(p.locator('.film-shot')).toHaveCount(1);
+});

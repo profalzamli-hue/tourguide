@@ -1,4 +1,6 @@
 import { asGuest, tell } from '../guest';
+import { fewer, pickedDate, sawExperience, sawSection } from '../signals';
+import { PublicWall } from '../components/wall';
 import { Ask, Reviews } from '../components/trust';
 import { RunBy } from '../components/roles';
 import { useEffect, useRef, useState } from 'react';
@@ -23,35 +25,43 @@ export function Experience({ slug }: { slug: string }) {
   const { t, locale: l } = useApp();
   const x = t.exp;
   const rows = useRead('experience_page', { p_lang: l, p_slug: slug });
+  const look = useLooks(rows?.[0]?.slug, rows?.[0]?.category);
   if (!rows) return <Wait />;
   const e = rows[0];
   if (!e) return <NotFound />;
   document.title = `${e.title} | ${t.title}`;
   const st = t.steps, scene = photoOf(e.scene), h = 'mb-1 text-2xl';
   return (
-    <article className="mx-auto grid max-w-6xl gap-x-12 gap-y-8 px-4.5 py-5 sm:px-8 sm:py-10 md:grid-cols-[1.5fr_1fr] md:grid-rows-[auto_1fr]">
+    <article ref={look} className="mx-auto grid max-w-6xl gap-x-12 gap-y-8 px-4.5 py-5 sm:px-8 sm:py-10 md:grid-cols-[1.5fr_1fr] md:grid-rows-[auto_1fr]">
       <div className="md:col-start-1">
         <div className="relative max-sm:-mx-4.5"><ExpPhoto scene={e.scene} eager label={`${x.illustration}: ${e.title}`} className="aspect-[400/235] sm:rounded-xl" sizes="(min-width: 48rem) 52rem, 100vw" />{scene ? <By name={scene} className="end-3 bottom-3" /> : <p className="absolute end-3 bottom-3 rounded-xl bg-ivory/90 px-3 text-sm">{x.illustration}</p>}</div>
         <h1 className="mt-6 text-3xl sm:text-5xl">{e.title}</h1>
         <p className="mt-2 flex flex-wrap items-center gap-x-2"><Link to={`destinations/${e.place_slug}`} className="link">{e.place}</Link><span aria-hidden>|</span><RunBy e={e as Exp} /></p>
         <p className="mt-4 text-lg">{e.summary}</p>
         {isTrail(e as Exp) && <div className="note mt-6 px-6! py-5!"><TrailBar e={e as Exp} /></div>}
-        <div className="mt-6"><Facts rows={[...(byDay(e.price_unit) || e.category === 'gift' ? [] : [[x.duration, duration(e.duration_min, l)] as [string, string]]), ...(e.category === 'gift' ? [] : [[x.max, people(e.max_group, l)] as [string, string]]), [x.languages, list(e.languages.map((i: string) => t.languages[i]), l)], ...(kindOf(e.category) === 'dated' ? [[x.effort, x.efforts[e.effort]] as [string, string]] : []), ...(e.fit?.length ? [[st.fit, list(e.fit.map((f: string) => st.fits[f]), l)] as [string, string]] : [])]} /></div>
+        <div className="mt-6" data-sec="facts"><Facts rows={[...(byDay(e.price_unit) || e.category === 'gift' ? [] : [[x.duration, duration(e.duration_min, l)] as [string, string]]), ...(e.category === 'gift' ? [] : [[x.max, people(e.max_group, l)] as [string, string]]), [x.languages, list(e.languages.map((i: string) => t.languages[i]), l)], ...(kindOf(e.category) === 'dated' ? [[x.effort, x.efforts[e.effort]] as [string, string]] : []), ...(e.fit?.length ? [[st.fit, list(e.fit.map((f: string) => st.fits[f]), l)] as [string, string]] : [])]} /></div>
       </div>
       <Booking id={e.id} slug={slug} max={e.max_group} unit={e.price_unit} from={e.price_halalas} category={e.category} by={e as Exp} />
       <div className="grid content-start gap-10 md:col-start-1">
         {!!e.steps?.length && <section aria-labelledby="steps"><h2 id="steps" className={h}>{st.title}</h2><ol className="course">{e.steps.map((s: string, i: number) => <li key={i}>{s}</li>)}</ol></section>}
-        <div className="grid gap-8 sm:grid-cols-2">{([[x.includes, e.includes], [x.excludes, e.excludes]] as [string, string[]][]).map(([name, items]) => <section key={name}><h2 className={h}>{name}</h2><ul className="list-disc ps-5 marker:text-copper">{items.map((i) => <li key={i}>{i}</li>)}</ul></section>)}</div>
-        <section><h2 className={h}>{st.arrive}</h2><p>{e.meeting}</p>{e.drive_min > 0 && <p>{duration(e.drive_min, l)} {st.drive}</p>}<p className="text-sm">{st.meetLater}</p></section>
+        <div className="grid gap-8 sm:grid-cols-2" data-sec="includes">{([[x.includes, e.includes], [x.excludes, e.excludes]] as [string, string[]][]).map(([name, items]) => <section key={name}><h2 className={h}>{name}</h2><ul className="list-disc ps-5 marker:text-copper">{items.map((i) => <li key={i}>{i}</li>)}</ul></section>)}</div>
+        <section data-sec="arrive"><h2 className={h}>{st.arrive}</h2><p>{e.meeting}</p>{e.drive_min > 0 && <p>{duration(e.drive_min, l)} {st.drive}</p>}<p className="text-sm">{st.meetLater}</p></section>
         <section><h2 className={h}>{x.safety}</h2><p>{e.safety}</p>{e.prayer && <p className="mt-2"><strong className="font-semibold">{st.prayer}:</strong> {e.prayer}</p>}</section>
-        <Cancel />
-        <Host e={e} />
-        <Reviews experience={e.id} />
-        <Ask experience={e.id} provider={e.provider} />
+        <div data-sec="cancel"><Cancel /></div>
+        <div data-sec="licence"><Host e={e} /></div>
+        <div data-sec="reviews"><Reviews experience={e.id} /></div>
+        <div data-sec="ask"><Ask experience={e.id} provider={e.provider} /></div>
         {scene && <div className="border-t border-stone/15 pt-4 text-stone/80"><PhotoCredit name={scene} />{photos[scene].place && <p className="text-sm">{t.aseer.notThisTrip}</p>}</div>}
       </div>
     </article>
   );
+}
+/** Which parts of the page were really looked at: three seconds on the screen, counted once. */
+function useLooks(slug?: string, cat?: string) {
+  const box = useRef<HTMLElement>(null);
+  useEffect(() => { if (!slug) return; const t0 = setTimeout(() => sawExperience(slug, cat!), 2000), wait = new Map<Element, ReturnType<typeof setTimeout>>(), eye = new IntersectionObserver((es) => es.forEach((x) => { clearTimeout(wait.get(x.target)); if (x.isIntersecting) wait.set(x.target, setTimeout(() => sawSection((x.target as HTMLElement).dataset.sec!), 3000)); }), { threshold: .6 });
+    box.current?.querySelectorAll('[data-sec]').forEach((x) => eye.observe(x)); return () => { clearTimeout(t0); wait.forEach((x) => clearTimeout(x)); eye.disconnect(); }; }, [slug]);
+  return box;
 }
 /** One text for cancelling, the same everywhere, marked as a sample until the owner approves it. */
 function Cancel() {
@@ -110,12 +120,12 @@ function Booking({ id, slug, max, unit, from, category, by }: { by: Exp; id: str
   return (
     <>
       <aside className="ticket content-start md:sticky md:top-[calc(var(--roof)+1rem)] md:col-start-2 md:row-span-2 md:row-start-1 md:self-start" aria-label={b.checkout}>
-        {category !== 'gift' && stepper(category === 'stay' ? v.guests : category === 'car' || category === 'transfer' ? v.riders : x.party, party, num(party), x.less, x.plus, max, (n) => put({ party: String(n) }))}
+        {category !== 'gift' && stepper(category === 'stay' ? v.guests : category === 'car' || category === 'transfer' ? v.riders : x.party, party, num(party), x.less, x.plus, max, (n) => { if (n < party) fewer(); put({ party: String(n) }); })}
         {long && stepper(unit === 'night' ? v.nights : v.days, units, unitsText(units, unit, t, l), v.lessDay, v.moreDay, 14, (n) => put({ units: String(n) }))}
         <fieldset ref={dates} className="mt-5 scroll-mt-24"><legend className="mb-2 font-medium">{unit === 'day' ? v.pickup : unit === 'night' ? v.checkin : x.pick}</legend>
           {lost && <div role="status" className="note note-warm mb-2"><p>{v.lost}</p>{slots[0] && <p className="mt-1">{v.nearest} <button className="link min-h-11" onClick={() => put({ slot: String(slots[0].id) })}>{weekday(slots[0].starts_at, l)}{!long && <>{l === 'ar' ? '، ' : ', '}{time(slots[0].starts_at, l)}</>}</button></p>}</div>}
           {!shown ? <div className="skeleton h-40" /> : slots.length === 0 ? <><p className="note note-warm">{v.soldOut}</p>{full?.slice(0, 3).map((s) => <p key={s.id} className="slot slot-full mt-2"><span className="font-medium">{weekday(s.starts_at, l)}</span><span>{v.full}</span></p>)}</> : <>
-            <div className={`grid gap-2 ${long ? 'grid-cols-2' : ''}`}>{shown.map((s) => <label key={s.id} className="slot"><input type="radio" name="slot" className="sr-only" checked={chosen?.id === s.id} onChange={() => { put({ slot: String(s.id) }); tell('date', l); }} /><span className="font-medium">{weekday(s.starts_at, l)}{!long && <>{l === 'ar' ? '، ' : ', '}{time(s.starts_at, l)}</>}</span><span className="opacity-85">{unit === 'group' ? v.wholeGroup : `${long ? v.left[category] ?? x.seats : x.seats}: ${num(s.n)}`}</span></label>)}{full?.filter((s) => !shown.some((o) => o.id === s.id) && (s.id === slot || s.starts_at < (shown.at(-1)?.starts_at ?? 0))).slice(0, 4).map((s) => <p key={s.id} className="slot slot-full"><span className="font-medium">{weekday(s.starts_at, l)}{!long && <>{l === 'ar' ? '، ' : ', '}{time(s.starts_at, l)}</>}</span><span>{v.full}</span></p>)}</div>
+            <div className={`grid gap-2 ${long ? 'grid-cols-2' : ''}`}>{shown.map((s) => <label key={s.id} className="slot"><input type="radio" name="slot" className="sr-only" checked={chosen?.id === s.id} onChange={() => { put({ slot: String(s.id) }); tell('date', l); pickedDate(); }} /><span className="font-medium">{weekday(s.starts_at, l)}{!long && <>{l === 'ar' ? '، ' : ', '}{time(s.starts_at, l)}</>}</span><span className="opacity-85">{unit === 'group' ? v.wholeGroup : `${long ? v.left[category] ?? x.seats : x.seats}: ${num(s.n)}`}</span></label>)}{full?.filter((s) => !shown.some((o) => o.id === s.id) && (s.id === slot || s.starts_at < (shown.at(-1)?.starts_at ?? 0))).slice(0, 4).map((s) => <p key={s.id} className="slot slot-full"><span className="font-medium">{weekday(s.starts_at, l)}{!long && <>{l === 'ar' ? '، ' : ', '}{time(s.starts_at, l)}</>}</span><span>{v.full}</span></p>)}</div>
             {!more && slots.length > shown.length && <button className="link min-h-11" onClick={() => setMore(true)}>{v.moreTimes}</button>}
             {long && chosen && <p className="note mt-2">{unit === 'night' ? v.checkout : v.returnBy}: {weekday(new Date(+chosen.starts_at + units * 864e5), l)}</p>}</>}
         </fieldset>
@@ -128,7 +138,7 @@ function Booking({ id, slug, max, unit, from, category, by }: { by: Exp; id: str
           <div className="mt-5 border-t border-stone/20 pt-4">
             {(unit === 'person' || long) && <p className="flex justify-between gap-4"><span><bdi>{money(price.unit_halalas, l)}</bdi> × {price.quantity}</span><bdi>{money(price.total_halalas, l)}</bdi></p>}
             {!!added && <p className="flex justify-between gap-4"><span>{t.extras.title}</span><bdi>{money(added, l)}</bdi></p>}
-            <p className="flex items-baseline justify-between gap-4 text-xl font-semibold"><span>{x.total}</span><bdi data-total>{money(price.total_halalas + added, l)}</bdi></p>
+            <p data-sec="price" className="flex items-baseline justify-between gap-4 text-xl font-semibold"><span>{x.total}</span><bdi data-total>{money(price.total_halalas + added, l)}</bdi></p>
             {unit === 'group' && <p className="text-sm">{perText({ price_unit: unit, category }, t)}</p>}
           </div>
         )}
@@ -168,6 +178,7 @@ export function Provider({ slug }: { slug: string }) {
         </div>
       </div>
       <section><h2 className="mb-4 text-3xl">{v.offers}</h2>{offers && (offers.length ? <div className="grid-cards">{offers.map((e) => <ExperienceCard key={e.id} e={e} />)}</div> : <p>{v.noOffers}</p>)}</section>
+      <PublicWall provider={p.id} name={p.name} />
       <Reviews provider={p.id} />
     </div>
   );

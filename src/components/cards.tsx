@@ -5,6 +5,7 @@ import { day, duration, list, money, num, people } from '../i18n';
 import { Stars } from './trust';
 import { ExpPhoto, photoOf, photos } from './photo';
 import { byDay, kindOf, perText } from '../unit';
+export { perText };
 import { RunBy } from './roles';
 import { isTrail, TrailBar } from './trail';
 

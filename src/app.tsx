@@ -9,6 +9,9 @@ import { changed, run, trying, useDown, useMe, type Me } from './db';
 import { dict, type Locale } from './i18n';
 import { arrive, href, Link, rememberLocale, RouteCtx, useApp, useRoute } from './router';
 import { tell } from './guest';
+import { setLang } from './signals';
+import { Helper } from './components/helper';
+import { Compare } from './pages/compare';
 import { Gate } from './components/gate';
 import { Opening, Wordmark } from './components/logo';
 import { Narrow } from './components/ui';
@@ -35,6 +38,7 @@ const GuidePage = lazy(() => import('./pages/guide').then((m) => ({ default: m.G
 const ShopPage = lazy(() => import('./pages/shop').then((m) => ({ default: m.Shop }))), ShopItem = lazy(() => import('./pages/shop').then((m) => ({ default: m.ShopItem })));
 /** Loaded only for the project team. */
 const StudyPage = lazy(() => import('./pages/study').then((m) => ({ default: m.StudyPage })));
+const BoardPage = lazy(() => import('./pages/board').then((m) => ({ default: m.BoardPage })));
 const PlanPage = lazy(() => import('./pages/plan').then((m) => ({ default: m.PlanPage })));
 export function App() {
   const route = useRoute();
@@ -44,7 +48,7 @@ export function App() {
   document.documentElement.lang = locale;
   document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
   useEffect(() => rememberLocale(locale), [locale]);
-  useEffect(() => tell('open', locale), []);
+  useEffect(() => tell('open', locale), []); useEffect(() => setLang(locale), [locale]);
   useEffect(() => {
     if (first.current) { first.current = false; arrive(); return; }
     arrive(); document.getElementById('main')?.focus({ preventScroll: true });
@@ -83,6 +87,8 @@ function Page({ me }: { me: Me | null | undefined }) {
   if (a === 'studio') return <Studio />;
   if (a === 'invest' && !b) return <Invest />;
   if (a === 'choose') return <Choose />;
+  if (a === 'compare') return <Compare />;
+  if (a === 'board') return <Suspense fallback={<Narrow><p role="status">{t.loading}</p></Narrow>}><BoardPage /></Suspense>;
   if (a === 'study') return <Suspense fallback={<Narrow><p role="status">{t.loading}</p></Narrow>}><StudyPage /></Suspense>;
   if (a === 'plan') return <Suspense fallback={<Narrow><p role="status">{t.loading}</p></Narrow>}><PlanPage /></Suspense>;
   if (a === 'credits') return <Credits />;
@@ -145,7 +151,7 @@ function Shell() {
       <nav aria-label={t.svc.open} className={`shortcuts ${locale === 'en' ? 'xl:hidden' : 'lg:hidden'}`}>{main.map(([p, label, hide]) => <Link key={p} to={p} aria-current={on(p) ? 'page' : undefined} className={hide}>{label}</Link>)}</nav></div>
       {down && <p role="status" className="bg-danger px-5 py-2 text-center font-medium text-ivory">{t.down}</p>}
       <main id="main" tabIndex={-1} className="grid flex-1 grid-cols-[minmax(0,1fr)] outline-none">{wide ? <div><Page me={me} /></div> : <div className="flex flex-col"><div aria-hidden className="lintel" /><div className="sheet flex-1"><Page me={me} /></div></div>}</main>
-      <Footer />
+      <Helper /><Footer />
       <nav aria-label={t.nav.label} className="bar tab-bar fixed inset-x-3 bottom-[calc(.6rem+env(safe-area-inset-bottom))] z-20 grid grid-cols-4 p-1 md:hidden">
         {tabs.map(([p, label, d]) => <Link key={p} to={p} aria-current={onMine(p, label) ? 'page' : undefined} className="relative grid min-h-13 place-items-center content-center gap-0.5 rounded-xl text-sm leading-tight aria-[current]:bg-deep aria-[current]:font-semibold aria-[current]:text-ivory"><Icon d={d} /><span>{label}{count(label)}</span></Link>)}
       </nav>

@@ -21,7 +21,7 @@ export function Home({ me }: { me: Me | null | undefined }) {
   const near = useExperiences({}, 4), guides = useProviders('guide'), companies = useProviders('company');
   return (
     <>
-      <Hero name="hero" className="hero-home"><h1 className="hero-title">{t.hero.title}</h1><p className="hero-line">{t.slogan}</p></Hero>
+      <Hero name="hero" className="hero-home" film><h1 className="hero-title">{t.hero.title}</h1><p className="hero-line">{t.slogan}</p></Hero>
       <div className="sheet"><div className="sheet-in pt-0!">
         <Finder />
         <section className="mt-11 sm:mt-16" aria-labelledby="soon"><Head id="soon" title={u.soon} to="search" label={t.svc.open} />{near ? <div className="grid gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">{near.map((e) => <ExperienceCard key={e.id} e={e} />)}</div> : <Skeleton n={4} />}</section>

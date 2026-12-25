@@ -3,6 +3,7 @@ import { Pending } from '../components/review';
 import { MineTabs } from '../components/mine';
 import { MyReview } from '../components/trust';
 import { guestCode, tell } from '../guest';
+import { afterBooking, atCheckout, bookedNow, felt } from '../signals';
 import { NotFound } from '../app';
 import { ActionForm, Field, Submit } from '../components/form';
 import { Facts, Narrow } from '../components/ui';
@@ -42,12 +43,12 @@ export function Checkout({ id }: { id: string }) {
   useEffect(() => { const i = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(i); }, []);
   const k = rows?.[0], done = k && !['pending_payment', 'expired'].includes(k.status);
   useEffect(() => { if (done) go(href(l, `trips/${id}`), true); }, [done]);
-  useEffect(() => tell('checkout', l), []);
+  useEffect(() => { tell('checkout', l); return atCheckout(); }, []);
   if (!rows || done) return <Wait />;
   if (!k) return <NotFound />;
   const left = Math.max(0, Math.floor((k.hold_expires_at.getTime() - now - ahead.current) / 1000)), e = k.snapshot.experience;
   if (k.status === 'expired' || !left) return <Narrow><h1 className="text-4xl">{b.expiredTitle}</h1><p className="mt-2 mb-6">{b.expiredText}</p><Link to={k.slug ? `experiences/${k.slug}` : 'search'} className="btn">{b.again}</Link></Narrow>;
-  const pay = (ok: boolean) => act(async (f) => { const payment = await run<string>('begin_payment', { booking: id, accept_terms: f.terms === 'yes' }); await run('demo_payment', { payment, succeed: ok }); });
+  const pay = (ok: boolean) => act(async (f) => { const payment = await run<string>('begin_payment', { booking: id, accept_terms: f.terms === 'yes' }); await run('demo_payment', { payment, succeed: ok }); if (ok) bookedNow(); });
   return (
     <Narrow>
       <h1 className="text-3xl sm:text-4xl">{b.checkout}</h1>
@@ -98,12 +99,18 @@ const mapOf = (p: Meeting) => `https://www.google.com/maps/search/?api=1&query=$
 /** The exact place, which only a confirmed booking is given. */
 function Where({ place, text }: { place?: Meeting; text: string }) {
   const { t, locale: l } = useApp();
-  return <p className="mt-3 border-t border-stone/15 pt-3"><span className="block text-sm">{t.trip2.where}</span>{place?.[`place_${l}`] ?? text}{place?.lat != null && <a href={mapOf(place)} target="_blank" rel="noreferrer" className="btn btn-line mt-2 flex w-fit">{t.trip2.map}</a>}</p>;
+  return <p className="mt-3 border-t border-stone/15 pt-3"><span className="block text-sm">{t.trip2.where}</span>{place?.[`place_${l}`] ?? text}{place?.lat != null && <a href={mapOf(place)} target="_blank" rel="noreferrer" onClick={() => afterBooking('meeting')} className="btn btn-line mt-2 flex w-fit">{t.trip2.map}</a>}</p>;
+}
+/** One optional question. The answer is added to a sum; it is tied to no booking and no name. */
+function Felt({ q }: { q: 'ease' | 'end' }) {
+  const { t } = useApp(), f = t.felt, [done, setDone] = useState(() => { try { return !!sessionStorage.getItem(`tg-felt-${q}`); } catch { return false; } });
+  if (done) return <p role="status" className="mt-4 text-sm">{f.thanks}</p>;
+  return <fieldset className="no-print mt-5 rounded-xl border border-stone/20 p-4"><legend className="px-2 font-medium">{f[q]}</legend><div className="flex flex-wrap gap-2">{[1, 2, 3, 4, 5].map((n) => <button key={n} type="button" className="chip" onClick={() => { felt(q, n); setDone(true); try { sessionStorage.setItem(`tg-felt-${q}`, '1'); } catch { /* asked again next time */ } }}>{f.marks[n - 1]}</button>)}</div><p className="mt-2 text-sm">{f.note}</p></fieldset>;
 }
 /** Without the start code and without the booking number: the family needs neither. */
 function Share({ text }: { text: string }) {
   const { t } = useApp();
-  return <a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer" onClick={(e) => { if (navigator.share && matchMedia('(pointer: coarse)').matches) { e.preventDefault(); navigator.share({ text }).catch(() => { /* closed by the person */ }); } }} className="btn btn-line">{t.trip2.share}</a>;
+  return <a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer" onClick={(e) => { afterBooking('share'); if (navigator.share && matchMedia('(pointer: coarse)').matches) { e.preventDefault(); navigator.share({ text }).catch(() => { /* closed by the person */ }); } }} className="btn btn-line">{t.trip2.share}</a>;
 }
 export function RecoveryCode() {
   const { t } = useApp(), c = t.trip2, code = guestCode(), [done, setDone] = useState(false);
@@ -147,10 +154,11 @@ export function Trip({ id }: { id: string }) {
       {live && !theDay && <Urgent id={id} open />}
       {k.status === 'confirmed' && <BeforeTrip id={id} code={k.start_code} canMove={k.can_move} changes={k.changes} />}
       <RecoveryCode />
+      {live && <Felt q="ease" />}
       {live && <SafeStrip id={id} />}
       {k.status === 'in_progress' && <p className="mt-4">{t.trip.running}</p>}
       {k.status === 'cancelled' && k.cancelled_by === 'provider' && <p className="mt-3">{t.day.declined} <Link to="search" params={{ category: e.category, not: k.slug ?? undefined, date: riyadhDay(k.starts_at) >= today() ? riyadhDay(k.starts_at) : undefined }} className="link">{t.day.replace}</Link></p>}
-      {k.status === 'completed' && <><MyReview id={id} />{k.slug && <Link to={`experiences/${k.slug}`} className="btn mt-4">{t.trip2.again}</Link>}</>}
+      {k.status === 'completed' && <><MyReview id={id} /><Felt q="end" />{k.slug && <Link to={`experiences/${k.slug}`} className="btn mt-4">{t.trip2.again}</Link>}</>}
       <TripExtras id={id} stopped={k.status === 'cancelled'} /><RequestSeen value={k.request} />
       <Messages id={id} open={k.can_message} />
       <TripCare id={id} live={live} after={k.status === 'completed'} />

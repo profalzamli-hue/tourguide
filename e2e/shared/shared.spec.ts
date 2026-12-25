@@ -86,3 +86,8 @@ test('a guest books in one step, and the recovery code opens the trip on another
   await b.goto('./#/ar/login'); await unfold(b); await b.locator('#recovery').fill('ABCD'); await b.getByRole('button', { name: 'استرجع رحلاتي' }).click(); await expect(b.getByText('الرمز 16 حرفًا ورقمًا')).toBeVisible(); await b.locator('#recovery').fill(code.toLowerCase().replace(/-/g, ' ')); await b.getByRole('button', { name: 'استرجع رحلاتي' }).click(); await expect(b).toHaveURL(/account/); await b.goto(url); await expect(b.getByRole('heading', { name: 'رحلتك مؤكدة' })).toBeVisible();
   await a.route('**/rest/v1/**', (r) => r.abort()); await a.goto('./#/ar'); await a.goto(url); await expect(a.getByText('هذه بيانات رحلتك المحفوظة')).toBeVisible();
 });
+
+test('the board opens with its code from the logo, shows sums only, and needs the code again after a reload', async ({ page }) => {
+  await page.goto('./#/ar/trust'); await page.getByRole('button', { name: 'سبر: إدارة المشروع' }).click(); await page.getByLabel('الرمز، أربعة أرقام').fill('4826'); await expect(page).toHaveURL(/#\/ar\/board/); await expect(page.getByRole('heading', { level: 1, name: 'لوحة المؤشرات' })).toBeVisible(); await expect(page.getByText('مجاميع فقط: لا أسماء ولا حجوزات')).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'ما يحتاج تدخلًا الآن' })).toHaveCount(0); await expect(page.getByRole('heading', { name: 'الآن', exact: true })).toBeVisible(); await shot(page, 's-board'); await page.reload(); await expect(page.getByRole('dialog')).toBeVisible();
+});

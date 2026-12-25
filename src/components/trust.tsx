@@ -39,7 +39,7 @@ export function ReviewQueue() {
 /** A question goes to that provider alone, and the answer comes back to the notices. */
 export function Ask({ experience, provider }: { experience: string; provider: string }) {
   const { t, locale: l } = useApp(), q = t.ask, act = useAct(), [sent, setSent] = useState(false);
-  return <section aria-labelledby="ask"><h2 id="ask" className="text-2xl">{q.title.replace('{p}', provider)}</h2>{sent ? <div className="note mt-3" role="status"><p>{q.sent}</p><button className="link min-h-11" onClick={() => go(href(l, 'notices'))}>{q.where}</button></div>
+  return <section aria-labelledby="ask"><h2 id="ask" className="text-2xl scroll-mt-40">{q.title.replace('{p}', provider)}</h2>{sent ? <div className="note mt-3" role="status"><p>{q.sent}</p><button className="link min-h-11" onClick={() => go(href(l, 'notices'))}>{q.where}</button></div>
     : <><p className="mt-1 mb-3">{q.text} {q.soon} <Pending /></p><ActionForm className="grid gap-3" errors={t.errors} action={act(async (f) => { if (f.question.length < 5 || f.question.length > 500) return { fields: { question: 'question_length' } }; if (!session.get()) await asGuest(t.auth.guestName, l); await run('ask_question', { exp: experience, body: f.question }); setSent(true); })}><Area name="question" label={q.label} hint={q.hint} /><Submit quiet>{q.send}</Submit></ActionForm></>}</section>;
 }
 type Q = { id: string; body: string; at: Date; answer: string | null; title: string; provider: string; slug: string; fresh?: boolean };
@@ -65,5 +65,12 @@ export async function smallFace(file: File): Promise<string> {
   const img = await createImageBitmap(file).catch(() => { throw new Error('face_file'); }), side = Math.min(img.width, img.height), c = document.createElement('canvas'); c.width = c.height = 480;
   c.getContext('2d')!.drawImage(img, (img.width - side) / 2, (img.height - side) / 3, side, side, 0, 0, 480, 480);
   for (const q of [.82, .7, .55, .4]) { const d = c.toDataURL('image/webp', q), out = d.startsWith('data:image/webp') ? d : c.toDataURL('image/jpeg', q); if (out.length <= 88000) return out; }
+  throw new Error('face_file');
+}
+/** A page picture: the whole frame, at most 1280 across, and nothing of the camera's notes (place, date) survives the redraw. */
+export async function smallPhoto(file: File): Promise<string> {
+  const img = await createImageBitmap(file).catch(() => { throw new Error('face_file'); });
+  for (const side of [1280, 1000, 800]) { const k = Math.min(1, side / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+    for (const q of [.8, .68, .55]) { const d = c.toDataURL('image/webp', q), out = d.startsWith('data:image/webp') ? d : c.toDataURL('image/jpeg', q); if (out.length <= 390000) return out; } }
   throw new Error('face_file');
 }

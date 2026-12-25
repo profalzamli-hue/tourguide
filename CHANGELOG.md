@@ -1,5 +1,13 @@
 # سجل التغييرات
 
+## 0.23.0
+
+- A board of indicators behind the Sabr logo and its own code: what happens now, demand, booking, supply, trust, quality, times of the week, and visit signals. Every number carries its range, its sample and a guide to reading it. Example numbers can be shown, and say so.
+- The provider's own space: strength of the page, alerts, price changes with a history, a pricing helper that stays on the device, pictures, clips and accounts that appear after a check.
+- Quiet help when a visit shows a snag, a side-by-side comparison, two optional questions, and a switch that turns the counting off.
+- The front moves for fifteen seconds with licensed photographs, and can be stopped. Seven more clips from the Authority play in X's own player.
+- Database migration 0023.
+
 ## 0.22.0
 
 - New identity and new order for the whole site: white quartz courses, dark stone, saffron, the green mountains between them; four tabs, a shorter front page, Discover Asir, My trip, Partners.

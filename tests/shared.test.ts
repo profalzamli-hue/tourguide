@@ -12,8 +12,10 @@ test.runIf(on)('nothing is open to the browser roles beyond what the migrations 
   expect(names).toMatchInlineSnapshot(`
     [
       "also_called",
+      "board_read",
       "by_day",
       "can_edit",
+      "count_signal",
       "count_step",
       "current_policy",
       "day_options",
@@ -42,6 +44,7 @@ test.runIf(on)('nothing is open to the browser roles beyond what the migrations 
       "provider_cards",
       "provider_offers",
       "provider_page",
+      "provider_wall",
       "public_reviews",
       "search_experiences",
       "search_providers",

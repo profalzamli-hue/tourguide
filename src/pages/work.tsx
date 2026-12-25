@@ -6,6 +6,7 @@ import { Facts } from '../components/ui';
 import { changed, run, useRead } from '../db';
 import { day, num, time, today, weekday } from '../i18n';
 import { Link, useApp } from '../router';
+import { Growth } from './growth';
 import { Editor } from './editor';
 import { OfficeBooking } from './trip';
 import { OfficeBookings } from './trips';
@@ -30,7 +31,7 @@ export function Work() {
   if (!rows) return <div className="mx-auto max-w-6xl px-5 py-10" role="status">{t.loading}</div>;
   const p = rows[0];
   if (!p) return <NotFound />;
-  const tabs = ['overview', 'bookings', 'calendar', 'experiences', 'profile', ...(p.kind === 'company' ? ['team'] : [])];
+  const tabs = ['overview', 'growth', 'bookings', 'calendar', 'experiences', 'profile', ...(p.kind === 'company' ? ['team'] : [])];
   if (!tabs.includes(tab)) return <NotFound />;
   return (
     <div className="mx-auto max-w-6xl px-3 py-6 sm:py-10">
@@ -42,6 +43,7 @@ export function Work() {
       {!p.editor && <p className="mb-8 note note-warm">{w.viewOnly}</p>}
       {tab === 'overview' ? <Overview p={p} /> : <div className="panel p-5 sm:p-9">
       {tab === 'bookings' && (parts[2] ? <OfficeBooking p={p} id={parts[2]} /> : <div className="grid gap-12"><OfficeBookings p={p} />{p.editor && <OfficeQuestions provider={p.id} />}<Reviews provider={p.id} office={p.editor} /></div>)}
+      {tab === 'growth' && <Growth p={p} />}
       {tab === 'calendar' && <Calendar p={p} />}
       {tab === 'experiences' && (parts[2] ? <Editor key={parts[2]} p={p} id={parts[2]} /> : <Experiences p={p} />)}
       {tab === 'profile' && <Profile p={p} />}

@@ -1,6 +1,7 @@
-import { useState, type ChangeEvent } from 'react';
+import { useEffect, useState, type ChangeEvent } from 'react';
 import { ExperienceCard, ProviderCard, Skeleton, useExperiences, useProviders, type Args } from '../components/cards';
 import { Doors } from '../components/doors';
+import { opened, searched } from '../signals';
 import { DayPick } from '../components/daypick';
 import { day, money, num, people } from '../i18n';
 import { go, href, Link, useApp } from '../router';
@@ -47,6 +48,7 @@ export function Search() {
       </div>
       {filtered && <ul className="mt-4 flex flex-wrap gap-2">{([['dest', place], ['date', args.date && day(args.date, locale)], ['party', args.party && people(Number(args.party), locale)], ['fit', t.steps.fits[get('fit')] && `${t.steps.fit}: ${t.steps.fits[get('fit')]}`], ['lang', t.languages[get('lang')]], ['category', t.svc.doors[cat]?.[0] ?? t.categories[cat]], ['max', get('max') && `${t.svc.upTo} ${money(Number(get('max')) * 100, locale)}`], ['effort', t.exp.efforts[Number(get('effort'))]], ['q', get('q')]] as [string, string | undefined][]).filter(([k, v]) => get(k) && v).map(([k, v]) => <li key={k}><button className="choice" onClick={() => set(k, '')} aria-label={`${s.removeFilter}: ${v}`}><bdi>{v}</bdi><span aria-hidden className="text-xl leading-none">×</span></button></li>)}</ul>}
       {exp ? <Experiences args={args} filtered={filtered} most={Number(get('max')) || 0} effort={Number(get('effort')) || 0} fit={get('fit')} /> : <Providers args={args} filtered={filtered} />}
+      {exp && opened().length >= 2 && <p className="mt-8"><Link to="compare" params={{ x: opened().join(',') }} className="btn btn-line">{t.compare.opened}</Link></p>}
       {exp && <p className="mt-8">{t.svc.quote} {t.choose.ctaText} <Link to="choose" className="link inline-grid min-h-11 content-center">{t.choose.cta}</Link></p>}
     </div>
   );
@@ -64,7 +66,8 @@ type P = { args: Args; filtered: boolean };
 function Experiences({ args, filtered, most, effort, fit }: P & { most: number; effort: number; fit: string }) {
   const { t, params } = useApp();
   const rows = useExperiences(args)?.filter((e) => e.slug !== params.get('not') && (!most || e.price_halalas <= most * 100) && (!effort || e.effort <= effort) && (!fit || e.fit?.includes(fit)));
-  const empty = rows?.length === 0;
+  const empty = rows?.length === 0, asked = params.toString();
+  useEffect(() => { if (rows && asked) searched(rows.length, params.get('sort') === 'price'); }, [asked, !!rows]);
   // Relax one condition at a time and say which one, instead of quietly showing something else.
   const otherDates = useExperiences(empty && args.date ? { ...args, date: '' } : { dest: '-' }, 3);
   const elsewhere = useExperiences(empty && args.dest && otherDates?.length === 0 ? { ...args, date: '', dest: '' } : { dest: '-' }, 3);

@@ -11,7 +11,7 @@ export function Gate({ onClose }: { onClose: () => void }) {
     const digits = v.replace(/[٠-٩]/g, (x) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(x))).replace(/\D/g, '').slice(0, 4); setCode(digits);
     if (digits.length < 4) { if (digits) setState(''); return; }
     setState('busy'); const answer = await openPlan(digits);
-    if (answer === 'plan' || answer === 'study') { wrong = 0; onClose(); go(href(locale, answer)); return; }
+    if (answer === 'plan' || answer === 'study' || answer === 'board') { wrong = 0; onClose(); go(href(locale, answer)); return; }
     setCode(''); if (answer === 'wrong' && ++wrong % 5 === 0) { setState('wait'); setTimeout(() => { setState(''); field.current?.focus(); }, 30_000); return; }
     setState(answer); setTimeout(() => field.current?.focus(), 0);
   };

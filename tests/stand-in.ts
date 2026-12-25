@@ -19,7 +19,7 @@ export async function database(name: string) {
     alter default privileges in schema public grant all on tables to anon, authenticated, service_role; alter default privileges in schema public grant all on functions to anon, authenticated, service_role;`);
   await pool.end();
   const db = new pg.Pool({ connectionString: u.href });
-  for (const f of ['db/server/1_before.sql', ...readdirSync('db/migrations').sort().slice(1).map((x) => `db/migrations/${x}`), 'db/server/2_after.sql', 'db/server/4_trial_code.sql', 'db/server/5_after_trip.sql', 'db/server/6_after_extras.sql', 'db/server/7_after_invest.sql', 'db/server/8_after_services.sql', 'db/server/9_studies.sql', 'db/server/10_after_care.sql', 'db/server/11_after_trust.sql', 'db/api.sql']) await db.query(readFileSync(f, 'utf8'));
+  for (const f of ['db/server/1_before.sql', ...readdirSync('db/migrations').sort().slice(1).map((x) => `db/migrations/${x}`), 'db/server/2_after.sql', 'db/server/4_trial_code.sql', 'db/server/5_after_trip.sql', 'db/server/6_after_extras.sql', 'db/server/7_after_invest.sql', 'db/server/8_after_services.sql', 'db/server/9_studies.sql', 'db/server/10_after_care.sql', 'db/server/11_after_trust.sql', 'db/server/12_board.sql', 'db/api.sql']) await db.query(readFileSync(f, 'utf8'));
   await db.query('select roll_slots()');
   return db;
 }
@@ -30,7 +30,7 @@ if (process.argv[1]?.endsWith('stand-in.ts')) {
   const token = (sub: string) => { const body = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub, role: 'authenticated', exp: Math.floor(Date.now() / 1000) + 3600 })}`; return `${body}.${createHmac('sha256', secret).update(body).digest('base64url')}`; };
   const who = (h?: string) => { const [a, b, c] = (h ?? '').replace(/^Bearer /, '').split('.'); return c && createHmac('sha256', secret).update(`${a}.${b}`).digest('base64url') === c ? JSON.parse(Buffer.from(b, 'base64url').toString()).sub as string : null; };
   const open = (id: string) => ({ access_token: token(id), token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: id, user: { id, aud: 'authenticated', app_metadata: {}, user_metadata: {}, created_at: '' } });
-  await db.query("insert into trial_code (hash) values (extensions.crypt('local-code', extensions.gen_salt('bf', 4)))");
+  await db.query("insert into trial_code (hash) values (extensions.crypt('local-code', extensions.gen_salt('bf', 4))); insert into study_locks (slot, hash, key) values ('c', extensions.crypt('4826', extensions.gen_salt('bf', 4)), 'a-long-key-for-tests-only-0123456789')");
   createServer(async (req, res) => {
     const say = (code: number, x?: unknown) => { res.writeHead(code, { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*, authorization, apikey, content-type, x-client-info, content-profile, x-supabase-api-version, prefer, accept-profile', 'access-control-allow-methods': '*', 'content-type': 'application/json' }); res.end(x === undefined ? '' : JSON.stringify(x)); };
     if (req.method === 'OPTIONS') return say(200);

@@ -73,8 +73,8 @@ export function useRead<T = Row>(name: string | null, args: Args = {}, ok = true
       if ((e as Error).message !== 'offline') { if (live) setError(e); return; }
       setDown(true); if (live) again = setTimeout(ask, 4000);
     });
-    ask();
-    return () => { live = false; clearTimeout(again); };
+    ask(); addEventListener('tg-again', ask);
+    return () => { live = false; clearTimeout(again); removeEventListener('tg-again', ask); };
   }, [key, rev, ok]);
   if (error) throw error;
   const nothing = useMemo<T[]>(() => [], []);

@@ -15,6 +15,9 @@ export type Plan = {
   test: { lead: string; ramadan: { from: string; to: string }; ramadan_note: string; phases: { days: number; name: string; goal: string; steps: [string, string, string][]; gate: string }[]; measures: { name: string; how: string; go: string; fix: string; stop: string; why: string }[]; measures_note: string; rule: [string, string][]; budget: [string, number][]; budget_note: string; risks: { name: string; sign: string; do: string; who: string }[]; after: [string, string][] };
   open: string[]; method: string; sources: { n: number; title: string; url: string; date: string; note: string }[];
 };
+/** The pass of the board of indicators: it opens sums on the server and nothing else. It lives in memory and leaves with the page. */
+let board: string | undefined;
+export const useBoardPass = () => useSyncExternalStore((f) => { listeners.add(f); return () => { listeners.delete(f); }; }, () => board);
 let plan: Plan | undefined; const listeners = new Set<() => void>();
 /** The other study: made of blocks, drawn by pages/study.tsx. */
 let study: { v: 'blocks' } | undefined;
@@ -24,9 +27,9 @@ const bytes = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const FILES = { a: 'plan.sealed.json', b: 'study-b.sealed.json' } as const;
 type Slot = keyof typeof FILES;
 /** Each study has its own code and its own key. The answer says which page the code belongs to. */
-export async function openPlan(code: string): Promise<'plan' | 'study' | 'wrong' | 'offline' | 'wait'> {
+export async function openPlan(code: string): Promise<'plan' | 'study' | 'board' | 'wrong' | 'offline' | 'wait'> {
   let tries: [Slot, string][] = [['a', code], ['b', code]];
-  if (hosted) { let got: string; try { got = await (await import('./server')).home.call('study_open', { p_code: code }) as string; } catch { return 'offline'; } if (got === 'wrong' || got === 'wait') return got; tries = [[got.slice(0, 1) as Slot, got.slice(2)]]; }
+  if (hosted) { let got: string; try { got = await (await import('./server')).home.call('study_open', { p_code: code }) as string; } catch { return 'offline'; } if (got === 'wrong' || got === 'wait') return got; if (got.startsWith('c:')) { board = got.slice(2); listeners.forEach((f) => f()); return 'board'; } tries = [[got.slice(0, 1) as Slot, got.slice(2)]]; }
   let read = false;
   for (const [slot, secret] of tries) {
     let box: { salt: string; iv: string; turns: number; data: string };

@@ -1,0 +1,338 @@
+{
+"live": {
+"ar": [
+"النشطاء في الساعة الأخيرة",
+"حسابات فعلت شيئًا قبل قليل.",
+"لا يشمل من يتصفح بصمت، ويقل ليلًا.",
+"قارنه بالساعة نفسها من الأسبوع الماضي.",
+"متى يكون فريق الدعم حاضرًا."
+],
+"en": [
+"Active in the last hour",
+"Accounts that did something just now.",
+"Silent browsing is not counted, and nights are quiet.",
+"The same hour last week.",
+"When support should be on duty."
+]
+},
+"today": {
+"ar": [
+"رحلات اليوم",
+"رحلات جارية أو تبدأ خلال يوم.",
+"موعد قُدّم بزر التجربة يظهر كأنه رحلة.",
+"هل بدأت الرحلات برمزها في وقتها؟",
+"توزيع المتابعة والاستعداد للطقس."
+],
+"en": [
+"Trips today",
+"Trips under way or starting within a day.",
+"A date moved by the demo button looks like a trip.",
+"Did trips start on time with their code?",
+"Staffing and weather readiness."
+]
+},
+"visits": {
+"ar": [
+"الزيارات",
+"جلسات فتحت الموقع، لا أشخاص.",
+"يدخل فيها فريقنا والروبوتات، والشخص بجهازين يُعد مرتين.",
+"هل زاد اختيار المواعيد معها؟",
+"إبقاء حملة أو إيقافها، لا الحكم على الخدمة."
+],
+"en": [
+"Visits",
+"Sessions that opened the site, not people.",
+"Our team and bots are included; two devices count twice.",
+"Did date choices rise too?",
+"Keep or stop a campaign, not judge the service."
+]
+},
+"to_date": {
+"ar": [
+"من الزيارة إلى اختيار موعد",
+"كم زيارة وصلت إلى اختيار موعد.",
+"تهبط النسبة إذا جاءت حملة بزوار فضوليين، ولو لم يتغير الموقع.",
+"البسط والمقام معًا، ثم كل لغة وحدها.",
+"تحسين صفحة التجربة: السعر والصور والمواعيد."
+],
+"en": [
+"Visit to date chosen",
+"How many visits reached choosing a date.",
+"A campaign bringing curious visitors lowers it though nothing broke.",
+"Both counts, then each language alone.",
+"Improve the experience page: price, photos, dates."
+]
+},
+"confirmed": {
+"ar": [
+"من حجز المقعد إلى التأكيد",
+"كم حجزًا بدأ ثم تأكد.",
+"الدفع الآن تجريبي بلا مال، فالنسبة أعلى من الواقع القادم.",
+"كم انتهت مهلته، وهل تكفي عشر دقائق؟",
+"تبسيط صفحة الإتمام أو تعديل المهلة."
+],
+"en": [
+"Hold to confirmed",
+"How many started bookings were confirmed.",
+"Trial payment costs nothing, so real life will be lower.",
+"How many expired; is ten minutes enough?",
+"Simplify checkout or change the hold time."
+]
+},
+"supply": {
+"ar": [
+"جاهزية العرض",
+"تجارب يمكن حجزها خلال أسبوعين.",
+"قد تكون النسبة كاملة والعرض كله في مدينة واحدة.",
+"التوزيع على الوجهات والأنواع.",
+"أين نطلب مقدّمين أو مواعيد جديدة."
+],
+"en": [
+"Bookable supply",
+"Experiences bookable within two weeks.",
+"It can be full while all supply sits in one town.",
+"The spread across places and types.",
+"Where to ask for providers or dates."
+]
+},
+"filled": {
+"ar": [
+"إشغال المواعيد",
+"كم امتلأت المواعيد التي مضت.",
+"حجز المجموعة يأخذ الموعد كله ولو كانوا اثنين، وزيادة المواعيد تخفض النسبة.",
+"عدد المواعيد المعروضة: هل تغيّر؟",
+"زيادة المواعيد أو تقليلها أو تصغير المجموعة."
+],
+"en": [
+"Seats filled",
+"How full past dates were.",
+"A group booking takes the whole slot even for two; more dates lower the rate.",
+"Did the number of dates change?",
+"Add dates, cut them, or resize groups."
+]
+},
+"times": {
+"ar": [
+"الأوقات المناسبة",
+"الأيام والفترات التي يُحجز فيها أكثر.",
+"الوقت الذي لا نعرضه لا يظهر طلبه، ورمضان والإجازات تغيّر النمط.",
+"هل عُرضت مواعيد كافية في كل خانة؟",
+"اقتراح وقت على المقدّم، لا فرضه."
+],
+"en": [
+"Best times",
+"Days and hours booked most.",
+"Demand for times we never offer is invisible; Ramadan and holidays shift it.",
+"Were enough dates offered in each cell?",
+"Suggest a time to providers, not impose it."
+]
+},
+"lead": {
+"ar": [
+"المهلة قبل الرحلة",
+"كم يسبق الحجز موعده عادة.",
+"لا يُقبل الحجز قبل أقل من ساعتين، ولا بعد ستين يومًا، فالطرفان مقصوصان.",
+"الفرق بين نهاية الأسبوع ووسطه.",
+"وقت التذكير وآخر موعد لفتح الحجز."
+],
+"en": [
+"Booking lead time",
+"How far ahead people usually book.",
+"Bookings under two hours or past sixty days are blocked, so both ends are cut.",
+"Weekend against midweek.",
+"Reminder time and booking cut-off."
+]
+},
+"reports": {
+"ar": [
+"البلاغات الجادة",
+"كم رحلة بدأت وفيها بلاغ جاد.",
+"الصفر قد يعني أن الناس لا يعرفون زر البلاغ.",
+"هل الزر ظاهر؟ واقرأ كل بلاغ في لوحة الإدارة.",
+"إيقاف نشاط أو مراجعة شروط السلامة."
+],
+"en": [
+"Serious reports",
+"Started trips with a serious report.",
+"Zero may mean people cannot find the report button.",
+"Is the button visible? Read each report in the staff office.",
+"Pause an activity or review safety rules."
+]
+},
+"seen": {
+"ar": [
+"سرعة رؤية البلاغ",
+"كم بلاغًا رآه الفريق في ربع ساعة.",
+"فتح البلاغ ليس حله، وفي التجربة لا يتابع أحد البلاغات.",
+"أبطأ بلاغ، لا المتوسط، وأوقات الليل.",
+"جدول المناوبة ورقم التصعيد."
+],
+"en": [
+"Report seen in 15 minutes",
+"Reports the team saw within fifteen minutes.",
+"Opening is not solving, and nobody follows reports in the trial.",
+"The slowest report, not the average, and nights.",
+"The duty rota and escalation number."
+]
+},
+"provider_cancel": {
+"ar": [
+"إلغاء المقدّم",
+"كم حجزًا مؤكدًا تركه مقدّمه.",
+"يوم ضباب واحد يرفعها، والإلغاء للسلامة صواب.",
+"أهو يوم واحد أم مقدّم واحد؟",
+"بديل للضيف، ثم محادثة المقدّم."
+],
+"en": [
+"Cancelled by provider",
+"Confirmed bookings the provider dropped.",
+"One foggy day raises it, and cancelling for safety is right.",
+"One day or one provider?",
+"Offer the guest another trip, then talk to the provider."
+]
+},
+"no_show": {
+"ar": [
+"عدم الحضور",
+"ضيوف لم يحضروا بحسب المقدّم.",
+"يسجله طرف واحد، والحجز المجاني في التجربة يزيده.",
+"الحجوزات التي مضت ولم تُغلق، ووضوح مكان اللقاء.",
+"تذكير أبكر ووصف أدق للمكان."
+],
+"en": [
+"No-shows",
+"Guests who did not come, as the provider recorded.",
+"One side records it, and free trial bookings inflate it.",
+"Past bookings never closed; is the meeting place clear?",
+"Earlier reminders and better directions."
+]
+},
+"low": {
+"ar": [
+"التقييم المنخفض",
+"كم ضيفًا أعطى ثلاث نجوم أو أقل.",
+"المتوسط يخفي الغاضبين، ومن لم يقيّم لا يظهر.",
+"تغطية التقييم أولًا، ثم كلام التقييمات.",
+"مراجعة تجربة بعينها مع مقدّمها."
+],
+"en": [
+"Low ratings",
+"Guests who gave three stars or fewer.",
+"An average hides angry guests; silent guests are missing.",
+"Rating coverage first, then the words.",
+"Review one experience with its provider."
+]
+},
+"rated": {
+"ar": [
+"تغطية التقييم",
+"كم رحلة مكتملة وصل تقييمها.",
+"إن كانت منخفضة فالنجوم رأي قلة لا رأي الضيوف.",
+"هل وصل طلب التقييم، وبأي لغة؟",
+"تغيير وقت الطلب، لا مكافأة التقييم الحسن."
+],
+"en": [
+"Trips rated",
+"Finished trips that were rated.",
+"When low, stars are the view of a few.",
+"Did the request arrive, and in which language?",
+"Change when we ask; never reward good ratings."
+]
+},
+"answered": {
+"ar": [
+"جواب السؤال خلال يوم",
+"كم سؤالًا أُجيب في يوم.",
+"جواب سريع قد يكون بلا فائدة، ومقدّم واحد قد يخفض الجميع.",
+"الأسئلة المتكررة التي لا تجيب عنها الصفحة.",
+"تنبيه المقدّم، أو إضافة الجواب إلى الصفحة."
+],
+"en": [
+"Answered within a day",
+"Questions answered within a day.",
+"A fast answer can be useless; one provider can drag everyone down.",
+"Repeated questions the page fails to answer.",
+"Alert the provider or add the answer to the page."
+]
+},
+"value": {
+"ar": [
+"قيمة الحجوزات التجريبية",
+"قيمة ما حجزه الناس في التجربة.",
+"ليست مالًا ولا إيرادًا: لم يدفع أحد، والأسعار مختلقة.",
+"عدد الحجوزات، وهل يغلب عليها حجز كبير؟",
+"اختبار المسار فقط، لا توقّع الدخل."
+],
+"en": [
+"Trial booking value",
+"Value of what people booked in the trial.",
+"Not money or income: nobody paid, and prices are invented.",
+"The booking count; does one big booking dominate?",
+"Test the path only, never forecast income."
+]
+},
+"providers": {
+"ar": [
+"المقدّمون النشطون",
+"كم مقدّمًا جاءه حجز.",
+"الجديد لم يأخذ فرصته، وقد يذهب أكثر الحجوزات إلى واحد.",
+"نصيب أكبر ثلاثة، في لوحة الإدارة.",
+"مساعدة من لم يُحجز: صور وسعر ومواعيد."
+],
+"en": [
+"Providers with bookings",
+"Providers who received a booking.",
+"New ones had no chance yet, and one may take most bookings.",
+"The top three's share, in the staff office.",
+"Help those without bookings: photos, price, dates."
+]
+},
+"licences": {
+"ar": [
+"رخص قاربت الانتهاء",
+"رخص تنتهي خلال شهر.",
+"الرخصة المنتهية تختفي من المقام، فقد تبدو النسبة أحسن.",
+"الحجوزات المؤكدة بعد تاريخ الانتهاء.",
+"تذكير المقدّم، ونقل ضيوفه إن لم يجدد."
+],
+"en": [
+"Licences ending soon",
+"Licences ending within a month.",
+"Expired ones leave the total, so it can look better.",
+"Confirmed bookings after the expiry date.",
+"Remind the provider; move guests if not renewed."
+]
+},
+"lang": {
+"ar": [
+"أثر اللغة",
+"هل يصل زائر الإنجليزية إلى الموعد مثل زائر العربية؟",
+"لغة الواجهة ليست جنسية، وقد يختلف مصدر الزيارة.",
+"التجارب التي لها مرشد بالإنجليزية.",
+"تحسين الترجمة أو طلب مرشدين بلغات."
+],
+"en": [
+"Language gap",
+"Do English visitors reach a date like Arabic ones?",
+"Interface language is not nationality; traffic sources may differ.",
+"Experiences with an English-speaking guide.",
+"Improve the translation or recruit guides with languages."
+]
+},
+"completed": {
+"ar": [
+"الرحلات المكتملة",
+"رحلات بدأت برمز الضيف ثم اكتملت. هي أهم رقم، لأنها لا تزيد إلا إذا نجح الطرفان.",
+"تبقى قرب الصفر في التجربة، لأن من قدّم موعده بزر التجربة لا يُحسب.",
+"البلاغات الجادة وإلغاء المقدّم والتقييم المنخفض: إن ساء أحدها فالزيادة ليست نجاحًا.",
+"هل ننتقل من التجربة إلى التشغيل؟"
+],
+"en": [
+"Completed trips",
+"Trips that began with the guest’s code and were finished. The number that matters most: it grows only when both sides succeed.",
+"It stays near zero in the trial, because dates moved by the demo button are left out.",
+"Serious reports, provider cancellations and low ratings: if one gets worse, more trips is not success.",
+"Are we ready to move from trial to real operation?"
+]
+}
+}

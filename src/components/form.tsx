@@ -1,3 +1,4 @@
+import { formError } from '../signals';
 import { createContext, useActionState, useContext, useState, type ChangeEvent, type InputHTMLAttributes, type ReactNode } from 'react';
 import { useApp } from '../router';
 export type State = { error?: string; detail?: string; ok?: boolean; fields?: Record<string, string>; values?: Record<string, string | string[]> };
@@ -112,5 +113,6 @@ export function failure(e: unknown, values: State['values'], known: Record<strin
   if (m.includes('one_open_application')) return { error: 'already_open', values };
   const code = Object.keys(known).find((k) => m === k || m.endsWith(`: ${k}`));
   if (!code) console.error(e);
+  formError(code ?? 'unexpected');
   return { error: code ?? 'unexpected', detail: document.documentElement.lang === 'ar' ? ar : en, values };
 }

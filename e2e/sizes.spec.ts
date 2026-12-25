@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 /** Every public page, from the smallest phone to a large desktop: nothing leaves the screen, and no two fields or buttons cover each other. */
-const pages = ['', 'search', 'search?type=guides', 'choose', 'day', 'add/photographer', 'experiences/ridge-hike', 'experiences/mountain-car', 'experiences/asir-gift-box', 'guides/salem', 'aseer', 'studio', 'shop', 'shop/panel', 'jobs', 'invest', 'trust', 'terms?for=seller', 'login'], widths = [320, 360, 397, 600, 768, 1024, 1280, 1440, 1920];
+const pages = ['', 'search', 'compare?x=old-abha-morning,ridge-hike', 'board', 'search?type=guides', 'choose', 'day', 'add/photographer', 'experiences/ridge-hike', 'experiences/mountain-car', 'experiences/asir-gift-box', 'guides/salem', 'aseer', 'studio', 'shop', 'shop/panel', 'jobs', 'invest', 'trust', 'terms?for=seller', 'login'], widths = [320, 360, 397, 600, 768, 1024, 1280, 1440, 1920];
 test('pages fit every width', async ({ page }) => {
   test.setTimeout(300_000); await page.emulateMedia({ reducedMotion: 'reduce' }); const bad: string[] = [];
   for (const lang of ['ar', 'en']) for (const p of pages) {
