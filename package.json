@@ -1,6 +1,6 @@
 {
   "name": "sabr-tourguide",
-  "version": "0.16.1",
+  "version": "0.17.0",
   "scripts": {
     "test": "vitest run",
     "dev": "vite",

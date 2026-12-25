@@ -19,3 +19,4 @@
 | `/day?date=`، `/day/confirm` | صمّم يومك، ثم تأكيد كل خدمة |
 | `/add/photographer`، `/add/gift` | اختيار المصوّر أو الهدية وربطها برحلة |
 | `/guide` | مجلة الضيف، ومعها ملفا PDF |
+| `/terms?for=guest\|guide\|company\|seller` | ميثاق التعامل مع السائح |

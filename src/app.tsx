@@ -29,6 +29,7 @@ const isStaff = (me: Me | null | undefined) => !!me?.roles.some((r) => r === 'ad
 
 export const isProvider = (me: Me | null | undefined) => !!me?.roles.some((r) => r === 'guide' || r === 'company_owner' || r === 'company_staff');
 
+const TermsPage = lazy(() => import('./pages/terms'));
 const GuidePage = lazy(() => import('./pages/guide').then((m) => ({ default: m.GuidePage })));
 const ShopPage = lazy(() => import('./pages/shop').then((m) => ({ default: m.Shop }))), ShopItem = lazy(() => import('./pages/shop').then((m) => ({ default: m.ShopItem })));
 /** Loaded only for the project team. */
@@ -47,7 +48,7 @@ export function App() {
     arrive(); document.getElementById('main')?.focus({ preventScroll: true });
   }, [path]);
   const n0 = t.nav2;
-  const titles: Record<string, string> = { '': t.hero.title, search: t.svc.title, day: t.day.title, shop: n0.shop, add: parts[1] === 'gift' ? t.add.gift.title : t.add.photographer.title, guide: t.mag.title, login: t.auth.title, account: t.account.title, apply: t.account.applyTitle, admin: t.admin.title, trips: t.book.trips, checkout: t.book.checkout, trust: t.trust.title, notices: t.trip.notices, aseer: t.nav2.aseer, studio: t.studio.title, choose: t.choose.title, plan: t.gate.title, invest: t.invest.title, credits: t.aseer.credits, jobs: t.nav2.jobs, work: t.work.nav };
+  const titles: Record<string, string> = { '': t.hero.title, search: t.svc.title, day: t.day.title, shop: n0.shop, add: parts[1] === 'gift' ? t.add.gift.title : t.add.photographer.title, guide: t.mag.title, login: t.auth.title, account: t.account.title, apply: t.account.applyTitle, admin: t.admin.title, trips: t.book.trips, checkout: t.book.checkout, trust: t.trust.title, terms: n0.terms, notices: t.trip.notices, aseer: t.nav2.aseer, studio: t.studio.title, choose: t.choose.title, plan: t.gate.title, invest: t.invest.title, credits: t.aseer.credits, jobs: t.nav2.jobs, work: t.work.nav };
   useEffect(() => { document.title = titles[parts[0] ?? ''] ? `${titles[parts[0] ?? '']} | ${t.title}` : t.title; }, [path, locale]);
   return <RouteCtx value={route}><Guard key={path} t={t}><Shell /></Guard></RouteCtx>;
 }
@@ -71,6 +72,7 @@ function Page({ me }: { me: Me | null | undefined }) {
   if (a === 'experiences' && b) return <Experience slug={b} />;
   if ((a === 'guides' || a === 'companies') && b) return <Provider slug={b} />;
   if (a === 'trust') return <Trust />;
+  if (a === 'terms') return <Suspense fallback={<Narrow><p role="status">{t.loading}</p></Narrow>}><TermsPage /></Suspense>;
   if (a === 'guide') return <Suspense fallback={<Narrow><p role="status">{t.loading}</p></Narrow>}><GuidePage /></Suspense>;
   if (a === 'shop' && (!b || productOf(b))) return <Suspense fallback={<Narrow><p role="status">{t.loading}</p></Narrow>}>{b ? <ShopItem id={b} /> : <ShopPage />}</Suspense>;
   if (a === 'day' && !b) return <Day />;
@@ -144,7 +146,7 @@ function Shell() {
 
 function Footer() {
   const { t } = useApp(), [gate, setGate] = useState(false), n = t.nav2;
-  const links = [['aseer', n.aseer], ['search', n.services], ['day', t.day.title], ['studio', n.studio], ['shop', n.shop], ['jobs', n.jobs], ['invest', t.invest.title], ['guide', t.mag.title], ['trust', t.footer.trust]] as const;
+  const links = [['aseer', n.aseer], ['search', n.services], ['day', t.day.title], ['studio', n.studio], ['shop', n.shop], ['jobs', n.jobs], ['invest', t.invest.title], ['guide', t.mag.title], ['trust', t.footer.trust], ['terms', n.terms]] as const;
   return (
     <footer className="px-3 pt-6 pb-28 md:pb-3">{gate && <Gate onClose={() => setGate(false)} />}<div className="panel-dark mx-auto grid max-w-6xl gap-8 px-6 py-9 sm:px-10 md:grid-cols-[1.2fr_1fr]">
       <div><Wordmark className="h-auto w-56 sm:w-72" arrow="#d9b077" /><p className="mt-3 max-w-md font-display text-lg">{t.slogan}</p>
