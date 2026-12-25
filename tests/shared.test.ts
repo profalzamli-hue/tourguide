@@ -11,6 +11,7 @@ test.runIf(on)('nothing is open to the browser roles beyond what the migrations 
   const names = (await db.query("select proname from pg_proc p where pronamespace = 'public'::regnamespace and prokind = 'f' and has_function_privilege('anon', oid, 'execute') and not exists (select from pg_depend where objid = p.oid and deptype = 'e') order by 1")).rows.map((r) => r.proname);
   expect(names).toMatchInlineSnapshot(`
     [
+      "also_called",
       "by_day",
       "can_edit",
       "current_policy",
@@ -24,6 +25,7 @@ test.runIf(on)('nothing is open to the browser roles beyond what the migrations 
       "experience_page",
       "extra_list",
       "extra_offers",
+      "full_times",
       "has_role",
       "is_live",
       "is_member",
@@ -33,6 +35,7 @@ test.runIf(on)('nothing is open to the browser roles beyond what the migrations 
       "open_times",
       "opening_list",
       "places_needed",
+      "plain",
       "plan_lines",
       "price_quote",
       "provider_cards",

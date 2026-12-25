@@ -7,7 +7,7 @@ import { Studio } from './pages/studio';
 import { Bell, Notices } from './pages/trip';
 import { changed, run, useDown, useMe, type Me } from './db';
 import { dict, type Locale } from './i18n';
-import { href, Link, rememberLocale, RouteCtx, useApp, useRoute } from './router';
+import { arrive, href, Link, rememberLocale, RouteCtx, useApp, useRoute } from './router';
 import { Gate } from './components/gate';
 import { Wordmark } from './components/logo';
 import { Narrow } from './components/ui';
@@ -40,8 +40,8 @@ export function App() {
   document.documentElement.dir = locale === 'ar' ? 'rtl' : 'ltr';
   useEffect(() => rememberLocale(locale), [locale]);
   useEffect(() => {
-    if (first.current) { first.current = false; return; }
-    scrollTo(0, 0); document.getElementById('main')?.focus({ preventScroll: true });
+    if (first.current) { first.current = false; arrive(); return; }
+    arrive(); document.getElementById('main')?.focus({ preventScroll: true });
   }, [path]);
   const titles: Record<string, string> = { '': t.hero.title, search: t.svc.title, day: t.day.title, add: parts[1] === 'gift' ? t.add.gift.title : t.add.photographer.title, guide: t.mag.title, login: t.auth.title, account: t.account.title, apply: t.account.applyTitle, admin: t.admin.title, trips: t.book.trips, checkout: t.book.checkout, trust: t.trust.title, notices: t.trip.notices, aseer: t.nav2.aseer, studio: t.studio.title, choose: t.choose.title, plan: t.gate.title, invest: t.invest.title, credits: t.aseer.credits, jobs: t.nav2.jobs, work: t.work.nav };
   useEffect(() => { document.title = titles[parts[0] ?? ''] ? `${titles[parts[0] ?? '']} | ${t.title}` : t.title; }, [path, locale]);
@@ -95,7 +95,8 @@ function Page({ me }: { me: Me | null | undefined }) {
   return <NotFound />;
 }
 export function NotFound() {
-  const t = useApp().t.notFound;
+  const all = useApp().t, t = all.notFound;
+  useEffect(() => { document.title = `${t.title} | ${all.title}`; }, [t]);
   return <Narrow><h1 className="text-4xl">{t.title}</h1><p className="mt-2 mb-6">{t.text}</p><Link to="" className="btn">{t.home}</Link></Narrow>;
 }
 
@@ -114,10 +115,10 @@ function Shell() {
   return (
     <div className="flex min-h-dvh flex-col">
       <button className="btn sr-only focus:not-sr-only focus:absolute focus:z-30 focus:m-2" onClick={() => document.getElementById('main')?.focus()}>{t.skip}</button>
-      <header className="paper sticky top-0 z-20"><div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-2 sm:px-5">
+      <header className="paper sticky top-0 z-20"><div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-3 py-2 min-[25rem]:px-4 sm:gap-3 sm:px-5">
         <Link to="" className="grid shrink-0 text-brand"><span className="sr-only">{t.title}, {n.home}</span><Wordmark className="h-7 w-[7.3rem] sm:h-8 sm:w-[8.3rem]" /><span aria-hidden className="-mt-0.5 text-[.8125rem] leading-tight font-medium text-gold">{t.by}</span></Link>
         <nav aria-label={t.nav.label} className="hidden gap-0.5 lg:flex">{main.map(([p, label]) => <Link key={p} to={p} aria-current={on(p) ? 'page' : undefined} className="top-link">{label}</Link>)}</nav>
-        <div className="flex items-center gap-1 sm:gap-1.5">
+        <div className="flex min-w-0 items-center gap-0.5 sm:gap-1.5">
           <span className="trial">{t.trial}</span>
           <nav aria-label={t.nav.account} className="hidden gap-0.5 md:flex">{[dayTab, office, account].map(([p, label, d]) => <Link key={p} to={p} aria-current={on(p) ? 'page' : undefined} title={label} className="top-icon"><Icon d={d} /><span className="sr-only">{label}</span>{count(p)}</Link>)}</nav>
           {me && <Bell />}

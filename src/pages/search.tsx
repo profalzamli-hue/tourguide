@@ -61,8 +61,8 @@ function Count({ n, filtered }: { n: number; filtered: boolean }) {
 }
 type P = { args: Args; filtered: boolean };
 function Experiences({ args, filtered, most, effort }: P & { most: number; effort: number }) {
-  const { t } = useApp();
-  const rows = useExperiences(args)?.filter((e) => (!most || e.price_halalas <= most * 100) && (!effort || e.effort <= effort));
+  const { t, params } = useApp();
+  const rows = useExperiences(args)?.filter((e) => e.slug !== params.get('not') && (!most || e.price_halalas <= most * 100) && (!effort || e.effort <= effort));
   const empty = rows?.length === 0;
   // Relax one condition at a time and say which one, instead of quietly showing something else.
   const otherDates = useExperiences(empty && args.date ? { ...args, date: '' } : { dest: '-' }, 3);

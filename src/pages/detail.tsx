@@ -75,11 +75,13 @@ function Booking({ id, slug, max, unit, from, category }: { id: string; slug: st
   const put = (n: Record<string, string | undefined>) => { const all = { ...own, ...n }, p = new URLSearchParams(params); setOwn(all); for (const [k, w] of Object.entries(all)) if (w) p.set(k, w); else p.delete(k); fresh(); go(href(l, `experiences/${slug}`, p), true); };
   useEffect(() => { const o = new IntersectionObserver(([e]) => setAway(!e.isIntersecting)); o.observe(box.current!); return () => o.disconnect(); }, []);
   const slots = useRead<{ id: number; starts_at: Date; n: number }>('open_times', { p_experience: id, p_party: party, p_units: units });
+  const full = useRead<{ id: number; starts_at: Date }>('full_times', { p_experience: id, p_party: party, p_units: units });
   const price = useRead<{ unit_halalas: number; quantity: number; total_halalas: number }>('service_quote', { experience: id, party, units })?.[0];
   const policy = useRead<{ tiers: Tier[]; approved: boolean }>('current_policy')?.[0];
   const extras = useRead<Extra>('extra_list', { p_experience: id });
   const on = kinds.filter((k) => extras?.some((e) => e.kind === k)), added = extras?.filter((e) => on.includes(e.kind)).reduce((n, e) => n + e.price_halalas, 0) ?? 0;
   const chosen = slots?.find((s) => s.id === slot) ?? (slot || !slots ? undefined : slots.find((s) => riyadhDay(s.starts_at) === params.get('date'))), lost = !!slot && !!slots && !chosen, wanted = ask('add') && !on.length && extras;
+  const clashes = useRead<{ id: string; title: string }>('slot_clashes', { p_lang: l, p_slot: chosen?.id }, !!chosen && !!session.get());
   const shown = slots && (more ? slots : slots.filter((s, i) => i < (long ? 8 : 6) || s.id === chosen?.id));
   const check = () => (!chosen ? b.pickFirst : needsPlace(category) && !goodPlace(request.place) ? t.errors.place_required : on.includes('gift') && !goodPlace(hotel) ? t.errors.hotel_required : undefined);
   const book = async () => {
@@ -98,9 +100,9 @@ function Booking({ id, slug, max, unit, from, category }: { id: string; slug: st
         {category !== 'gift' && stepper(category === 'stay' ? v.guests : category === 'car' || category === 'transfer' ? v.riders : x.party, party, num(party), x.less, x.plus, max, (n) => put({ party: String(n) }))}
         {long && stepper(unit === 'night' ? v.nights : v.days, units, unitsText(units, unit, t, l), v.lessDay, v.moreDay, 14, (n) => put({ units: String(n) }))}
         <fieldset className="mt-5"><legend className="mb-2 font-medium">{unit === 'day' ? v.pickup : unit === 'night' ? v.checkin : x.pick}</legend>
-          {lost && <p role="status" className="note note-warm mb-2">{v.lost}</p>}
-          {!shown ? <div className="skeleton h-40" /> : slots.length === 0 ? <p className="note note-warm">{v.soldOut}</p> : <>
-            <div className={`grid gap-2 ${long ? 'grid-cols-2' : ''}`}>{shown.map((s) => <label key={s.id} className="slot"><input type="radio" name="slot" className="sr-only" checked={chosen?.id === s.id} onChange={() => put({ slot: String(s.id) })} /><span className="font-medium">{weekday(s.starts_at, l)}{!long && <>{l === 'ar' ? '، ' : ', '}{time(s.starts_at, l)}</>}</span><span className="text-sm opacity-80">{unit === 'group' ? v.wholeGroup : `${long ? v.left[category] ?? x.seats : x.seats}: ${num(s.n)}`}</span></label>)}</div>
+          {lost && <div role="status" className="note note-warm mb-2"><p>{v.lost}</p>{slots[0] && <p className="mt-1">{v.nearest} <button className="link min-h-11" onClick={() => put({ slot: String(slots[0].id) })}>{weekday(slots[0].starts_at, l)}{!long && <>{l === 'ar' ? '، ' : ', '}{time(slots[0].starts_at, l)}</>}</button></p>}</div>}
+          {!shown ? <div className="skeleton h-40" /> : slots.length === 0 ? <><p className="note note-warm">{v.soldOut}</p>{full?.slice(0, 3).map((s) => <p key={s.id} className="slot slot-full mt-2"><span className="font-medium">{weekday(s.starts_at, l)}</span><span className="text-sm">{v.full}</span></p>)}</> : <>
+            <div className={`grid gap-2 ${long ? 'grid-cols-2' : ''}`}>{shown.map((s) => <label key={s.id} className="slot"><input type="radio" name="slot" className="sr-only" checked={chosen?.id === s.id} onChange={() => put({ slot: String(s.id) })} /><span className="font-medium">{weekday(s.starts_at, l)}{!long && <>{l === 'ar' ? '، ' : ', '}{time(s.starts_at, l)}</>}</span><span className="text-sm opacity-80">{unit === 'group' ? v.wholeGroup : `${long ? v.left[category] ?? x.seats : x.seats}: ${num(s.n)}`}</span></label>)}{full?.filter((s) => !shown.some((o) => o.id === s.id) && (s.id === slot || s.starts_at < (shown.at(-1)?.starts_at ?? 0))).slice(0, 4).map((s) => <p key={s.id} className="slot slot-full"><span className="font-medium">{weekday(s.starts_at, l)}{!long && <>{l === 'ar' ? '، ' : ', '}{time(s.starts_at, l)}</>}</span><span className="text-sm">{v.full}</span></p>)}</div>
             {!more && slots.length > shown.length && <button className="link min-h-11" onClick={() => setMore(true)}>{v.moreTimes}</button>}
             {long && chosen && <p className="note mt-2">{unit === 'night' ? v.checkout : v.returnBy}: {weekday(new Date(+chosen.starts_at + units * 864e5), l)}</p>}</>}
         </fieldset>
@@ -117,8 +119,9 @@ function Booking({ id, slug, max, unit, from, category }: { id: string; slug: st
             {unit === 'group' && <p className="text-sm">{perText({ price_unit: unit, category }, t)}</p>}
           </div>
         )}
+        {!!clashes?.length && <p role="status" className="note note-warm mt-4">{v.clashes} {clashes.map((c) => c.title).join(l === 'ar' ? '، ' : ', ')}.</p>}
         {error && <p role="alert" className="mt-4 note note-bad text-danger">{error}</p>}
-        <button className="btn btn-lime mt-5 w-full" disabled={busy || !slots} onClick={book}>{session.get() ? b.hold : b.login}</button>
+        <button className="btn btn-lime mt-5 w-full" disabled={busy || !slots} onClick={book}>{session.get() ? (long || kindOf(category) === 'service' ? b.holdDay : b.hold) : b.login}</button>
         {saved ? <p role="status" className="note mt-2 flex flex-wrap items-center justify-between gap-x-4">{t.day.added}<Link to="day" params={{ date: chosen && riyadhDay(chosen.starts_at) }} className="link inline-grid min-h-11 content-center">{t.day.openPlan}</Link></p> : <button className="btn btn-line mt-2 w-full" onClick={keep}>{t.day.addAll}</button>}
         <p className="mt-2 text-sm">{b.holdText} {t.trialNote}</p>
         {policy && <details className="mt-2"><summary className="link min-h-11 cursor-pointer content-center">{b.policy}</summary><Policy tiers={policy.tiers} approved={policy.approved} /></details>}

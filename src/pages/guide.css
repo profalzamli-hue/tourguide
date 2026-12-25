@@ -16,6 +16,7 @@
 .mag-contents { padding-top: 0; } .mag-contents h2 { color: var(--copper); font-size: 1.6rem; margin-bottom: 1rem; }
 .mag-contents a { display: flex; align-items: baseline; justify-content: space-between; gap: 1.5rem; border-top: 1px solid rgb(143 90 30 / .35); padding: .85rem 0; font-family: var(--font-display); font-weight: 300; font-size: clamp(1.35rem, 2.6vw, 2.1rem); line-height: 1.5; }
 .mag-contents a:hover > span { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 8px; } .mag-contents small { flex: none; font-family: var(--font-sans); font-size: 1rem; font-weight: 400; color: var(--copper); }
+.mag-contents small > b { display: inline-block; min-width: 2.6rem; text-align: end; font-family: var(--font-display); font-weight: 300; font-size: 1.25rem; }
 .mag-piece { position: relative; display: grid; scroll-margin-top: 4.5rem; }
 .mag-piece figure { position: relative; } .mag-piece figure > img { width: 100%; height: clamp(20rem, 68svh, 44rem); }
 .mag-top[data-shot] .by { inset-inline: 1rem auto; }

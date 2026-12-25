@@ -20,7 +20,7 @@ test('pages fit every width', async ({ page }) => {
   expect(bad).toEqual([]);
 });
 test('a date field keeps our size and says what it is when empty', async ({ page }) => {
-  await page.goto('./#/ar'); const date = page.getByRole('search').getByLabel('الموعد'), people = page.getByRole('search').getByLabel('الأشخاص'); await expect(date).toHaveCSS('appearance', 'none'); const [a, b] = [(await date.boundingBox())!, (await people.boundingBox())!];
+  await page.goto('./#/ar'); const date = page.getByRole('search').getByLabel('الموعد'), people = page.getByRole('search').getByLabel('الوجهة'); await expect(date).toHaveCSS('appearance', 'none'); const [a, b] = [(await date.boundingBox())!, (await people.boundingBox())!];
   expect(Math.abs(a.y - b.y)).toBeLessThan(1); expect(Math.abs(a.height - b.height)).toBeLessThan(1); await expect(page.getByRole('search').getByText('أي يوم')).toBeVisible(); await date.fill('2027-02-05'); await expect(page.getByRole('search').getByText('أي يوم')).toBeHidden();
 });
 test('on a phone the booking bar replaces the tabs, and the tabs return beside the form', async ({ page }) => {

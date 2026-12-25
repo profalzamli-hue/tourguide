@@ -6,17 +6,19 @@
 
 | الملف | ما فيها | من عسير | المصوّر | الرخصة | القياس |
 |---|---|---|---|---|---|
+| falls | شلالان على جرف صخري في مرتفعات عسير بعد المطر | نعم | [وكالة الأنباء السعودية (واس)](https://cc.spa.gov.sa/en/news/2591705) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | 1347×871 |
 | two | شخصان أمام بحر السحاب عند قمة جبل السودة | نعم | [وكالة الأنباء السعودية (واس)](https://cc.spa.gov.sa/en/news/2693024) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | 1328×881 |
 | dinner | المشغوثة، طبق تقليدي من منطقة عسير | نعم | [وكالة الأنباء السعودية (واس)](https://cc.spa.gov.sa/en/keyword?key=Aseer%20region) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | 1344×896 |
-| aseer | بيوت طينية في عسير | نعم | [وكالة الأنباء السعودية (واس)](https://cc.spa.gov.sa/en/keyword?key=Aseer) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | 1048×696 |
-| falls | شلالان على جرف صخري في مرتفعات عسير بعد المطر | نعم | [وكالة الأنباء السعودية (واس)](https://cc.spa.gov.sa/en/news/2591705) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | 1347×871 |
+| aseer | بيوت طينية في عسير | نعم | [وكالة الأنباء السعودية (واس)](https://cc.spa.gov.sa/en/news/2702704) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | 1920×1275 |
 | hero | جروف أبها تعلو بحرًا من السحاب | نعم | [وكالة الأنباء السعودية (واس)](https://cc.spa.gov.sa/en/news/2554889) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | 1920×1250 |
 | ardah | فرقة شعبية تؤدي عرضها في قصور أبو سراح بعسير | نعم | [وكالة الأنباء السعودية (واس)](https://cc.spa.gov.sa/en/news/2650296) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | 1347×827 |
 | dawn | الفجر على المدرجات الزراعية في مرتفعات أبها فوق السحاب | نعم | [وكالة الأنباء السعودية (واس)](https://cc.spa.gov.sa/en/keyword?key=Clouds) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | 1272×785 |
-| village | قرية رجال ألمع الحجرية | نعم | [وكالة الأنباء السعودية (واس)](https://cc.spa.gov.sa/en/keyword?key=Rijal%20Almaa) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | 1344×896 |
+| village | قرية رجال ألمع الحجرية | نعم | [وكالة الأنباء السعودية (واس)](https://cc.spa.gov.sa/en/news/2548498) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | 1500×998 |
 | habala | جروف متنزه الحبلة في منطقة عسير | نعم | [وكالة الأنباء السعودية (واس)](https://cc.spa.gov.sa/en/news/2644750) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | 1347×822 |
 | feast | رجال حول طبق تقليدي في عسير | نعم | [وكالة الأنباء السعودية (واس)](https://cc.spa.gov.sa/en/news/2545892) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | 1337×890 |
 | trail | طريق ترابي بين الأشجار في رجال ألمع | نعم | [وكالة الأنباء السعودية (واس)](https://cc.spa.gov.sa/en/keyword?key=Aseer%20region) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | 1230×779 |
+| green | جبال رجال ألمع الخضراء | نعم | [وكالة الأنباء السعودية (واس)](https://cc.spa.gov.sa/en/news/2498194) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | 1920×1000 |
+| house | بيوت حجرية تراثية في رجال ألمع | نعم | [وكالة الأنباء السعودية (واس)](https://cc.spa.gov.sa/en/news/2640448) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | 1500×1003 |
 | tanomah | جبال تنومة | لا | [وكالة الأنباء السعودية (واس)](https://cc.spa.gov.sa/ar/keyword?key=%D8%AA%D9%86%D9%88%D9%85%D8%A9) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | 1400×761 |
 | dusk | سحب آخر النهار فوق أضواء عسير | نعم | [وكالة الأنباء السعودية (واس)](https://cc.spa.gov.sa/en/keyword?key=Clouds) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | 1389×785 |
 | abha | أبها والضباب يلفّ أطرافها | نعم | [وكالة الأنباء السعودية (واس)](https://cc.spa.gov.sa/en) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | 1361×789 |
@@ -37,11 +39,12 @@
 | fourwheel | سيارة دفع رباعي على طريق جبلي حجري عند الغروب | لا | [Thomas Tucker](https://unsplash.com/photos/off-road-jeep-on-a-mountain-path-at-sunset-40svlpII5zU) | [Unsplash License](https://unsplash.com/license) | 1396×928 |
 | driver | طريق جبلي متعرج بين الأشجار كما يُرى من داخل السيارة | لا | [Todd Jiang](https://unsplash.com/photos/person-driving-car-on-mountain-road-NS9VF0meRDQ) | [Unsplash License](https://unsplash.com/license) | 1396×928 |
 | airport | مسافر مع حقيبته أمام نافذة مطار تطل على الطائرات | لا | [Ashim D’Silva](https://unsplash.com/photos/silhouette-of-person-standing-in-front-of-glass-while-taking-photo-of-plane-sXeV4NySLWc) | [Unsplash License](https://unsplash.com/license) | 1396×928 |
-| farmstay | بيت ريفي حجري أمام جبال خضراء وضباب خفيف | لا | [snap wander](https://unsplash.com/photos/stone-houses-nestled-in-a-lush-green-valley-GUQaRrvBTLI) | [Unsplash License](https://unsplash.com/license) | 1300×864 |
 | majlis | جلسة عربية أرضية بنسيج السدو ودلة ذهبية وسلة تمر | لا | [L Photography](https://unsplash.com/photos/traditional-seating-area-with-woven-baskets-and-arabic-coffee-pot-RxS_x5GMT4A) | [Unsplash License](https://unsplash.com/license) | 1396×928 |
 | flowers | باقة ورد بألوان وردية وعاجية على قماش دانتيل | لا | [Olga Shashkina](https://unsplash.com/photos/a-bouquet-of-pink-and-white-flowers-laying-on-a-lace-covered-surface-Zk453U_xIuA) | [Unsplash License](https://unsplash.com/license) | 1396×928 |
 | honey | عسل يقطر من ملعقة خشبية فوق مرطبان زجاجي | لا | [Arwin Neil Baichoo](https://unsplash.com/photos/honey-jar-with-honey-comb-yQzrDgU-KAI) | [Unsplash License](https://unsplash.com/license) | 1396×928 |
 | qahwa | دلة ذهبية وفناجين وسلة تمر | لا | [L Photography](https://unsplash.com/photos/dates-in-a-woven-basket-with-arabic-coffee-pot-URncnSvN6Kw) | [Unsplash License](https://unsplash.com/license) | 1396×928 |
+| cover | قرية رجال ألمع الحجرية | نعم | [وكالة الأنباء السعودية (واس)](https://cc.spa.gov.sa/en/news/2548498) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | 1920×1278 |
+| rijal | قرية رجال ألمع من ساحتها | نعم | [Richard Mortel](https://commons.wikimedia.org/wiki/File:Rijal_Almaa_village_2021.jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | 1080×809 |
 | ridge | حافة في جبال السروات في عسير | نعم | [Richard Mortel](https://commons.wikimedia.org/wiki/File:Sarawat_Mountains,_Asir_Region,_Saudi_Arabia_(9).jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | 1080×809 |
 | pillar | عمود منقوش داخل بيت في رجال ألمع | نعم | [Richard Mortel](https://commons.wikimedia.org/wiki/File:Rijal_Alma_village_from_the_inside,_2021.jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | 588×784 |
 | dhahran | القرية التراثية في ظهران الجنوب | نعم | [Richard Mortel](https://commons.wikimedia.org/wiki/File:Heritage_village_of_Dhahran_al-Janub_2021.jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | 1049×784 |
@@ -50,6 +53,10 @@
 | slopes | سفوح السروات في عسير | نعم | [Richard Mortel](https://commons.wikimedia.org/wiki/File:Sarawat_Mountains,_Asir_Region,_Saudi_Arabia_(6).jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | 1080×809 |
 | valley | وادٍ وطرق بين جبال السروات في عسير | نعم | [Richard Mortel](https://commons.wikimedia.org/wiki/File:Sarawat_Mountains,_Asir_Region,_Saudi_Arabia_(8).jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | 1080×604 |
 | baboons | قردة البابون في جبال السروات | نعم | [Richard Mortel](https://commons.wikimedia.org/wiki/File:Baboons_in_the_Sarawat_Mountains,_Asir_Region,_Saudi_Arabia.jpg) | [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/) | 949×784 |
+| path | درب بين أشجار العرعر | لا | صورة تعبيرية مولّدة | من المالك | 766×510 |
+| coffee | قهوة سعودية وتمر | لا | صورة تعبيرية مولّدة | من المالك | 766×510 |
+| sunrise | عرعرة عند الشروق | لا | صورة تعبيرية مولّدة | من المالك | 766×510 |
+| houses | بيت حجري وورد على جداره | لا | صورة تعبيرية مولّدة | من المالك | 766×510 |
 
 ## ما استُبعد ولماذا
 
@@ -58,3 +65,5 @@
 - صور إنستغرام: لم تُستعمل؛ لا تجيز إعادة النشر بلا إذن مكتوب من المصوّر.
 - مكتبة هيئة السياحة (partner.visitsaudi.com): رفضت الفتح من بيئة العمل، وتحتاج إلى حساب شريك باسم الشركة.
 - ملصقات من داخل مقاطع إكس: لا تتيحها المنصة للتضمين الرسمي. المشهد المتحرك صور مرخّصة، والمقطع نفسه يُفتح بمشغّل إكس.
+- صورة البيوت الطينية (`aseer`) لا تُستعمل غلافًا: الأصل نفسه مشحوذ صناعيًا.
+- خلفية الصفحات من صورة `green` نفسها، مخفّفة.

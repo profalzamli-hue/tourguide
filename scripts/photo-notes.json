@@ -144,5 +144,31 @@
    "ar": "في قرية رُجال بمحافظة رجال ألمع حصون يبلغ بعضها ستة طوابق، زُخرفت من الخارج بحجر المرو الأبيض. والقرية في القائمة التمهيدية لليونسكو.",
    "en": "In Rijal village some of the towers rise six storeys, decorated outside with white quartz. The village is on UNESCO’s tentative list."
   }
- }
+ },
+ "farmstay": "drop",
+ "green": {
+  "group": "mountains",
+  "trip": "nature",
+  "head": {
+   "ar": "أخضر عسير، بلا مبالغة",
+   "en": "Asir’s green, as it is"
+  },
+  "note": {
+   "ar": "سفوح رجال ألمع بعد المطر. وهي الجبال التي تراها خلف صفحات هذا الموقع.",
+   "en": "The slopes of Rijal Almaa after rain. They are the mountains behind the pages of this site."
+  }
+ },
+ "house": {
+  "group": "villages",
+  "trip": "stays",
+  "head": {
+   "ar": "بيت يسند ظهره إلى الجبل",
+   "en": "A house that leans on the mountain"
+  },
+  "note": {
+   "ar": "بيوت حجرية قديمة في رجال ألمع، ونوافذها الملوّنة تطل على الوادي.",
+   "en": "Old stone houses in Rijal Almaa, their coloured windows facing the valley."
+  }
+ },
+ "aseer-tall": "drop"
 }

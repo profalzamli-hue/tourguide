@@ -10,11 +10,12 @@ def put(name, im, q=80):
 for n, p in new.items():
     im = Image.open(f'{src}/{n}.webp').convert('RGB'); put(n, im)
     old[n] = {'ar': p['title_ar'], 'en': p['title_en'], 'place': p['place'], 'author': p['author'], 'author_en': p.get('author_en') or p['author'], 'page': p['page'], 'licence': p['licence'], 'licence_url': p['licence_url'], 'w': im.width, 'h': im.height, **({'location': p['location']} if p.get('location') else {}), 'focus': p.get('focus', '50% 50%')}
-    if n in ('hero', 'aseer'):
+    if n in ('hero', 'cover'):
         x = float(p.get('focus', '50% 50%').split('%')[0]) / 100; w = min(im.width, int(im.height * .62)); l = int(max(0, min(im.width - w, x * im.width - w / 2)))
         t = im.crop((l, 0, l + w, im.height)); put(f'{n}-tall', t); old[f'{n}-tall'] = {**old[n], 'w': t.width, 'h': t.height}
 for n in list(old):
-    if not os.path.exists(f'{out}/{n}.webp') or extra.get(n) == 'drop': old.pop(n); continue
+    if not os.path.exists(f'{out}/{n}.webp') or extra.get(n) == 'drop':
+        old.pop(n); [os.path.exists(f) and os.remove(f) for f in (f'{out}/{n}.webp', f'{out}/s/{n}.webp')]; continue
     if not os.path.exists(f'{out}/s/{n}.webp'): im = Image.open(f'{out}/{n}.webp').convert('RGB'); im.thumbnail((640, 1200), Image.LANCZOS); im.save(f'{out}/s/{n}.webp', quality=76, method=6)
     if isinstance(extra.get(n), dict): old[n].update(extra[n])
 old = {k: old[k] for k in [*new, *[x for x in old if x not in new]] if k in old}

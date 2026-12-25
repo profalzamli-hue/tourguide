@@ -1,7 +1,8 @@
+import { useEffect, useState } from 'react';
 import { useApp, Link } from '../router';
 import { useRead } from '../db';
 import { day, duration, list, money, num } from '../i18n';
-import { ExpPhoto } from './photo';
+import { ExpPhoto, photoOf, photos } from './photo';
 import { byDay, kindOf, perText } from '../unit';
 import { isTrail, TrailBar } from './trail';
 
@@ -21,7 +22,7 @@ export function ExperienceCard({ e, onDark, params }: { e: Exp; onDark?: boolean
   const { t, locale: l } = useApp(), comma = l === 'ar' ? '، ' : ', ', kind = kindOf(e.category);
   return (
     <Link to={`experiences/${e.slug}`} params={params} className={`card group ${onDark ? 'card-dark' : ''}`}>
-      <span className="relative block overflow-hidden rounded-[1.25rem] max-sm:rounded-[1.05rem]"><ExpPhoto scene={e.scene} plain className="aspect-[400/250] max-sm:aspect-auto max-sm:h-full max-sm:min-h-34" sizes="(min-width: 64rem) 20rem, (min-width: 40rem) 45vw, 38vw" />{kind !== 'dated' && <span className="absolute start-2 top-2 rounded-full bg-ivory/92 px-2.5 text-xs font-medium text-stone">{t.svc.kinds[kind]}</span>}</span>
+      <span className="relative block overflow-hidden rounded-[1.25rem] max-sm:rounded-[1.05rem]"><ExpPhoto scene={e.scene} plain className="aspect-[400/250] max-sm:aspect-auto max-sm:h-full max-sm:min-h-34" sizes="(min-width: 64rem) 20rem, (min-width: 40rem) 45vw, 38vw" />{kind !== 'dated' && <span className="absolute start-2 top-2 rounded-full bg-ivory/92 px-2.5 text-xs font-medium text-stone">{t.svc.kinds[kind]}</span>}{photoOf(e.scene) && !photos[photoOf(e.scene)!].place && <span className="absolute end-2 bottom-2 rounded-full bg-black/55 px-2 text-[.75rem] text-white max-sm:hidden">{t.svc.shows}</span>}</span>
       <span className="grid content-start gap-1 px-2.5 pt-4 max-sm:content-center max-sm:gap-0.5 max-sm:py-2 max-sm:ps-3.5">
         <span className="font-display text-lg leading-snug font-medium sm:text-xl group-hover:underline group-hover:underline-offset-4">{e.title}</span>
         <span className="opacity-80 max-sm:text-sm">{[e.place, ...(byDay(e.price_unit) || e.category === 'gift' ? [] : [duration(e.duration_min, l)]), t.categories[e.category]].join(comma)}</span>
@@ -52,6 +53,8 @@ export const Avatar = ({ name, kind, big }: { name: string; kind: string; big?: 
   <span aria-hidden className={`grid shrink-0 place-items-center bg-linear-to-br from-[#dbe463] to-[#8fa93b] font-display font-medium text-stone ${kind === 'guide' ? 'rounded-full' : 'rounded-[28%]'} ${big ? 'size-24 text-5xl' : 'size-16 text-3xl'}`}>{name.replace(/^(شركة |Al )/, '').replace(/^ال/, '').charAt(0)}</span>
 );
 export const Skeleton = ({ n = 3, tall = true }: { n?: number; tall?: boolean }) => {
-  const { t } = useApp();
+  const { t } = useApp(), [slow, setSlow] = useState(false);
+  useEffect(() => { const timer = setTimeout(() => setSlow(true), 12_000); return () => clearTimeout(timer); }, []);
+  if (slow) return <div role="alert" className="note note-warm flex flex-wrap items-center justify-between gap-4"><p className="text-lg">{t.slow}</p><button className="btn" onClick={() => location.reload()}>{t.again}</button></div>;
   return <div className={tall ? 'grid-cards' : 'grid gap-4'} role="status" aria-label={t.loading}>{Array.from({ length: n }, (_, i) => <div key={i} className={`skeleton ${tall ? 'h-38 sm:h-72' : 'h-24'}`} />)}</div>;
 };

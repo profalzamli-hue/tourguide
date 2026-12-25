@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { Skeleton } from '../components/cards';
 import { DateInput } from '../components/form';
 import { ExtraIcon } from '../components/extras';
 import { ExpPhoto } from '../components/photo';
@@ -18,6 +19,8 @@ type Line = { line: number; id: string; slug: string; scene: string; title: stri
 const errorOf = (e: unknown) => (e as Error).message.split('|')[0];
 export const useDayOptions = (date: string, party: number, ok = true) => useRead<Option>('day_options', { p_lang: useApp().locale, p_date: date, p_party: party }, ok);
 
+/** A gift arrives by itself and a driver goes along with the day, so neither clashes with what is done in it. */
+const alongside = (c: string) => c === 'gift' || c === 'transfer';
 /** Lines of the plan as the server sees them now, with clashes worked out between the ones that have a start and an end. */
 export function useLines() {
   const { locale: l } = useApp(), p = usePlan();
@@ -25,12 +28,13 @@ export function useLines() {
   const lines = rows?.filter((r) => p.items[r.line]).map((r) => ({ ...r, item: p.items[r.line] }));
   return lines?.map((r) => {
     const timed = !byDay(r.price_unit), others = timed ? lines.filter((o) => o !== r && !byDay(o.price_unit)) : [];
-    const clash = r.category === 'gift' ? undefined : others.find((o) => o.category !== 'gift' && o.starts_at < r.ends_at && o.ends_at > r.starts_at);
-    const before = others.filter((o) => o.category !== 'gift' && o.ends_at <= r.starts_at && riyadhDay(o.starts_at) === riyadhDay(r.starts_at)).at(-1);
-    return { ...r, clash, near: r.category !== 'gift' && before && before.place_slug !== r.place_slug && +r.starts_at - +before.ends_at < 36e5 ? before : undefined, cost: r.ok ? (r.service_halalas ?? 0) + r.extras.filter((x) => x.on).reduce((n, x) => n + x.price_halalas, 0) : 0 };
+    const clash = alongside(r.category) ? undefined : others.find((o) => !alongside(o.category) && o.starts_at < r.ends_at && o.ends_at > r.starts_at);
+    const before = others.filter((o) => !alongside(o.category) && o.ends_at <= r.starts_at && riyadhDay(o.starts_at) === riyadhDay(r.starts_at)).at(-1);
+    return { ...r, clash, near: !alongside(r.category) && before && before.place_slug !== r.place_slug && +r.starts_at - +before.ends_at < 36e5 ? before : undefined, cost: r.ok ? (r.service_halalas ?? 0) + r.extras.filter((x) => x.on).reduce((n, x) => n + x.price_halalas, 0) : 0 };
   });
 }
 
+export const makersText = (n: number, d: { from: string; providers: string; oneProvider: string; twoProviders: string }) => (n === 1 ? d.oneProvider : n === 2 ? d.twoProviders : `${d.from} ${num(n)} ${d.providers}`);
 export function Day() {
   const { t, locale: l, params } = useApp(), d = t.day, p = usePlan(), lines = useLines();
   const given = params.get('date') ?? '', date = /^\d{4}-\d\d-\d\d$/.test(given) && given >= today() ? given : p.items[0] && p.items[0].at > new Date().toISOString() ? riyadhDay(new Date(p.items[0].at)) : nextDay(today(), 5, 3);
@@ -72,7 +76,7 @@ export function Day() {
                   </div>
                   <div className="col-span-2 grid gap-2 px-1 empty:hidden">
                     {!x.ok && <p className="note note-warm">{x.too_many ? d.tooMany : d.gone}</p>}
-                    {x.clash && <p className="note note-warm">{d.clash} «{x.clash.title}».</p>}
+                    {x.clash && <p className="note note-warm">{d.clash} {l === 'ar' ? `«${x.clash.title}»` : `“${x.clash.title}”`}.</p>}
                     {x.near && <p className="note">{d.near}</p>}
                     {x.item.why && <p role="alert" className="note note-bad text-danger">{t.errors[x.item.why] ?? t.errors.unexpected}</p>}
                     {(!x.ok || x.clash) && <Others line={x} date={riyadhDay(x.starts_at)} party={p.party} />}
@@ -86,7 +90,7 @@ export function Day() {
                   </div>
                 </article>
               </li>))}</ol>
-            <div className="mt-5 border-t border-stone/15 pt-4" aria-live="polite"><p className="flex items-baseline justify-between gap-4 text-xl font-semibold"><span>{d.total}</span><bdi>{money(total, l)}</bdi></p><p className="text-sm text-stone/80">{d.from} {num(makers)} {d.providers}. {d.road}</p></div>
+            <div className="mt-5 border-t border-stone/15 pt-4" aria-live="polite"><p className="flex items-baseline justify-between gap-4 text-xl font-semibold"><span>{d.total}</span><bdi>{money(total, l)}</bdi></p><p className="text-sm text-stone/80">{makersText(makers, d)}. {d.road}</p></div>
             {(note || bad) && <p role={note ? 'alert' : undefined} className="note note-warm mt-4">{note ?? d.fix}</p>}
             <button className="btn btn-lime mt-4 w-full" disabled={busy || bad} onClick={book}>{session.get() ? d.book : d.signIn}</button>
             <p className="mt-2 text-sm">{d.bookNote} {t.trialNote}</p>
@@ -95,7 +99,7 @@ export function Day() {
         <section className="panel p-4 sm:p-6" aria-labelledby="shelf"><h2 id="shelf" className="text-2xl">{d.shelf}</h2>
           <label className="mt-3 grid gap-1 font-medium">{d.date}<DateInput min={today()} value={date} onChange={(e) => setDate(e.target.value)} /></label>
           {!!doors.length && <div role="group" aria-label={t.svc.doorsLabel} className="mt-3 flex flex-wrap gap-2">{['', ...doors].map((x) => <button key={x} aria-pressed={door === x} onClick={() => setDoor(x)} className="chip">{x ? t.svc.doors[x][0] : t.svc.all}</button>)}</div>}
-          {!shelf ? <div className="skeleton mt-4 h-60" role="status" aria-label={t.loading} /> : !shelf.length ? <p className="note note-warm mt-4">{d.shelfNone}</p> : <ul className="mt-4 divide-y divide-stone/12">{seen?.map((o) => { const on = p.items.some((i) => i.slug === o.slug && i.at === o.starts_at.toISOString()); return (
+          {!shelf ? <div className="mt-4"><Skeleton n={3} tall={false} /></div> : !shelf.length ? <p className="note note-warm mt-4">{d.shelfNone}</p> : <ul className="mt-4 divide-y divide-stone/12">{seen?.map((o) => { const on = p.items.some((i) => i.slug === o.slug && i.at === o.starts_at.toISOString()); return (
             <li key={`${o.slug}${o.starts_at}`} className="grid grid-cols-[4.75rem_1fr_auto] items-center gap-3 py-3"><ExpPhoto scene={o.scene} plain className="aspect-square rounded-2xl" />
               <span><Link to={`experiences/${o.slug}`} className="font-medium hover:underline hover:underline-offset-4">{o.title}</Link><span className="block text-sm text-stone/80">{byDay(o.price_unit) ? t.svc.unit[o.price_unit] : <bdi>{time(o.starts_at, l)}</bdi>}{l === 'ar' ? '، ' : ', '}{o.place}</span><span className="block text-sm"><strong>{money(o.total_halalas, l)}</strong></span></span>
               {on ? <span className="dot">{d.inPlan}</span> : <button className="btn btn-line px-4!" onClick={() => plan.add({ slug: o.slug, at: o.starts_at.toISOString() })}>{d.add}<span className="sr-only"> {o.title}</span></button>}</li>); })}</ul>}

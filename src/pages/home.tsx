@@ -24,6 +24,7 @@ export function Home({ me, place }: { me: Me | null | undefined; place?: string 
   const here = useExperiences({ dest: at?.slug ?? '-' }, 2);
   const guides = useProviders('guide'), companies = useProviders('company');
   const search = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); const f = new FormData(e.currentTarget); go(href(locale, 'search', { dest: String(f.get('dest')), date: String(f.get('date')), party: String(f.get('party')) })); };
+  useEffect(() => { if (place && at?.slug === place) document.title = `${at.name} | ${t.title}`; }, [place, at?.name]);
   useEffect(() => { if (place) document.getElementById('terrain')?.scrollIntoView(); }, [place, !!destinations]);
   return (
     <>

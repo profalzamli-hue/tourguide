@@ -13,7 +13,8 @@ export function GuidePage() {
   const jump = (e: MouseEvent<HTMLAnchorElement>) => { e.preventDefault(); const to = document.getElementById(e.currentTarget.hash.slice(1)); to?.scrollIntoView(); to?.querySelector<HTMLElement>('h1, h2')?.focus({ preventScroll: true }); };
   const pic = (n: string) => (photos[n] ? n : 'village');
   const Go = ({ to, className, children }: { to: string; className?: string; children: string }) => { const [path, q] = to.split('?'); return <Link to={path} params={q ? Object.fromEntries(new URLSearchParams(q)) : undefined} className={className}>{children}</Link>; };
-  const rows = [...m.chapters.map((c) => [c.id, c.time, c.title]), ['manners', '', m.manners.title], ['support', '', m.support.title], ['partners', '', m.partners.title]];
+  // The cover, the letter and this list come first, so the first chapter is page 4 in the PDF; the numbers are the same on the screen.
+  const rows = [...m.chapters.map((c) => [c.id, c.time, c.title]), ['manners', '', m.manners.title], ['support', '', m.support.title], ['partners', '', m.partners.title]].map((r, i) => [...r, num(i + 4)]);
   return (
     <article className="mag" lang={l}>
       <section className="mag-cover" aria-labelledby="mag-name">
@@ -23,8 +24,8 @@ export function GuidePage() {
         <By name={pic('hero')} className="end-4 bottom-4" />
       </section>
       <section className="mag-page mag-letter"><div>{m.opening.map((p, i) => <p key={i} className={i ? '' : 'mag-lead'}>{p}</p>)}<p className="mag-honest">{m.honest}</p></div></section>
-      <section id="mag-contents" className="mag-page mag-contents" aria-labelledby="mag-c"><h2 id="mag-c" tabIndex={-1}>{m.contents}</h2><ol>{rows.map(([id, time, title]) => <li key={id}><a href={`#mag-${id}`} onClick={jump}><span>{title}</span><small>{time}</small></a></li>)}</ol></section>
-      {m.chapters.map((c, i) => <Piece key={c.id} c={c} n={i + 1} />)}
+      <section id="mag-contents" className="mag-page mag-contents" aria-labelledby="mag-c"><h2 id="mag-c" tabIndex={-1}>{m.contents}</h2><ol>{rows.map(([id, time, title, page]) => <li key={id}><a href={`#mag-${id}`} onClick={jump}><span>{title}</span><small>{time}<b>{page}</b></small></a></li>)}</ol></section>
+      {m.chapters.map((c, i) => <Piece key={c.id} c={c} n={i + 4} />)}
       <section id="mag-manners" className="mag-page mag-manners"><figure className="relative"><Photo name={pic('ardah')} sizes="(min-width: 64rem) 76rem, 92vw" className="mag-band" /><By name={pic('ardah')} className="end-3 bottom-3" /></figure><h2 tabIndex={-1}>{m.manners.title}</h2><ul>{m.manners.list.map(([h, p]) => <li key={h}><h3>{h}</h3><p>{p}</p></li>)}</ul></section>
       <section id="mag-support" className="mag-page mag-two"><div><h2 tabIndex={-1}>{m.support.title}</h2><p className="mag-sub">{m.support.text}</p><dl>{m.support.list.map(([h, p]) => <div key={h}><dt>{h}</dt><dd>{p}</dd></div>)}</dl></div><aside><h3>{m.soon.title}</h3><ul>{m.soon.list.map((x) => <li key={x}>{x}</li>)}</ul></aside></section>
       <section id="mag-partners" className="mag-page mag-partners"><h2 tabIndex={-1}>{m.partners.title}</h2><p className="mag-sub">{m.partners.lead}</p><dl>{m.partners.list.map(([h, p]) => <div key={h}><dt>{h}</dt><dd>{p}</dd></div>)}</dl><Link to="jobs" className="link inline-grid min-h-11 content-center">{m.partners.go}</Link></section>

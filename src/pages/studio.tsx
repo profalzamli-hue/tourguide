@@ -1,21 +1,23 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { word } from '../components/logo';
-import { authorOf, PhotoCredit, photos, type PhotoGroup } from '../components/photo';
+import { authorOf, PhotoCredit, photos, srcSetOf, type PhotoGroup } from '../components/photo';
 import { num } from '../i18n';
 import { Link, useApp } from '../router';
 
 const all = Object.keys(photos).filter((n) => photos[n].head && photos[n].group), groups: PhotoGroup[] = ['mountains', 'villages', 'homes'];
 
+/** Where the visitor was, so that coming back from a trip finds the same picture open. */
+let last = { group: '' as PhotoGroup | '', page: 0, open: 0 };
 /** Asir in pictures: curtains that open on a photo and its story, a full-screen show, and a card the visitor makes and keeps. Nothing here is sent anywhere. */
 export function Studio() {
   const { t } = useApp(), s = t.studio;
-  const [group, setGroup] = useState<PhotoGroup | ''>(''), [open, setOpen] = useState<{ name: string; play: boolean }>(), [chosen, setChosen] = useState('two');
+  const [group, setGroup] = useState<PhotoGroup | ''>(last.group), [open, setOpen] = useState<{ name: string; play: boolean }>(), [chosen, setChosen] = useState('two');
   const card = useRef<HTMLElement>(null), list = all.filter((n) => !group || photos[n].group === group);
   const make = (name: string) => { setChosen(name); setOpen(undefined); requestAnimationFrame(() => { card.current?.scrollIntoView(); card.current?.querySelector('h2')?.focus({ preventScroll: true }); }); };
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-3 px-3 pt-6 pb-3 sm:gap-4 sm:pt-8">
       <header className="mx-auto grid max-w-3xl justify-items-center gap-3 px-2 pb-3 text-center sm:pb-6"><h1 className="text-5xl font-light sm:text-6xl">{s.title}</h1><p className="text-xl">{s.lead}</p>
-        <div role="group" aria-label={s.filter} className="mt-3 flex flex-wrap justify-center gap-2">{(['', ...groups] as const).map((g) => <button key={g} aria-pressed={group === g} onClick={() => setGroup(g)} className="min-h-11 rounded-full border border-stone/45 bg-ivory/80 px-3.5 hover:bg-white aria-pressed:border-deep sm:px-4 aria-pressed:bg-deep aria-pressed:font-semibold aria-pressed:text-ivory">{g ? s.groups[g] : s.all}</button>)}</div></header>
+        <div role="group" aria-label={s.filter} className="mt-3 flex flex-wrap justify-center gap-2">{(['', ...groups] as const).map((g) => <button key={g} aria-pressed={group === g} onClick={() => { last = { group: g, page: 0, open: 0 }; setGroup(g); }} className="min-h-11 rounded-full border border-stone/45 bg-ivory/80 px-3.5 hover:bg-white aria-pressed:border-deep sm:px-4 aria-pressed:bg-deep aria-pressed:font-semibold aria-pressed:text-ivory">{g ? s.groups[g] : s.all}</button>)}</div></header>
       <Curtains key={group} list={list} onShow={(name, play) => setOpen({ name, play })} onMake={make} />
       <div className="mx-auto mt-6 grid w-full max-w-6xl gap-3 sm:mt-10 sm:gap-4">
         <section ref={card} className="panel p-5 sm:p-10"><Card name={chosen} onChoose={setChosen} /></section>
@@ -30,16 +32,17 @@ export function Studio() {
 /** Four pictures at a time: one drawn wide with its story, three waiting with their names. The pointer opens a curtain once it rests on it, a tap or a key opens it at once, and none closes while it is being read. */
 function Curtains({ list, onShow, onMake }: { list: string[]; onShow: (name: string, play: boolean) => void; onMake: (name: string) => void }) {
   const { t, locale: l } = useApp(), s = t.studio, pages = Math.ceil(list.length / 4);
-  const [page, setPage] = useState(0), [open, setOpen] = useState(0), rest = useRef<ReturnType<typeof setTimeout>>(undefined), row = useRef<HTMLUListElement>(null);
+  const [page, setPage] = useState(last.page), [open, setOpen] = useState(last.open), rest = useRef<ReturnType<typeof setTimeout>>(undefined), row = useRef<HTMLUListElement>(null);
   const start = Math.max(0, Math.min(page * 4, list.length - 4)), four = list.slice(start, start + 4);
   useEffect(() => () => clearTimeout(rest.current), []);
+  useEffect(() => { last = { ...last, page, open }; }, [page, open]);
   const turn = (by: number) => { setPage((page + by + pages) % pages); setOpen(0); };
   const keys = (e: KeyboardEvent) => { const by = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : e.key === 'ArrowRight' ? (l === 'ar' ? -1 : 1) : e.key === 'ArrowLeft' ? (l === 'ar' ? 1 : -1) : 0; if (!by) return; e.preventDefault(); const n = (open + by + four.length) % four.length; setOpen(n); row.current?.querySelectorAll<HTMLElement>('.curtain > button')[n]?.focus(); };
   return (
     <section aria-label={s.stage} className="mx-auto w-full max-w-[96rem]">
       <div className="stage"><ul ref={row} key={start} className="curtains show-in" onKeyDown={keys}>{four.map((name, i) => { const p = photos[name], on = i === open; return (
         <li key={name} className="curtain" data-open={on || undefined} onPointerEnter={(e) => { if (e.pointerType !== 'mouse') return; clearTimeout(rest.current); if (!on) rest.current = setTimeout(() => setOpen(i), 180); }} onPointerLeave={() => clearTimeout(rest.current)}>
-          <img src={`photos/${name}.webp`} alt="" loading={start === 0 ? 'eager' : 'lazy'} style={{ objectPosition: p.focus }} />
+          <img src={`photos/${name}.webp`} srcSet={srcSetOf(name)} sizes="(min-width: 64rem) 60rem, 100vw" alt="" loading={start === 0 ? 'eager' : 'lazy'} style={{ objectPosition: p.focus }} />
           <button className="absolute inset-0 cursor-pointer rounded-[inherit] outline-offset-[-6px]" aria-label={on ? `${s.full}: ${p[l]}` : p[l]} aria-expanded={on} onClick={() => (on ? onShow(name, false) : setOpen(i))} />
           <span aria-hidden className="curtain-name pointer-events-none">{p[l]}</span>
           <div inert={!on} className="curtain-text pointer-events-none grid gap-3 bg-linear-to-t from-[#0b1007] via-[#0b1007]/75 to-transparent p-5 pt-20 sm:p-9 sm:pt-36">
@@ -123,7 +126,7 @@ function Card({ name, onChoose }: { name: string; onChoose: (n: string) => void 
       <canvas ref={canvas} width={SIZE} height={SIZE} role="img" aria-label={`${s.preview}: ${own ? s.ownPhoto : photos[name][l]}`} className="aspect-square w-full rounded-3xl bg-sand" />
       <div className="grid content-start gap-5"><div><h2 tabIndex={-1} className="text-3xl font-light outline-none sm:text-4xl">{s.card}</h2><p className="mt-1">{s.cardText}</p></div>
         <label className="grid gap-1.5 font-medium">{s.words}<input className="input font-normal" maxLength={60} value={words} onChange={(e) => { setWords(e.target.value); setSaved(false); }} /></label>
-        <fieldset><legend className="mb-2 font-medium">{s.pick}</legend><div className="grid grid-cols-6 gap-2">{all.map((n) => <label key={n} className="relative block cursor-pointer"><input type="radio" name="card-photo" className="peer absolute inset-0 size-full cursor-pointer opacity-0" checked={!own && n === name} onChange={() => { setOwn(undefined); setSaved(false); onChoose(n); }} /><img src={`photos/${n}.webp`} alt={photos[n][l]} loading="lazy" className="aspect-square w-full rounded-xl object-cover outline-offset-2 peer-checked:outline-3 peer-checked:outline-forest peer-focus-visible:outline-3 peer-focus-visible:outline-copper" /></label>)}</div></fieldset>
+        <fieldset><legend className="mb-2 font-medium">{s.pick}</legend><div className="grid grid-cols-6 gap-2">{all.map((n) => <label key={n} className="relative block cursor-pointer"><input type="radio" name="card-photo" className="peer absolute inset-0 size-full cursor-pointer opacity-0" checked={!own && n === name} onChange={() => { setOwn(undefined); setSaved(false); onChoose(n); }} /><img src={`photos/s/${n}.webp`} alt={photos[n][l]} loading="lazy" className="aspect-square w-full rounded-xl object-cover outline-offset-2 peer-checked:outline-3 peer-checked:outline-forest peer-focus-visible:outline-3 peer-focus-visible:outline-copper" /></label>)}</div></fieldset>
         <div className="grid gap-1"><label className="btn btn-line w-fit cursor-pointer focus-within:outline-3 focus-within:outline-offset-2 focus-within:outline-copper">{s.own}<input type="file" accept="image/*" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; try { setOwn(await createImageBitmap(f)); setBad(false); setSaved(false); } catch { setBad(true); } }} /></label><p className="text-sm">{s.ownText}</p>{bad && <p role="alert" className="note note-bad">{s.ownBad}</p>}</div>
         <div className="flex flex-wrap items-center gap-4"><button className="btn" onClick={save}>{s.save}</button><span role="status">{saved && s.saved}</span></div>
       </div>

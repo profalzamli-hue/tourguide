@@ -57,4 +57,26 @@ describe.each(engines)('services %s', (_, open) => {
     expect(l[1].extras).toEqual([{ kind: 'photographer', price_halalas: 35000, on: true }, { kind: 'gift', price_halalas: 15000, on: false }]);
     expect((await db.as(null, "select x from plan_lines('ar', $1, 9) x", [JSON.stringify(items.slice(1, 2))]))[0].x).toMatchObject({ ok: false, too_many: true, service_halalas: null });
   });
+  test('a provider declines the photographer alone: his price goes back, the trip stays, and cancelling later returns only the rest', async () => {
+    const u = await who(), hikes = await slots('ridge-hike'), a = await book(u, hikes.at(-1)!.id, 1, { kinds: ['photographer'] }), faris = '00000000-0000-4000-8000-000000000013';
+    const p = (await db.as(u, 'select begin_payment($1, true) id', [a]))[0].id; await db.as(u, 'select demo_payment($1, true)', [p]);
+    const x = (await db.owner('select id from booking_extras where booking_id = $1', [a]))[0].id;
+    await expect(db.as(u, "select decline_extra($1, 'لا أستطيع')", [x])).rejects.toThrow('not_found'); await expect(db.as(faris, "select decline_extra($1, ' ')", [x])).rejects.toThrow('reason_required');
+    await db.as(faris, "select decline_extra($1, 'المصوّر مريض')", [x]); await db.as(faris, "select decline_extra($1, 'المصوّر مريض')", [x]);
+    expect((await row(a)).status).toBe('confirmed'); const back = async () => (await db.owner('select id, amount_halalas a, reason, status::text s from refunds where booking_id = $1 order by created_at', [a])); expect((await back()).map((r) => [r.a, r.reason])).toEqual([[35000, 'extra_declined']]);
+    await expect(db.as(faris, 'select finish_extra($1)', [x])).rejects.toThrow('not_now'); await db.as(u, 'select demo_refund($1)', [(await back())[0].id]); expect((await back())[0].s).toBe('refunded');
+    expect((await db.as(u, "select x from notice_list('ar') x")).map((r) => r.x.kind)).toContain('extra_declined');
+    const q = (await db.as(u, 'select * from cancellation_quote($1)', [a]))[0]; await db.as(faris, "select cancel_booking($1, 'ضباب')", [a]); expect((await back()).map((r) => [r.a, r.reason])).toEqual([[35000, 'extra_declined'], [50000, 'provider_cancelled']]); expect(q.refund_halalas).toBeLessThanOrEqual(50000);
+  });
+  test('search forgives vowel marks, spelling and everyday names', async () => {
+    const find = async (w: string) => (await db.as(null, "select x from experience_cards('ar', $1, null, null, null, null, null, 'soon', 60) x", [w])).map((r) => r.x.slug as string);
+    expect(await find('مصور')).toEqual(expect.arrayContaining(['photographer', 'filmmaker'])); expect(await find('هدية')).toContain('asir-gift-box'); expect(await find('هايكنج')).toContain('ridge-hike'); expect(await find('الدراجة')).toEqual(await find('دراجات'));
+    expect(await find('أجار السيارة')).toEqual(expect.arrayContaining(['family-car', 'mountain-car'])); expect(await find('hotel')).toContain('edge-resort'); expect(await find('سباحة مع الدلافين')).toEqual([]);
+  });
+  test('a full date is shown as full, and a clash is known before anything is held', async () => {
+    const u = await who(), [first] = await slots('village-museum'), e = (await db.owner("select id, max_group from experiences where slug = 'village-museum'"))[0];
+    const full = async () => (await db.as(null, 'select x from full_times($1, 2) x', [e.id])).map((r) => Number(r.x.id)); expect(await full()).not.toContain(first.id);
+    for (let n = first.n; n > 0; n -= Math.min(n, 6)) await book(await who(), first.id, 1, { people: Math.min(n, 6) }); expect(await full()).toContain(first.id);
+    const [hike] = await slots('ridge-hike'); await book(u, hike.id); const near = async (w: string, s: number) => (await db.as(w, "select x from slot_clashes('ar', $1) x", [s])).map((r) => r.x.title); expect(await near(u, hike.id)).toHaveLength(1); expect(await near(await who(), hike.id)).toEqual([]);
+  });
 });

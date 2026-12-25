@@ -1,4 +1,28 @@
 {
+ "falls": {
+  "ar": "شلالان على جرف صخري في مرتفعات عسير بعد المطر",
+  "en": "Two waterfalls on a cliff in the Aseer highlands after rain",
+  "place": true,
+  "author": "وكالة الأنباء السعودية (واس)",
+  "author_en": "Saudi Press Agency (SPA)",
+  "page": "https://cc.spa.gov.sa/en/news/2591705",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "w": 1347,
+  "h": 871,
+  "location": "Aseer",
+  "focus": "28% 50%",
+  "group": "mountains",
+  "trip": "nature",
+  "head": {
+   "ar": "بعد المطر، يتكلم الجبل",
+   "en": "After rain, the mountain speaks"
+  },
+  "note": {
+   "ar": "تجري هذه الشلالات بعد المطر. ابتعد عن مجاري السيول، ولا تنزل واديًا والسماء تمطر.",
+   "en": "These falls run after rain. Keep away from flood channels, and never go down into a valley while it rains."
+  }
+ },
  "two": {
   "ar": "شخصان أمام بحر السحاب عند قمة جبل السودة",
   "en": "Two people above a sea of clouds, Mount Al-Soudah summit",
@@ -53,13 +77,13 @@
   "place": true,
   "author": "وكالة الأنباء السعودية (واس)",
   "author_en": "Saudi Press Agency (SPA)",
-  "page": "https://cc.spa.gov.sa/en/keyword?key=Aseer",
+  "page": "https://cc.spa.gov.sa/en/news/2702704",
   "licence": "CC BY-SA 4.0",
   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-  "w": 1048,
-  "h": 696,
+  "w": 1920,
+  "h": 1275,
   "location": "Aseer",
-  "focus": "50% 50%",
+  "focus": "22% 50%",
   "group": "villages",
   "trip": "heritage",
   "head": {
@@ -69,30 +93,6 @@
   "note": {
    "ar": "بيوت من الطين بين النخل والحقول، وخلفها الجبل.",
    "en": "Mud houses among palms and fields, with the mountain behind."
-  }
- },
- "falls": {
-  "ar": "شلالان على جرف صخري في مرتفعات عسير بعد المطر",
-  "en": "Two waterfalls on a cliff in the Aseer highlands after rain",
-  "place": true,
-  "author": "وكالة الأنباء السعودية (واس)",
-  "author_en": "Saudi Press Agency (SPA)",
-  "page": "https://cc.spa.gov.sa/en/news/2591705",
-  "licence": "CC BY-SA 4.0",
-  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-  "w": 1347,
-  "h": 871,
-  "location": "Aseer",
-  "focus": "28% 50%",
-  "group": "mountains",
-  "trip": "nature",
-  "head": {
-   "ar": "بعد المطر، يتكلم الجبل",
-   "en": "After rain, the mountain speaks"
-  },
-  "note": {
-   "ar": "تجري هذه الشلالات بعد المطر. ابتعد عن مجاري السيول، ولا تنزل واديًا والسماء تمطر.",
-   "en": "These falls run after rain. Keep away from flood channels, and never go down into a valley while it rains."
   }
  },
  "hero": {
@@ -173,12 +173,12 @@
   "place": true,
   "author": "وكالة الأنباء السعودية (واس)",
   "author_en": "Saudi Press Agency (SPA)",
-  "page": "https://cc.spa.gov.sa/en/keyword?key=Rijal%20Almaa",
+  "page": "https://cc.spa.gov.sa/en/news/2548498",
   "licence": "CC BY-SA 4.0",
   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-  "w": 1344,
-  "h": 896,
-  "location": "Rijal Almaa",
+  "w": 1500,
+  "h": 998,
+  "location": "Rijal Almaa, Aseer",
   "focus": "80% 50%",
   "group": "villages",
   "trip": "heritage",
@@ -261,6 +261,54 @@
   "note": {
    "ar": "درب بين الأشجار في رجال ألمع.",
    "en": "A track between the trees in Rijal Almaa."
+  }
+ },
+ "green": {
+  "ar": "جبال رجال ألمع الخضراء",
+  "en": "Green mountain ridges of Rijal Almaa",
+  "place": true,
+  "author": "وكالة الأنباء السعودية (واس)",
+  "author_en": "Saudi Press Agency (SPA)",
+  "page": "https://cc.spa.gov.sa/en/news/2498194",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "w": 1920,
+  "h": 1000,
+  "location": "Rijal Almaa",
+  "focus": "60% 50%",
+  "group": "mountains",
+  "trip": "nature",
+  "head": {
+   "ar": "أخضر عسير، بلا مبالغة",
+   "en": "Asir’s green, as it is"
+  },
+  "note": {
+   "ar": "سفوح رجال ألمع بعد المطر. وهي الجبال التي تراها خلف صفحات هذا الموقع.",
+   "en": "The slopes of Rijal Almaa after rain. They are the mountains behind the pages of this site."
+  }
+ },
+ "house": {
+  "ar": "بيوت حجرية تراثية في رجال ألمع",
+  "en": "Traditional stone houses below a mountain in Rijal Almaa",
+  "place": true,
+  "author": "وكالة الأنباء السعودية (واس)",
+  "author_en": "Saudi Press Agency (SPA)",
+  "page": "https://cc.spa.gov.sa/en/news/2640448",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "w": 1500,
+  "h": 1003,
+  "location": "Rijal Almaa, Aseer",
+  "focus": "52% 50%",
+  "group": "villages",
+  "trip": "stays",
+  "head": {
+   "ar": "بيت يسند ظهره إلى الجبل",
+   "en": "A house that leans on the mountain"
+  },
+  "note": {
+   "ar": "بيوت حجرية قديمة في رجال ألمع، ونوافذها الملوّنة تطل على الوادي.",
+   "en": "Old stone houses in Rijal Almaa, their coloured windows facing the valley."
   }
  },
  "tanomah": {
@@ -546,20 +594,6 @@
   "location": "Ronald Reagan Washington National Airport, Arlington, United States",
   "focus": "55% 60%"
  },
- "farmstay": {
-  "ar": "بيت ريفي حجري أمام جبال خضراء وضباب خفيف",
-  "en": "Stone country house facing green mountains and light mist",
-  "place": false,
-  "author": "snap wander",
-  "author_en": "snap wander",
-  "page": "https://unsplash.com/photos/stone-houses-nestled-in-a-lush-green-valley-GUQaRrvBTLI",
-  "licence": "Unsplash License",
-  "licence_url": "https://unsplash.com/license",
-  "w": 1300,
-  "h": 864,
-  "location": "Mont Lozère, le chemin de Stevenson, GR70.",
-  "focus": "40% 65%"
- },
  "majlis": {
   "ar": "جلسة عربية أرضية بنسيج السدو ودلة ذهبية وسلة تمر",
   "en": "Arabian floor seating in woven Sadu-style fabric with a golden dallah and a basket of dates",
@@ -611,6 +645,34 @@
   "w": 1396,
   "h": 928,
   "focus": "45% 50%"
+ },
+ "cover": {
+  "ar": "قرية رجال ألمع الحجرية",
+  "en": "Stone buildings of Rijal Almaa village",
+  "place": true,
+  "author": "وكالة الأنباء السعودية (واس)",
+  "author_en": "Saudi Press Agency (SPA)",
+  "page": "https://cc.spa.gov.sa/en/news/2548498",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "w": 1920,
+  "h": 1278,
+  "location": "Rijal Almaa, Aseer",
+  "focus": "70% 50%"
+ },
+ "rijal": {
+  "ar": "قرية رجال ألمع من ساحتها",
+  "en": "Rijal Almaa village seen from its square",
+  "place": true,
+  "author": "Richard Mortel",
+  "author_en": "Richard Mortel",
+  "page": "https://commons.wikimedia.org/wiki/File:Rijal_Almaa_village_2021.jpg",
+  "licence": "CC BY 2.0",
+  "licence_url": "https://creativecommons.org/licenses/by/2.0/",
+  "w": 1080,
+  "h": 809,
+  "location": "Rijal Almaa",
+  "focus": "50% 50%"
  },
  "ridge": {
   "group": "mountains",
@@ -802,20 +864,6 @@
   "location": "Abha",
   "focus": "55% 50%"
  },
- "aseer-tall": {
-  "ar": "بيوت طينية في عسير",
-  "en": "Mud houses in Aseer",
-  "place": true,
-  "author": "وكالة الأنباء السعودية (واس)",
-  "author_en": "Saudi Press Agency (SPA)",
-  "page": "https://cc.spa.gov.sa/en/keyword?key=Aseer",
-  "licence": "CC BY-SA 4.0",
-  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
-  "w": 431,
-  "h": 696,
-  "location": "Aseer",
-  "focus": "50% 50%"
- },
  "path": {
   "place": false,
   "author": "",
@@ -903,5 +951,19 @@
   },
   "w": 766,
   "h": 510
+ },
+ "cover-tall": {
+  "ar": "قرية رجال ألمع الحجرية",
+  "en": "Stone buildings of Rijal Almaa village",
+  "place": true,
+  "author": "وكالة الأنباء السعودية (واس)",
+  "author_en": "Saudi Press Agency (SPA)",
+  "page": "https://cc.spa.gov.sa/en/news/2548498",
+  "licence": "CC BY-SA 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "w": 792,
+  "h": 1278,
+  "location": "Rijal Almaa, Aseer",
+  "focus": "70% 50%"
  }
 }
