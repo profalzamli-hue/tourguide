@@ -96,7 +96,7 @@ function Booking({ id, slug, max, unit, from, category }: { id: string; slug: st
   const stepper = (name: string, value: number, text: string, least: string, most: string, top: number, set: (n: number) => void) => <div className="flex items-center justify-between gap-4 not-first:mt-3"><span className="font-medium">{name}</span><span className="flex items-center gap-1" role="group" aria-label={name}><button className="step" aria-label={least} disabled={value <= 1} onClick={() => set(value - 1)}>−</button><output className={`${text.length > 3 ? 'min-w-20' : 'w-10'} text-center text-lg font-semibold`} aria-live="polite">{text}</output><button className="step" aria-label={most} disabled={value >= top} onClick={() => set(value + 1)}>+</button></span></div>;
   return (
     <>
-      <aside ref={box} className="panel scroll-mt-24 content-start p-5 sm:p-7 md:sticky md:top-24 md:col-start-2 md:row-span-2 md:row-start-1 md:self-start" aria-label={b.checkout}>
+      <aside ref={box} className="panel content-start p-5 sm:p-7 md:sticky md:top-[calc(var(--roof)+1rem)] md:col-start-2 md:row-span-2 md:row-start-1 md:self-start" aria-label={b.checkout}>
         {category !== 'gift' && stepper(category === 'stay' ? v.guests : category === 'car' || category === 'transfer' ? v.riders : x.party, party, num(party), x.less, x.plus, max, (n) => put({ party: String(n) }))}
         {long && stepper(unit === 'night' ? v.nights : v.days, units, unitsText(units, unit, t, l), v.lessDay, v.moreDay, 14, (n) => put({ units: String(n) }))}
         <fieldset className="mt-5"><legend className="mb-2 font-medium">{unit === 'day' ? v.pickup : unit === 'night' ? v.checkin : x.pick}</legend>

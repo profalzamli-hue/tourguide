@@ -23,13 +23,16 @@
 }
 
 @layer base {
-  html { font-family: var(--font-sans); background: #e9eee0; color: var(--color-stone); -webkit-text-size-adjust: 100%; scroll-padding: 5.5rem 0 7rem; }
+  html { font-family: var(--font-sans); background: #e9eee0; color: var(--color-stone); -webkit-text-size-adjust: 100%; scroll-padding: calc(var(--roof) + 1.25rem) 0 7rem; --roof: 7.5rem; }
+  @media (min-width: 64rem) { html[dir='rtl'] { --roof: 4.3rem; } } @media (min-width: 80rem) { html { --roof: 4.3rem; } }
   html { --lead: 1.34; }
   html[lang='en'] { --lead: 1.14; }
   @media (min-width: 105rem) { html { font-size: 112.5%; } }
   @media (min-width: 140rem) { html { font-size: 131.25%; } }
   body { line-height: 1.7; }
   body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: url('./land-tall.webp') center / cover; }
+  /* The compass of the logo, drawn as a thin line and repeated. It is part of the paper, strongest at the sides and gone where people read. */
+  body::after { content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .13; background: url('./motif.svg') center top / 15rem; mask: linear-gradient(90deg, #000, rgb(0 0 0 / .35) 30%, rgb(0 0 0 / .35) 70%, #000); }
   html[dir='ltr'] body::before { transform: scaleX(-1); }
   @media (min-aspect-ratio: 1) { body::before { background-image: url('./land-wide.webp'); } }
   h1, h2, h3 { font-family: var(--font-display); font-weight: 400; line-height: 1.35; color: var(--color-stone); text-wrap: balance; }
@@ -102,7 +105,7 @@
   .slot:has(:checked) { border-color: var(--color-deep); background: var(--color-deep); color: var(--color-ivory); }
   .slot-full { border-style: dashed; background: transparent; color: rgb(26 32 22 / .72); } .slot-full:hover { border-color: #b9bea9; }
   .slot:has(:focus-visible) { outline: 3px solid var(--color-copper); outline-offset: 2px; }
-  @media print { header, footer, nav, .no-print { display: none !important; } body::before { display: none; } }
+  @media print { header, footer, nav, .no-print { display: none !important; } body::before, body::after { display: none; } }
 
   .pin { position: absolute; bottom: 0; left: 0; display: flex; flex-direction: column; align-items: center; translate: -50% .5rem; --chart: 19rem; }
   .pin::after { content: ''; width: 1rem; height: 1rem; border-radius: 50%; background: var(--color-deep); border: 2.5px solid var(--color-lime); }
@@ -133,11 +136,20 @@
     .curtain-name { inset-inline: .9rem; bottom: 1.4rem; }
   }
   /* The top bar: butter paper. The page melts as it passes underneath, a Qatt band is pressed into its two ends, and its lower edge is a stitched line. */
-  .paper { background: rgb(251 249 238 / .82); backdrop-filter: blur(16px) saturate(1.35); }
+  .roof { position: sticky; top: 0; z-index: 20; }
+  /* Butter paper: four sheets, each softer and shorter than the one below, so the page melts as it slides under instead of being cut. The clear ones stand alone, because a blur inside a blur sees nothing. */
+  .melt { position: absolute; inset: 0 0 -2.6rem; z-index: -1; pointer-events: none; }
+  .melt > i { position: absolute; inset: 0; opacity: 0; transition: opacity .35s ease; }
+  .melt > :nth-child(1) { -webkit-backdrop-filter: blur(1.5px); backdrop-filter: blur(1.5px); mask: linear-gradient(#000 calc(100% - 1.6rem), transparent); }
+  .melt > :nth-child(2) { -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); mask: linear-gradient(#000 calc(100% - 2.6rem), transparent calc(100% - .7rem)); }
+  .melt > :nth-child(3) { opacity: 1; -webkit-backdrop-filter: blur(15px) saturate(1.25); backdrop-filter: blur(15px) saturate(1.25); mask: linear-gradient(#000 calc(100% - 3.4rem), transparent calc(100% - 1.7rem)); }
+  .melt > :nth-child(4) { opacity: 1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.018 .09' numOctaves='4' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .52 0 0 0 0 .42 0 0 0 0 .24 0 0 0 .34 -.06'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23f)'/%3E%3C/svg%3E") 0 0 / 240px, linear-gradient(rgb(252 249 236 / .86), rgb(251 247 230 / .7)); mask: linear-gradient(#000 calc(100% - 3.2rem), rgb(0 0 0 / .45) calc(100% - 1.9rem), transparent calc(100% - .2rem)); }
+  .roof:not([data-over]) .melt { bottom: 0; } .roof:not([data-over]) .melt > i { mask: none; } .roof[data-over] .melt > i { opacity: 1; }
+  .paper { position: relative; }
   .paper::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: .05; background: url('./qatt-band.svg') center / auto 100% repeat-x; mask: linear-gradient(90deg, #000, transparent 26%, transparent 74%, #000); pointer-events: none; }
   .paper::after { content: ''; position: absolute; inset-inline: 0; bottom: -5px; height: 5px; background: url('./qatt-edge.svg') 0 0 / 40px 5px repeat-x; opacity: .55; pointer-events: none; }
-  @supports not (backdrop-filter: blur(1px)) { .paper { background: rgb(251 249 238 / .97); } }
-  @media (prefers-reduced-transparency: reduce) { .paper { background: #fbf9ee; backdrop-filter: none; } }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .melt { inset: 0; } .melt > :nth-child(4) { background: #fbf8ea; mask: none; } }
+  @media (prefers-reduced-transparency: reduce) { .melt { inset: 0 !important; } .melt > i { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } .melt > :nth-child(4) { background: #fbf9ee; mask: none; } body::after { display: none; } }
   .top-link { display: grid; min-height: 2.75rem; align-content: center; border-radius: 999px; padding: 0 1rem; font-weight: 500; white-space: nowrap; }
   .top-icon { position: relative; display: grid; width: 2.75rem; height: 2.75rem; place-items: center; border-radius: 50%; }
   :is(.top-link, .top-icon):hover { background: rgb(255 255 255 / .75); }
@@ -146,8 +158,8 @@
   .top-icon .count { position: absolute; top: .1rem; inset-inline-end: 0; margin: 0; }
   .trial { border: 1px solid rgb(128 89 42 / .5); border-radius: 999px; padding: .05rem .6rem; font-size: .8125rem; font-weight: 500; white-space: nowrap; color: #5f3f18; }
   @media (max-width: 22.4rem) { .trial { padding: .05rem .4rem; font-size: .75rem; } }
-  .shortcuts { display: grid; grid-template-columns: repeat(5, 1fr); gap: .3rem; padding: .65rem .6rem .35rem; background: rgb(251 249 238 / .6); }
-  .shortcuts > a { display: grid; min-height: 2.75rem; place-items: center; border-radius: .9rem; background: rgb(255 255 255 / .8); padding: .2rem .3rem; text-align: center; font-size: .875rem; line-height: 1.25; font-weight: 500; }
+  .shortcuts { display: flex; justify-content: space-between; gap: .2rem; overflow-x: auto; padding: .6rem .4rem .35rem; scrollbar-width: none; }
+  .shortcuts > a { flex: 1 0 auto; display: grid; min-height: 2.75rem; place-items: center; border-radius: 99px; background: rgb(255 255 255 / .62); padding: 0 .35rem; font-size: clamp(.8rem, 3.5vw, .9375rem); white-space: nowrap; font-weight: 500; }
   .shortcuts > a[aria-current] { background: var(--color-deep); color: var(--color-ivory); }
   .chip { min-height: 2.75rem; border: 1px solid #868c78; border-radius: 999px; background: rgb(255 255 255 / .85); padding: .2rem 1rem; text-align: start; }
   .chip:hover { background: #fff; border-color: var(--color-forest); }
@@ -173,7 +185,7 @@
   .hero-aseer { min-height: min(72svh, 42rem); }
   .planner { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; margin-top: 1.75rem; border-radius: 1.5rem; background: rgb(251 249 238 / .93); padding: .85rem; color: var(--color-stone); }
   .planner > label { display: grid; gap: .15rem; font-size: .9375rem; font-weight: 500; } .planner > .btn { align-self: end; padding-inline: .8rem; }
-  @media (max-width: 47.99rem) { .hero:is(.hero-home, .hero-aseer) { min-height: calc(100svh - 13.6rem); } .hero-home .hero-body { padding-top: 4rem; } .hero-home .hero-title { font-size: clamp(2.8rem, 14vw, 3.6rem); } }
+  @media (max-width: 47.99rem) { .hero:is(.hero-home, .hero-aseer) { min-height: calc(100svh - 12.4rem); } .hero-home .hero-body { padding-top: 4rem; } .hero-home .hero-title { font-size: clamp(2.8rem, 14vw, 3.6rem); } }
   @media (min-width: 48rem) { .hero-body { padding: 8rem 2rem 2rem; } .planner { grid-template-columns: 1.3fr 1fr .7fr auto; align-items: end; max-width: 58rem; padding: 1rem 1.1rem 1.1rem; }  }
 
   /* The eight doors. Two of them are wider, so the eye has somewhere to start. */

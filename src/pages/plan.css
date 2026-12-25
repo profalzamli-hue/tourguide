@@ -1,6 +1,6 @@
 /* The project study: a report, read on a screen and printed on A4. Everything is scoped to .st. */
 .st { --in: #00897b; --out: #c06a12; --rule: rgb(26 32 22 / .15); }
-.st-sec { padding: 1.5rem 1.15rem 2rem; scroll-margin-top: 7rem; }
+.st-sec { padding: 1.5rem 1.15rem 2rem; }
 .st-head { display: flex; gap: 1.25rem; align-items: flex-start; margin-bottom: 2rem; }
 .st-num { flex: none; font-family: var(--font-display); font-weight: 300; font-size: 3.5rem; line-height: 1; color: var(--color-gold); }
 .st-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: 1rem; }
@@ -127,8 +127,8 @@
 }
 @media (min-width: 64rem) {
   .st-body { grid-template-columns: 11.5rem minmax(0, 1fr); align-items: start; }
-  .st-index { position: sticky; top: 6.5rem; flex-direction: column; border-radius: 1.4rem; padding: .6rem; } .st-print { display: block; margin-top: .5rem; border: 1px solid rgb(26 32 22 / .4); font-size: .9rem; }
-  .st-model { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } .st-mini { display: none; } .st-out { position: sticky; top: 6.5rem; align-self: start; gap: 1.75rem; }
+  .st-index { position: sticky; top: calc(var(--roof) + 1.6rem); flex-direction: column; border-radius: 1.4rem; padding: .6rem; } .st-print { display: block; margin-top: .5rem; border: 1px solid rgb(26 32 22 / .4); font-size: .9rem; }
+  .st-model { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); } .st-mini { display: none; } .st-out { position: sticky; top: calc(var(--roof) + 1.6rem); align-self: start; gap: 1.75rem; }
   .st-line { height: 7rem; }
 }
 @media (prefers-reduced-motion: reduce) { .st * { transition: none !important; } }
@@ -155,4 +155,4 @@
 }
 
 /* On a phone the names of the sections stay under the header while reading */
-@media screen and (width < 64rem) { .st-body { display: block; } .st-body > .st-index { position: sticky; top: 4.75rem; z-index: 6; margin-bottom: 1rem; background: rgb(251 252 246 / .97); box-shadow: 0 6px 18px rgb(26 32 22 / .12); } .st-sec { scroll-margin-top: 4rem; } }
+@media screen and (width < 64rem) { .st-body { display: block; } .st-body > .st-index { position: sticky; top: calc(var(--roof) + .4rem); z-index: 6; margin-bottom: 1rem; background: rgb(251 252 246 / .97); box-shadow: 0 6px 18px rgb(26 32 22 / .12); } .st-sec { scroll-margin-top: 4rem; } }

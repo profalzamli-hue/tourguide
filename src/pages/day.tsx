@@ -61,7 +61,7 @@ export function Day() {
     <div className="mx-auto max-w-6xl px-3 py-7 sm:py-12">
       <h1 className="px-2 text-5xl sm:text-6xl">{d.title}</h1><p className="mt-3 max-w-2xl px-2 text-lg">{d.lead}</p>
       <div className="mt-6 grid items-start gap-4 lg:grid-cols-[1fr_1.15fr]">
-        <section className="panel p-4 sm:p-6 lg:sticky lg:top-24 lg:order-2 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto" aria-labelledby="plan">
+        <section className="panel p-4 sm:p-6 lg:sticky lg:top-[calc(var(--roof)+1rem)] lg:order-2 lg:max-h-[calc(100dvh-var(--roof)-2.5rem)] lg:overflow-y-auto" aria-labelledby="plan">
           <div className="flex flex-wrap items-center justify-between gap-3"><h2 id="plan" className="text-2xl">{d.plan}</h2>
             <span className="flex items-center gap-1" role="group" aria-label={d.party}><span className="me-2">{people(p.party, l)}</span><button className="step" aria-label={t.exp.less} disabled={p.party <= 1} onClick={() => plan.party(p.party - 1)}>−</button><button className="step" aria-label={t.exp.plus} disabled={p.party >= 20} onClick={() => plan.party(p.party + 1)}>+</button></span></div>
           {!p.items.length ? <p className="note mt-4">{d.empty}</p> : !lines ? <div className="skeleton mt-4 h-40" role="status" aria-label={t.loading} /> : <>

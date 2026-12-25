@@ -14,7 +14,7 @@ export function Urgent({ id, office }: { id: string; office?: boolean }) {
   const { t, locale: l } = useApp(), c = t.care, act = useAct(), care = useCare(id);
   const mine = useRead<{ id: string; kind: string; note: string; status: string; answer: string | null; at: Date }>('my_reports', { p_booking: id });
   return (
-    <section id="care-urgent" className="no-print mt-9 scroll-mt-20 rounded-3xl border-2 border-danger/50 bg-white/70 px-5 py-4" aria-label={c.urgent}>
+    <section id="care-urgent" className="no-print mt-9 rounded-3xl border-2 border-danger/50 bg-white/70 px-5 py-4" aria-label={c.urgent}>
       <details><summary className="min-h-11 cursor-pointer content-center text-xl font-semibold text-danger">{c.urgent}</summary>
         <p className="mt-2 font-medium">{c.urgentText}</p>
         <ul className="my-4 grid grid-cols-2 gap-2 sm:grid-cols-4">{c.numbers.map(([n, name]) => <li key={n}><a href={`tel:${n}`} className="grid min-h-16 content-center rounded-2xl bg-danger px-3 text-center text-ivory hover:opacity-90"><bdi className="text-2xl font-semibold tabular-nums">{n}</bdi><span className="text-sm">{name}</span></a></li>)}</ul>
@@ -55,14 +55,14 @@ export function TripCare({ id, live, after }: { id: string; live: boolean; after
   if (!k || (!live && !after && !k.photo)) return null;
   const p = k.photo, on = p && !p.withdrawn_at;
   return <>
-    {live && <section id="care-health" className="no-print mt-9 scroll-mt-20"><h2 className="text-2xl">{c.health}</h2><p className="mt-1 mb-3 text-stone/80">{c.healthText.replace('{h}', String(k.hours))}</p>
+    {live && <section id="care-health" className="no-print mt-9"><h2 className="text-2xl">{c.health}</h2><p className="mt-1 mb-3 text-stone/80">{c.healthText.replace('{h}', String(k.hours))}</p>
       {k.items && <div className="note mb-3"><p className="font-semibold">{c.saved}</p><ul className="list-disc ps-5">{k.items.map((x) => <li key={x}>{c.items[x]}</li>)}</ul></div>}
       <details key={k.items?.join() ?? ''}><summary className={fold}>{c.choose}</summary><p className="note note-warm my-3">{c.trial}</p><ActionForm className="grid gap-4" errors={t.errors} action={act(async (f) => { if (!f.items?.length) return { fields: { items: 'required' } }; await run('save_care', { booking: id, items: f.items, agree: f.agree === 'yes' }); })}>
         <Choices name="items" label={c.choose} type="checkbox" options={Object.entries(c.items)} initial={k.items ?? []} />
         <label className="flex items-start gap-3"><input type="checkbox" name="agree" value="yes" className="mt-1.5 size-5 shrink-0 accent-forest" /><span>{c.agree}</span></label><Submit quiet>{c.save}</Submit></ActionForm></details>
       {k.items && <div className="mt-2"><Button run={() => run('save_care', { booking: id, items: [], agree: false })}>{c.clear}</Button></div>}
     </section>}
-    <section id="care-photo" className="no-print mt-9 scroll-mt-20"><h2 className="text-2xl">{c.photo}</h2><p className="mt-1 mb-3 text-stone/80">{c.photoText}</p><PhotoState p={p} />
+    <section id="care-photo" className="no-print mt-9"><h2 className="text-2xl">{c.photo}</h2><p className="mt-1 mb-3 text-stone/80">{c.photoText}</p><PhotoState p={p} />
       {(live || after) && <details key={`${p?.level}${p?.withdrawn_at}${p?.until}`} className="mt-2"><summary className={fold}>{c.level}</summary><ActionForm className="mt-3 grid gap-4" errors={t.errors} action={act(async (f) => { if (!f.level) return { fields: { level: 'required' } }; await run('save_photo', { booking: id, level: f.level, places: f.places ?? [], days: f.level === 'publish' ? Number(f.days) : null, first_name: f.first === 'yes', child: f.child === 'yes' }); })}>
         <Choices name="level" label={c.level} type="radio" options={c.levels} initial={on ? [p.level] : []} /><Choices name="places" label={c.places} type="checkbox" options={Object.entries(c.placeNames)} initial={on ? p.places : []} /><Select name="days" label={c.days} initial={String(p?.days ?? 30)} options={c.dayNames} />
         {([['first', c.first, p?.first_name], ['child', c.child, p?.child]] as const).map(([n, text, was]) => <label key={n} className="flex items-start gap-3"><input type="checkbox" name={n} value="yes" defaultChecked={!!on && !!was} className="mt-1.5 size-5 shrink-0 accent-forest" /><span>{text}</span></label>)}<Submit quiet>{c.give}</Submit></ActionForm></details>}

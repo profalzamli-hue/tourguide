@@ -36,7 +36,7 @@ export function Shop() {
           </div></div>
       </section>
 
-      <section id="goods" className="scroll-mt-28 pt-6 sm:pt-10" aria-labelledby="goods-title">
+      <section id="goods" className="pt-6 sm:pt-10" aria-labelledby="goods-title">
         <div className="px-2"><h2 id="goods-title" className="text-3xl font-light sm:text-5xl">{s.gridTitle}</h2><p className="mt-1 max-w-3xl">{s.conceptAll}</p></div>
         <div role="group" aria-label={s.gridTitle} className="mt-5 flex flex-wrap gap-2 px-1">{([...(['all', 'heritage', 'coffee', 'road'] as const), ...(level ? ['gifts' as const] : [])]).map((g) => <button key={g} className="chip" aria-pressed={group === g} onClick={() => setGroup(g)}>{g === 'gifts' ? s.gifts : s.groups[g]}</button>)}</div>
         <div className="mt-5 grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_21rem]"><ul className="shop-grid">{seen.map((p) => <li key={p.id}><Card p={p} worth={w.worth} /></li>)}</ul><Bag worth={w.worth} /></div>
@@ -75,7 +75,7 @@ function Card({ p, worth }: { p: Product; worth: number }) {
 function Bag({ worth }: { worth: number }) {
   const { locale: l } = useApp(), s = shopText(l), b = useBag(), level = levelOf(worth), gift = productOf(b.gift), fits = gift && level && gift.price <= level.gift ? gift : undefined;
   const rows = products.filter((p) => b.items[p.id]).map((p) => ({ p, n: b.items[p.id] })), full = rows.reduce((t, { p, n }) => t + p.price * n, 0) + (fits?.price ?? 0), trip = rows.reduce((t, { p, n }) => t + withTrip(p) * (p.id === 'passport' ? 0 : n) + (p.id === 'passport' ? p.price * (1 - 0.2) * (n - 1) : 0), 0);
-  return <aside className="panel p-5 xl:sticky xl:top-24" aria-labelledby="bag"><h2 id="bag" className="text-2xl">{s.bag}</h2>
+  return <aside className="panel p-5 xl:sticky xl:top-[calc(var(--roof)+1rem)]" aria-labelledby="bag"><h2 id="bag" className="text-2xl">{s.bag}</h2>
     {!rows.length && !fits ? <p className="mt-2">{s.bagEmpty}</p> : <>
       <div className="mt-3 flex items-center gap-3 rounded-2xl bg-[#edf1c4] p-2.5">{fits ? <><img src={`shop/s/${fits.id}.webp`} alt="" className="size-14 rounded-xl object-cover" /><span className="flex-1"><span className="block text-sm">{s.gift}</span><strong>{fits.name[l]}</strong></span><strong>{s.free}</strong></> : <span className="px-1">{level ? s.noPick : <>{s.noGift} {sar(LEVELS[0].trip, l)}</>}</span>}</div>
       <ul className="divide-y divide-stone/12">{rows.map(({ p, n }) => <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-3"><Link to={`shop/${p.id}`} className="min-w-28 flex-1 font-medium hover:underline hover:underline-offset-4">{p.name[l]}</Link><Count p={p} /></li>)}</ul>

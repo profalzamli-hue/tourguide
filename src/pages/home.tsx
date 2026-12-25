@@ -44,7 +44,7 @@ export function Home({ me, place }: { me: Me | null | undefined; place?: string 
         <section className="pt-8 sm:pt-12" aria-labelledby="doors"><div className="mb-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-2 px-2"><div><h2 id="doors" className="text-3xl font-light sm:text-5xl">{t.svc.title}</h2><p className="mt-1 max-w-2xl text-lg">{t.svc.lead}</p></div><Link to="search" className="link inline-grid min-h-11 content-center">{t.svc.open}</Link></div><Doors /></section>
         <div className="mt-8 sm:mt-14"><DayStrip /></div>
         <section className="mt-9 sm:mt-14" aria-labelledby="vow"><div className="mb-5 flex flex-wrap items-end justify-between gap-x-8 gap-y-3 px-2"><div><h2 id="vow" className="text-3xl font-light sm:text-5xl">{t.vow.title}</h2><p className="mt-1 text-lg">{t.vow.lead}</p></div><div className="flex flex-wrap items-center gap-x-4 gap-y-2"><Link to="terms" className="btn">{t.vow.read}</Link><span className="text-sm">{t.vow.draft}</span></div></div><Curtains /></section>
-        <section id="terrain" className="grid scroll-mt-24 gap-3 pt-9 sm:gap-4 sm:pt-14" aria-labelledby="terrain-title">
+        <section id="terrain" className="grid gap-3 pt-9 sm:gap-4 sm:pt-14" aria-labelledby="terrain-title">
           <div className="px-2"><h2 id="terrain-title" className="text-3xl font-light sm:text-5xl">{r.terrain}</h2><p className="mt-1 text-lg">{r.terrainText} {h.schematic}</p></div>
           <div className="panel-dark overflow-hidden pt-4">{destinations ? <MountainProfile destinations={destinations} selected={at?.slug ?? ''} t={t} /> : <div className="h-80" role="status" aria-label={t.loading} />}</div>
           {at && <div className="grid gap-3 sm:gap-4 md:grid-cols-3">

@@ -111,7 +111,9 @@ export function NotFound() {
 function Shell() {
   const { t, locale, path, params, parts } = useApp(), n = t.nav2;
   const me = useMe(), down = useDown(), stops = usePlan().items.length;
-  const other: Locale = locale === 'ar' ? 'en' : 'ar';
+  const other: Locale = locale === 'ar' ? 'en' : 'ar', top = useRef<HTMLDivElement>(null);
+  // At the top of a page the roof is quiet; once the page moves under it, it turns to paper.
+  useEffect(() => { const see = () => top.current?.toggleAttribute('data-over', scrollY > 6); see(); addEventListener('scroll', see, { passive: true }); return () => removeEventListener('scroll', see); }, [path]);
   const main: [string, string][] = [['aseer', n.aseer], ['search', n.services], ['studio', n.studio], ['shop', n.shop], ['jobs', n.jobs]];
   const office: [string, string, string] = isProvider(me) ? ['work', t.work.nav, 'M4 6h16v14H4ZM4 10.5h16M8.500 3.500v4M15.500 3.500v4'] : isStaff(me) ? ['admin', t.nav.admin, 'M4 5h16M4 12h16M4 19h10'] : ['trips', t.nav.trips, 'M5 4h14v16l-3.500-2-3.500 2-3.500-2L5 20ZM9 9h6M9 13h6'];
   const account: [string, string, string] = ['account', t.nav.account, 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-8 8c1-4 4.500-5.500 8-5.500S19 16 20 20'], dayTab: [string, string, string] = ['day', n.day, 'M6 5.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM18 14.500a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM8 7.500h7a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h7'];
@@ -123,7 +125,7 @@ function Shell() {
   return (
     <div className="flex min-h-dvh flex-col"><Opening by={t.by} />
       <button className="btn sr-only focus:not-sr-only focus:absolute focus:z-30 focus:m-2" onClick={() => document.getElementById('main')?.focus()}>{t.skip}</button>
-      <header className="paper sticky top-0 z-20"><div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-3 py-2 min-[25rem]:px-4 sm:gap-3 sm:px-5">
+      <div ref={top} className="roof"><div aria-hidden className="melt"><i /><i /><i /><i /></div><header className="paper"><div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 px-3 py-2 min-[25rem]:px-4 sm:gap-3 sm:px-5">
         <Link to="" data-seat="" className="grid shrink-0 text-brand"><span className="sr-only">{t.title}, {n.home}</span><Wordmark turn={path} className="h-7 w-[7.3rem] sm:h-8 sm:w-[8.3rem]" /><span aria-hidden className="-mt-0.5 text-[.8125rem] leading-tight font-medium text-gold">{t.by}</span></Link>
         <nav aria-label={t.nav.label} className={`hidden gap-0.5 ${locale === 'en' ? 'xl:flex' : 'lg:flex'}`}>{main.map(([p, label]) => <Link key={p} to={p} aria-current={on(p) ? 'page' : undefined} className="top-link">{label}</Link>)}</nav>
         <div className="flex min-w-0 items-center gap-0.5 sm:gap-1.5">
@@ -133,8 +135,8 @@ function Shell() {
           <a href={href(other, path, params)} lang={other} onClick={switchTo} className="grid min-h-11 content-center rounded-full px-2.5 font-medium hover:bg-white/70">{t.otherLang}</a>
         </div>
       </div></header>
+      <nav aria-label={t.svc.open} className={`shortcuts ${locale === 'en' ? 'xl:hidden' : 'lg:hidden'}`}>{main.map(([p, label]) => <Link key={p} to={p} aria-label={label} aria-current={on(p) ? 'page' : undefined}>{p === 'search' && locale === 'ar' ? n.servicesShort : label}</Link>)}</nav></div>
       {down && <p role="status" className="bg-danger px-5 py-2 text-center font-medium text-ivory">{t.down}</p>}
-      <nav aria-label={t.svc.open} className={`shortcuts ${locale === 'en' ? 'xl:hidden' : 'lg:hidden'}`}>{main.map(([p, label]) => <Link key={p} to={p} aria-current={on(p) ? 'page' : undefined}>{label}</Link>)}</nav>
       <main id="main" tabIndex={-1} className="flex-1 outline-none"><Page me={me} /></main>
       <Footer />
       <nav aria-label={t.nav.label} className="bar tab-bar fixed inset-x-3 bottom-[calc(.6rem+env(safe-area-inset-bottom))] z-20 grid grid-cols-5 rounded-[1.6rem]! p-1.5 md:hidden">

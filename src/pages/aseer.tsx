@@ -23,7 +23,7 @@ export function Aseer() {
     <>
       <Hero name="cover" className="hero-aseer"><h1 className="hero-title hero-ask">{r.question}</h1><p className="hero-line">{r.questionText}</p><div className="mt-6"><button className="btn btn-lime px-8! text-lg" onClick={choose}>{r.choose}</button></div></Hero>
       <div className="mx-auto grid max-w-6xl grid-cols-[minmax(0,1fr)] gap-3 px-3 pb-3 sm:gap-4">
-        <section id="begin" className="scroll-mt-24 pt-6 sm:pt-9" aria-labelledby="begin-title"><div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-6 px-2"><h2 id="begin-title" tabIndex={-1} className="text-2xl font-light outline-none sm:text-4xl">{r.choices}</h2><Link to="search" className="link inline-grid min-h-11 content-center">{t.svc.open}</Link></div>
+        <section id="begin" className="pt-6 sm:pt-9" aria-labelledby="begin-title"><div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-6 px-2"><h2 id="begin-title" tabIndex={-1} className="text-2xl font-light outline-none sm:text-4xl">{r.choices}</h2><Link to="search" className="link inline-grid min-h-11 content-center">{t.svc.open}</Link></div>
           {first ? <div className="grid gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">{first.map((e) => <ExperienceCard key={e.id} e={e} />)}</div> : <Skeleton n={4} />}</section>
         <section className="pt-9 sm:pt-14" aria-labelledby="trails"><h2 id="trails" className="mb-1 px-2 text-3xl font-light sm:text-5xl">{a.trails}</h2><p className="mb-5 max-w-2xl px-2 text-lg">{a.trailsText}</p>
           {trails ? <div className="grid gap-3 sm:gap-4 md:grid-cols-2">{trails.map((e) => <ExperienceCard key={e.id} e={e} />)}</div> : <Skeleton n={2} />}
